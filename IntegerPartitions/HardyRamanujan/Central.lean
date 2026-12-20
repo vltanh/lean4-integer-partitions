@@ -125,48 +125,48 @@ theorem centralScale_mul_centralRange (hn : 0 < n) :
     centralScale n * centralRange n = centralAngle n :=
   mul_div_cancel₀ _ (centralScale_pos hn).ne'
 
-/-- `w = n^{1/10}`, in which the powers of `n` below are polynomial. -/
-private noncomputable def w (n : ℕ) : ℝ := (n : ℝ) ^ ((1 : ℝ) / 10)
+/-- `n^{1/10}`, in which the powers of `n` below are polynomial. -/
+noncomputable def tenthRoot (n : ℕ) : ℝ := (n : ℝ) ^ ((1 : ℝ) / 10)
 
-private theorem w_pos (hn : 0 < n) : 0 < w n := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
+theorem tenthRoot_pos (hn : 0 < n) : 0 < tenthRoot n := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
 
-private theorem w_nonneg (n : ℕ) : 0 ≤ w n := Real.rpow_nonneg (Nat.cast_nonneg _) _
+theorem tenthRoot_nonneg (n : ℕ) : 0 ≤ tenthRoot n := Real.rpow_nonneg (Nat.cast_nonneg _) _
 
-private theorem w_pow_ten (n : ℕ) : w n ^ 10 = n := by
-  rw [w, ← Real.rpow_mul_natCast (Nat.cast_nonneg _)]
+theorem tenthRoot_pow_ten (n : ℕ) : tenthRoot n ^ 10 = n := by
+  rw [tenthRoot, ← Real.rpow_mul_natCast (Nat.cast_nonneg _)]
   norm_num
 
-private theorem one_le_w (hn : 0 < n) : 1 ≤ w n := by
+theorem one_le_tenthRoot (hn : 0 < n) : 1 ≤ tenthRoot n := by
   have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have := w_pow_ten n
+  have := tenthRoot_pow_ten n
   by_contra h
   push Not at h
-  have : w n ^ 10 < 1 := pow_lt_one₀ (w_pos hn).le h (by norm_num)
+  have : tenthRoot n ^ 10 < 1 := pow_lt_one₀ (tenthRoot_pos hn).le h (by norm_num)
   linarith
 
-private theorem sqrt_n_eq (n : ℕ) : √(n : ℝ) = w n ^ 5 := by
-  rw [← w_pow_ten n, show w n ^ 10 = (w n ^ 5) ^ 2 by ring,
-    Real.sqrt_sq (pow_nonneg (w_nonneg n) 5)]
+theorem sqrt_natCast_eq_tenthRoot (n : ℕ) : √(n : ℝ) = tenthRoot n ^ 5 := by
+  rw [← tenthRoot_pow_ten n, show tenthRoot n ^ 10 = (tenthRoot n ^ 5) ^ 2 by ring,
+    Real.sqrt_sq (pow_nonneg (tenthRoot_nonneg n) 5)]
 
-private theorem centralAngle_eq (n : ℕ) : centralAngle n = (w n ^ 7)⁻¹ := by
-  rw [centralAngle, w, ← Real.rpow_mul_natCast (Nat.cast_nonneg _),
+theorem centralAngle_eq_tenthRoot (n : ℕ) : centralAngle n = (tenthRoot n ^ 7)⁻¹ := by
+  rw [centralAngle, tenthRoot, ← Real.rpow_mul_natCast (Nat.cast_nonneg _),
     ← Real.rpow_neg (Nat.cast_nonneg _)]
   norm_num
 
-private theorem tendsto_w : Tendsto w atTop atTop :=
+theorem tendsto_tenthRoot : Tendsto tenthRoot atTop atTop :=
   (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
 
 /-- `θ₀ ≤ t`: the central arc lies within `|θ| ≤ t`. -/
 theorem centralAngle_le_saddle (hn : 0 < n) : centralAngle n ≤ saddle n := by
-  have hw := w_pos hn
-  have hw1 := one_le_w hn
-  rw [centralAngle_eq n, saddle_eq, sqrt_n_eq]
+  have hw := tenthRoot_pos hn
+  have hw1 := one_le_tenthRoot hn
+  rw [centralAngle_eq_tenthRoot n, saddle_eq, sqrt_natCast_eq_tenthRoot]
   have h6 : √6 < π := by
     rw [Real.sqrt_lt' Real.pi_pos]
     nlinarith [Real.pi_gt_three]
   have h60 : 0 < √6 := by positivity
   rw [div_div, inv_le_iff_one_le_mul₀ (by positivity), div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  have : w n ^ 5 ≤ w n ^ 7 := pow_le_pow_right₀ hw1 (by norm_num)
+  have : tenthRoot n ^ 5 ≤ tenthRoot n ^ 7 := pow_le_pow_right₀ hw1 (by norm_num)
   nlinarith [pow_pos hw 5]
 
 theorem saddle_le_pi (hn : 0 < n) : saddle n ≤ π := by
@@ -192,18 +192,18 @@ theorem tendsto_saddleN : Tendsto saddleN atTop atTop := by
   exact (h.const_mul_atTop (by positivity : (0 : ℝ) < π / √6)).congr fun n ↦ (saddleN_eq n).symm
 
 /-- `U² = √6 n^{1/10}/π`. -/
-private theorem centralRange_sq (hn : 0 < n) : centralRange n ^ 2 = √6 * w n / π := by
-  have hw := w_pos hn
+theorem centralRange_sq (hn : 0 < n) : centralRange n ^ 2 = √6 * tenthRoot n / π := by
+  have hw := tenthRoot_pos hn
   have hN := saddleN_pos hn
-  rw [centralRange, centralScale, centralAngle_eq n, div_div_eq_mul_div, div_pow, mul_pow,
-    Real.sq_sqrt hN.le, saddleN_eq, saddle_eq, sqrt_n_eq]
+  rw [centralRange, centralScale, centralAngle_eq_tenthRoot n, div_div_eq_mul_div, div_pow, mul_pow,
+    Real.sq_sqrt hN.le, saddleN_eq, saddle_eq, sqrt_natCast_eq_tenthRoot]
   have h6 : (√6) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have h60 : 0 < √6 := by positivity
   field_simp
 
 theorem tendsto_centralRange : Tendsto centralRange atTop atTop := by
-  have h : Tendsto (fun n ↦ √(√6 * w n / π)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp ((tendsto_w.const_mul_atTop (by positivity)).atTop_div_const
+  have h : Tendsto (fun n ↦ √(√6 * tenthRoot n / π)) atTop atTop :=
+    Real.tendsto_sqrt_atTop.comp (((tendsto_tenthRoot).const_mul_atTop (by positivity)).atTop_div_const
       Real.pi_pos)
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
@@ -221,6 +221,17 @@ theorem sq_div_saddleN_le_one (hn : 0 < n) {u : ℝ} (hu : |u| ≤ centralRange 
     exact centralAngle_le_saddle hn
   nlinarith [centralRange_pos hn]
 
+/-- `2N = π√(2n/3)`. -/
+theorem two_mul_saddleN (n : ℕ) : 2 * saddleN n = π * √(2 * n / 3) := by
+  rw [saddleN_eq]
+  have h2 : √(2 * (n : ℝ) / 3) = √2 / √3 * √n := by
+    rw [Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    ring
+  rw [h2, show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
+  have h20 : (√2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  field_simp
+  rw [h20]
+
 /-- `c √(t/2π) e^{2N} = 2√π e^{π√(2n/3)}/(4√3 n)`. -/
 theorem centralScale_mul_sqrt_mul_exp (hn : 0 < n) :
     centralScale n * √(saddle n / (2 * π)) * Real.exp (2 * saddleN n) =
@@ -228,15 +239,7 @@ theorem centralScale_mul_sqrt_mul_exp (hn : 0 < n) :
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have ht := saddle_pos hn
   have hN := saddleN_pos hn
-  have hexp : 2 * saddleN n = π * √(2 * n / 3) := by
-    rw [saddleN_eq]
-    have h2 : √(2 * (n : ℝ) / 3) = √2 / √3 * √n := by
-      rw [Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      ring
-    rw [h2, show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
-    have h20 : (√2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    field_simp
-    rw [h20]
+  have hexp := two_mul_saddleN n
   have hlhs : 0 ≤ centralScale n * √(saddle n / (2 * π)) :=
     mul_nonneg (centralScale_pos hn).le (Real.sqrt_nonneg _)
   have hrhs : 0 ≤ 2 * √π / (4 * √3 * n) := by positivity

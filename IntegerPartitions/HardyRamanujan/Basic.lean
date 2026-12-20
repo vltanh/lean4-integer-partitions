@@ -2,6 +2,7 @@ module
 
 public import IntegerPartitions.Basic
 public import IntegerPartitions.HardyRamanujan.Modular
+public import IntegerPartitions.HardyRamanujan.Tails
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -72,6 +73,74 @@ theorem isEquivalent_tsum_partitionNumber_mul_exp :
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by
-  sorry
+  open HardyRamanujan Complex in
+  set M : ℕ → ℝ := fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) with hM
+  set F : ℕ → ℝ → ℂ := fun n θ ↦
+    genFun (cexp (-(saddle n + θ * I))) * cexp (n * (saddle n + θ * I)) with hF
+  set J : ℕ → ℂ := fun n ↦ ∫ u in -centralRange n..centralRange n, centralIntegrand n u with hJ
+  set B : ℕ → ℂ := fun n ↦
+    (∫ θ in -π..-centralAngle n, F n θ) + ∫ θ in centralAngle n..π, F n θ with hB
+  have hM0 {n : ℕ} (hn : 0 < n) : 0 < M n := by
+    have : (0 : ℝ) < n := by exact_mod_cast hn
+    simp only [hM]
+    positivity
+  have hsplit {n : ℕ} (hn : 0 < n) :
+      ((partitionNumber n / M n : ℝ) : ℂ) = J n / √π + B n / (2 * π * M n) := by
+    have ht := saddle_pos hn
+    have hθπ : centralAngle n ≤ π := (centralAngle_le_saddle hn).trans (saddle_le_pi hn)
+    have hq (θ : ℝ) : cexp (-(saddle n + θ * I)) ∈ Metric.ball (0 : ℂ) 1 := by
+      rw [Metric.mem_ball, dist_zero_right, norm_exp_neg_add_mul_I, Real.exp_lt_one_iff]
+      linarith
+    have hcont : Continuous (F n) := by
+      simp only [hF]
+      exact (continuousOn_genFun_ball.comp_continuous (by fun_prop) hq).mul (by fun_prop)
+    have hint : ∫ θ in -π..π, F n θ = 2 * π * partitionNumber n := integral_genFun_mul_exp ht n
+    rw [← intervalIntegral.integral_add_adjacent_intervals (b := -centralAngle n)
+      (hcont.intervalIntegrable _ _) (hcont.intervalIntegrable _ _),
+      ← intervalIntegral.integral_add_adjacent_intervals (a := -centralAngle n)
+      (b := centralAngle n) (hcont.intervalIntegrable _ _) (hcont.intervalIntegrable _ _)] at hint
+    have hc : ∫ θ in -centralAngle n..centralAngle n, F n θ = ((2 * √π * M n : ℝ) : ℂ) * J n := by
+      rw [← centralScale_mul_sqrt_mul_exp hn]
+      exact integral_central hn
+    rw [hc] at hint
+    have hMn := hM0 hn
+    have hsπ : (√π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'
+    have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have hsq : (√π : ℂ) ^ 2 = π := by exact_mod_cast Real.sq_sqrt Real.pi_pos.le
+    have hMc : (M n : ℂ) ≠ 0 := by exact_mod_cast hMn.ne'
+    show _ = J n / √π + ((∫ θ in -π..-centralAngle n, F n θ) +
+      ∫ θ in centralAngle n..π, F n θ) / (2 * π * M n)
+    generalize (∫ θ in -π..-centralAngle n, F n θ) = A at hint ⊢
+    generalize (∫ θ in centralAngle n..π, F n θ) = C at hint ⊢
+    generalize J n = Jn at hint ⊢
+    push_cast at hint ⊢
+    generalize (M n : ℂ) = Mc at hint hMc ⊢
+    field_simp
+    linear_combination (-(√π : ℂ)) * hint + 2 * Mc * Jn * hsq
+  have h1 : Tendsto (fun n ↦ J n / √π) atTop (𝓝 1) := by
+    have hsπ : (√π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'
+    simpa [div_self hsπ] using tendsto_integral_centralIntegrand.div_const (√π : ℂ)
+  have h2 : Tendsto (fun n ↦ B n / (2 * π * M n)) atTop (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ tendsto_tailBound_div
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    obtain ⟨hr, hl⟩ := norm_integral_tail_le hn
+    have hr' : ‖∫ θ in centralAngle n..π, F n θ‖ ≤ π * tailBound n := hr
+    have hl' : ‖∫ θ in -π..-centralAngle n, F n θ‖ ≤ π * tailBound n := hl
+    have hMn := hM0 hn
+    rw [norm_div, show (2 * π * M n : ℂ) = ((2 * π * M n : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_of_nonneg (by positivity), div_le_div_iff₀ (by positivity)
+      hMn]
+    calc ‖B n‖ * M n ≤ (π * tailBound n + π * tailBound n) * M n := by
+          gcongr
+          exact (norm_add_le _ _).trans (_root_.add_le_add hl' hr')
+      _ = tailBound n * (2 * π * M n) := by ring
+  have h3 : Tendsto (fun n ↦ ((partitionNumber n / M n : ℝ) : ℂ)) atTop (𝓝 1) := by
+    have := h1.add h2
+    rw [add_zero] at this
+    exact this.congr' ((eventually_gt_atTop 0).mono fun n hn ↦ (hsplit hn).symm)
+  refine isEquivalent_of_tendsto_one ?_
+  have := (Complex.continuous_re.tendsto _).comp h3
+  simp only [Function.comp_def, Complex.ofReal_re, Complex.one_re] at this
+  exact this
 
 end Nat
