@@ -125,13 +125,6 @@ private theorem card_composition_length {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k
   rw [h]
   constructor <;> intro <;> omega
 
-/-- A list of length `k` is the list of its first `k` entries (`List.ofFn_getElem`, with the
-length named `k`). -/
-theorem ofFn_getD {k : ℕ} {l : List ℕ} (hl : l.length = k) :
-    List.ofFn (fun i : Fin k ↦ l.getD i 0) = l := by
-  subst hl
-  simp
-
 /-- **Erdős-Lehner, Lemma 4.5** for `Fin k`: the compositions of `m ≥ 1` into `k ≥ 1` parts number
 `C(m-1, k-1)`. The source makes the composition `a₁ + ⋯ + a_k` correspond to the combination
 `a₁, a₁ + a₂, …, a₁ + ⋯ + a_{k-1}` of `k - 1` of the integers `1, …, m-1`; these partial sums are
@@ -155,13 +148,16 @@ theorem card_compositions_fin {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
     refine ⟨fun i ↦ ?_, ?_⟩
     · rw [List.getD_eq_getElem _ _ (by omega)]
       exact c.blocks_pos (List.getElem_mem _)
-    · rw [← List.sum_ofFn, ofFn_getD hc, c.blocks_sum]
+    · subst hc
+      rw [← List.sum_ofFn]
+      simp
   · intro c _
     funext i
     simp
   · intro c hc
     simp only [mem_filter, mem_univ, true_and, Composition.length] at hc
-    exact Composition.ext (ofFn_getD hc)
+    subst hc
+    exact Composition.ext (by simp)
 
 /-- **Erdős-Lehner, Lemma 4.5**: the compositions of `m ≥ 1` indexed by a type with `k ≥ 1`
 elements number `C(m-1, k-1)`. -/
@@ -210,7 +206,7 @@ theorem card_injective_compositions (m k : ℕ) :
     · intro L hL
       rw [List.mem_toFinset, List.mem_permutations] at hL
       have hLl : L.length = k := by rw [hL.length_eq, hlen]
-      have hof := ofFn_getD hLl
+      have hof : List.ofFn (fun i : Fin k ↦ L.getD i 0) = L := by subst hLl; simp
       have hLp : (L : Multiset ℕ) = p.parts := by rw [Multiset.coe_eq_coe.2 hL, hl]
       have hc : (fun i : Fin k ↦ L.getD i 0) ∈ compositions (Fin k) m := by
         rw [mem_compositions]
@@ -229,7 +225,7 @@ theorem card_injective_compositions (m k : ℕ) :
       simp
     · intro L hL
       rw [List.mem_toFinset, List.mem_permutations] at hL
-      exact ofFn_getD (by rw [hL.length_eq, hlen])
+      exact List.ext_getElem (by simp [hL.length_eq, hlen]) fun i _ h ↦ by simp [h]
   · intro c hc
     rw [mem_coe, mem_filter] at hc
     rw [mem_coe]

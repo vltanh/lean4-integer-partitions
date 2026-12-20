@@ -263,7 +263,7 @@ said otherwise.
 
 | Project | Overlap | Not seen there |
 | --- | --- | --- |
-| [Mathlib](https://github.com/leanprover-community/mathlib4) | none: the library builds on Mathlib's partitions and their conjugate, generating functions, pentagonal number theorem, Euler function and eta function (below), and duplicates none of it | `q(m, n)`, Euler's recurrence for `p(m)`, any bound or asymptotic of `p(m)`, the dilogarithm |
+| [Mathlib](https://github.com/leanprover-community/mathlib4) | none: the library builds on Mathlib's partitions and their conjugate, generating functions, pentagonal number theorem, Euler function and eta function (below) | `q(m, n)`, Euler's recurrence for `p(m)`, any bound or asymptotic of `p(m)`, the dilogarithm |
 | [bjbraams/lean-COMB](https://github.com/bjbraams/lean-COMB) | the Hardy–Ramanujan formula, `COMB.isEquivalent_card_partition`, by the saddle point of Flajolet and Sedgewick with the eta transformation and the major arc `\|θ\| ≤ t`; the divisor-sum recurrence `n p(n) = ∑ σ(k) p(n - k)` | `q(m, n)` asymptotics, the dilogarithm |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | the Hardy–Ramanujan formula, by Ingham's Tauberian theorem and by the circle method with relative error `O(n^{-1/2})` (below) | `q(m, n)`, Szekeres, Erdős–Lehner |
 | [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) | Wright's circle method for `r`-coloured partitions, `r ≥ 1`, so for `p(n)` at `r = 1`: an asymptotic for their number with relative error `O(e^{-c√n})` (`MetaMathlibExt.ColoredPartitionsJensen.coef_re_asymp`), and the hyperbolicity of their Jensen polynomials | `q(m, n)` |

@@ -172,15 +172,6 @@ lemma card_filter_eq_le (k S : ℕ) {i j : Fin (k + 2)} (hij : i ≠ j) :
     _ = ∑ m ∈ Icc k (S + k), m.choose k := by rw [Finset.Ico_add_one_right_eq_Icc]
     _ = (S + k + 1).choose (k + 1) := Nat.sum_Icc_choose (S + k) k
 
-/-- The pairs `i < j` in `Fin n` number `C(n, 2)`. -/
-lemma card_pairs_lt (n : ℕ) :
-    #((univ : Finset (Fin n × Fin n)).filter (fun p ↦ p.1 < p.2)) = n.choose 2 := by
-  classical
-  rw [Nat.choose_two_right, ← sum_range_id, ← Fin.sum_univ_eq_sum_range (fun k ↦ k), card_filter,
-    Fintype.sum_prod_type_right]
-  refine sum_congr rfl fun j _ ↦ ?_
-  rw [← card_filter, filter_gt_eq_Iio, Fin.card_Iio]
-
 /-- **The compositions with a repeated part** (Canfield's Comment 5): at most
 `C(n, 2) C(S + n - 2, n - 2)` among the `C(S + n - 1, n - 1)` compositions of `S + n`, one
 `C(S + n - 2, n - 2)` for each pair of positions (`card_filter_eq_le`). -/
@@ -212,7 +203,9 @@ lemma card_not_injective_le (n S : ℕ) :
         #(Nat.antidiagonalTuple (k + 1) S) :=
         sum_le_sum fun p hp ↦ card_filter_eq_le k S (mem_filter.1 hp).2.ne
     _ = (k + 2).choose 2 * #(Nat.antidiagonalTuple (k + 2 - 1) S) := by
-        rw [sum_const, smul_eq_mul, card_pairs_lt, show k + 2 - 1 = k + 1 by omega]
+        rw [sum_const, smul_eq_mul, show k + 2 - 1 = k + 1 by omega]
+        simpa using congrArg (· * #(Nat.antidiagonalTuple (k + 1) S))
+          (Fintype.card_product_filter_lt (α := Fin (k + 2)))
 
 /-- **Sorting** (Canfield's Comment 5): a composition with distinct parts is a strictly increasing
 tuple composed with a permutation, in exactly one way, so they number `n!` times the strictly

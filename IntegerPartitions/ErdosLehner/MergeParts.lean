@@ -262,7 +262,10 @@ theorem card_repeatedParts_le (m k : ℕ) :
           · change (L.map Prod.fst).getD i 0 ∈ L.map Prod.fst
             rw [List.getD_eq_getElem _ _ (by have := i.isLt; omega)]
             exact List.getElem_mem _
-          · rw [ofFn_getD hlen]
+          · have hof : List.ofFn (fun i : Fin c.length ↦ (L.map Prod.fst).getD i 0) =
+                L.map Prod.fst := List.ext_getElem (by simp [hlen]) fun i _ h ↦ by
+              rw [List.getElem_ofFn]; exact List.getD_eq_getElem _ _ h
+            rw [hof]
         · rw [coe_filter, Set.mem_ofPred_eq, mem_filter] at hp hp'
           have hL : ∀ L L' : List (ℕ × ℕ), L.map Prod.snd = L'.map Prod.snd →
               L.map Prod.fst = L'.map Prod.fst → L = L' := by
