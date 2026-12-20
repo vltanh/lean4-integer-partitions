@@ -4,6 +4,7 @@ public import IntegerPartitions.Basic
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Basic.Real.Basic
+import IntegerPartitions.Recurrence.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Fintype.Perm
@@ -48,6 +49,13 @@ injection that deletes `c_j` and replaces `c_i` by `2c_i - 1`, onto compositions
 open Finset
 
 namespace Nat.Szekeres
+
+lemma partitionNumberAtMost_pos {m n : ℕ} (hn : 1 ≤ n) : 0 < partitionNumberAtMost m n := by
+  rw [partitionNumberAtMost, Finset.card_pos]
+  refine ⟨Partition.indiscrete m, Partition.mem_atMostParts.2 ?_⟩
+  rcases eq_or_ne m 0 with rfl | hm
+  · exact (Partition.card_parts_le _).trans (Nat.zero_le _)
+  · rw [Partition.indiscrete_parts hm]; simpa using hn
 
 /-- The tuples `d : Fin n → ℕ` with `∑ d = S`: the compositions `c = d + 1` of `S + n` into `n`
 positive parts. -/

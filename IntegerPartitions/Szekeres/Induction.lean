@@ -36,13 +36,6 @@ open Filter Real Set Topology
 
 namespace Nat.Szekeres
 
-lemma partitionNumberAtMost_pos {m n : ℕ} (hn : 1 ≤ n) : 0 < partitionNumberAtMost m n := by
-  rw [partitionNumberAtMost, Finset.card_pos]
-  refine ⟨Partition.indiscrete m, Partition.mem_atMostParts.2 ?_⟩
-  rcases eq_or_ne m 0 with rfl | hm
-  · exact (Partition.card_parts_le _).trans (Nat.zero_le _)
-  · rw [Partition.indiscrete_parts hm]; simpa using hn
-
 /-- `|e^x - 1| ≤ |x| e^{|x|}`. -/
 lemma abs_exp_sub_one_le_mul_exp (x : ℝ) : |Real.exp x - 1| ≤ |x| * Real.exp |x| := by
   rcases le_total 0 x with hx | hx
