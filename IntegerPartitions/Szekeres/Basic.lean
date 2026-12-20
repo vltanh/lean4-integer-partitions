@@ -55,32 +55,16 @@ open Filter Real Asymptotics
 
 namespace Nat
 
-/-- Comment 19's bounds `v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt ≤ v` for `v > 0`
-(`Nat.Szekeres.sq_div_le_primitive`, `Nat.Szekeres.primitive_le`), with the integral written out. -/
-private lemma szekeres_integral_bounds {v : ℝ} (hv : 0 < v) :
-    v * v / (Real.exp v - 1) ≤ ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ∧
-      ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ≤ v :=
-  ⟨Szekeres.sq_div_le_primitive hv, Szekeres.primitive_le hv⟩
-
-/-- `∫₀^v t/(e^t - 1) dt > 0` for `v > 0` (`Nat.Szekeres.primitive_pos`). -/
-private lemma szekeres_integral_pos {v : ℝ} (hv : 0 < v) :
-    0 < ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) :=
-  Szekeres.primitive_pos hv
-
-/-- The right side of Canfield's (1.3) increases on `(0, ∞)`
-(`Nat.Szekeres.strictMonoOn_sq_div_primitive`, Canfield's Remark). -/
-private lemma szekeres_strictMonoOn :
-    StrictMonoOn (fun v ↦ v ^ 2 / ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)) (Set.Ioi 0) :=
-  Szekeres.strictMonoOn_sq_div_primitive
-
-/-- `v ≤ v²/∫₀^v t/(e^t - 1) dt ≤ e^v - 1` for `v > 0`, by Comment 19's bounds: near `0` the right
-side of Canfield's (1.3) is `v + O(v²)`, the leading term of his Comment 7, and it tends to `∞`
-with `v`. -/
+/-- `v ≤ v²/∫₀^v t/(e^t - 1) dt ≤ e^v - 1` for `v > 0`, by the bounds of Canfield's Comment 19,
+`v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt ≤ v` (`Nat.Szekeres.sq_div_le_primitive`,
+`Nat.Szekeres.primitive_le`). -/
 private lemma szekeres_sq_div_integral_bounds {v : ℝ} (hv : 0 < v) :
     v ≤ v ^ 2 / (∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)) ∧
       v ^ 2 / (∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)) ≤ Real.exp v - 1 := by
-  have hI := szekeres_integral_pos hv
-  have hb := szekeres_integral_bounds hv
+  have hI : 0 < ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) := Szekeres.primitive_pos hv
+  have hb : v * v / (Real.exp v - 1) ≤ ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ∧
+      ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ≤ v :=
+    ⟨Szekeres.sq_div_le_primitive hv, Szekeres.primitive_le hv⟩
   have he : 0 < Real.exp v - 1 := by linarith [Real.add_one_le_exp v]
   rw [le_div_iff₀ hI, div_le_iff₀ hI]
   rw [div_le_iff₀ he] at hb
@@ -89,15 +73,17 @@ private lemma szekeres_sq_div_integral_bounds {v : ℝ} (hv : 0 < v) :
 /-- For `u > 0`, the equation `v = u √(Li₂(1 - e^{-v}))` has exactly one positive solution.
 
 By `Real.dilog_one_sub_exp_neg` the equation is Canfield's (1.3), `u² = φ(v)` with
-`φ(v) = v²/∫₀^v t/(e^t - 1) dt`. Following Canfield's Remark, `φ` is increasing on `(0, ∞)`
-(`szekeres_strictMonoOn`, from Comment 19), so the root is unique. It exists by the intermediate
-value theorem, as `φ` is continuous and `v ≤ φ(v) ≤ e^v - 1`: `φ(log(1 + u²)) ≤ u² ≤ φ(u²)`. -/
+`φ(v) = v²/∫₀^v t/(e^t - 1) dt`. Canfield's Remark after the Theorem asserts that `φ` increases on
+`(0, ∞)`, so that the root is unique; this is proved from the decrease of `t/(e^t - 1)` (Comment 19)
+by the mean of a decreasing function (`Nat.Szekeres.strictMonoOn_sq_div_primitive`). Canfield takes
+the existence of the root for granted ("determined implicitly"); it holds by the intermediate value
+theorem, as `φ` is continuous and `v ≤ φ(v) ≤ e^v - 1`: `φ(log(1 + u²)) ≤ u² ≤ φ(u²)`. -/
 theorem existsUnique_szekeresV {u : ℝ} (hu : 0 < u) :
     ∃! v : ℝ, 0 < v ∧ v = u * √(dilog (1 - Real.exp (-v))) := by
   set F : ℝ → ℝ := fun v ↦ v ^ 2 / ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)
   have hiff (v : ℝ) (hv : 0 < v) : v = u * √(dilog (1 - Real.exp (-v))) ↔ F v = u ^ 2 := by
     rw [dilog_one_sub_exp_neg]
-    have hI := szekeres_integral_pos hv
+    have hI : 0 < ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) := Szekeres.primitive_pos hv
     constructor
     · intro h
       have h2 : v ^ 2 = u ^ 2 * ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) := by
@@ -116,7 +102,7 @@ theorem existsUnique_szekeresV {u : ℝ} (hu : 0 < u) :
     (continuous_pow 2).continuousOn.div
       (intervalIntegral.continuous_primitive
         dilog_intervalIntegrable_div_exp_sub_one 0).continuousOn
-      fun v hv ↦ (szekeres_integral_pos hv).ne'
+      fun v hv ↦ (Szekeres.primitive_pos hv).ne'
   have hlo : 0 < Real.log (1 + u ^ 2) := Real.log_pos (by nlinarith)
   have hlohi : Real.log (1 + u ^ 2) ≤ u ^ 2 := by
     linarith [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 1 + u ^ 2)]
@@ -128,7 +114,8 @@ theorem existsUnique_szekeresV {u : ℝ} (hu : 0 < u) :
     (hcont.mono fun x hx ↦ hlo.trans_le hx.1) ⟨hFlo, hFhi⟩
   have hv0 : 0 < v := hlo.trans_le hv.1
   refine ⟨v, ⟨hv0, (hiff v hv0).2 hFv⟩, fun w ⟨hw, hweq⟩ ↦ ?_⟩
-  exact szekeres_strictMonoOn.injOn hw hv0 (((hiff w hw).1 hweq).trans hFv.symm)
+  exact Szekeres.strictMonoOn_sq_div_primitive.injOn hw hv0
+    (((hiff w hw).1 hweq).trans hFv.symm)
 
 theorem szekeresV_pos {u : ℝ} (hu : 0 < u) : 0 < szekeresV u := by
   have h := (existsUnique_szekeresV hu).exists
@@ -148,7 +135,9 @@ theorem sq_mul_integral_szekeresV {u : ℝ} (hu : 0 < u) :
   have h := szekeresV_eq hu
   rw [dilog_one_sub_exp_neg] at h
   conv_rhs => rw [h]
-  rw [mul_pow, Real.sq_sqrt (szekeres_integral_pos (szekeresV_pos hu)).le]
+  have hI : (0 : ℝ) ≤ ∫ t in (0 : ℝ)..szekeresV u, t / (Real.exp t - 1) :=
+    (Szekeres.primitive_pos (szekeresV_pos hu)).le
+  rw [mul_pow, Real.sq_sqrt hI]
 
 /-- The equation of `v` in the form `v = u √(-v²/2 - Li₂(1 - e^v))`: `szekeresV_eq` with Landen's
 identity `Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2`

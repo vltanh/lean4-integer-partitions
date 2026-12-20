@@ -410,7 +410,9 @@ lemma key_ineq {α β Kp C e0 c1 : ℝ} {m n : ℕ} (hα0 : 0 < α) (hβ0 : 0 �
 `|b(m, n)| ≤ C n^α/m^β`, for `C` large. The conditions are Canfield's: `β ≤ (1 + α) δ2`
 (here `δ2 = 1/4`) and `α > β` for Step 16, `(1 - α)/2 < 1 - β` for Step 20. The recursion of
 Step 11 and the product expansion of Steps 14 and 18 bound `|b(m, n)|` by
-`K/m + C (n^α/m^β)(1 - Δ + K/m)`, with `Δ` the crucial difference (`key_ineq`). -/
+`K/m + C (n^α/m^β)(1 - Δ + K/m)`, with `Δ` the crucial difference (`key_ineq`). The product
+expansion is proved uniformly for `0 ≤ α, β ≤ 1`, hence the hypothesis `α ≤ 1`, which Canfield
+does not state; Step 22's `α = 1/3 + ε` satisfies it for `ε ≤ 2/3`. -/
 theorem inductive_step {α β : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα : β < α)
     (h16 : β ≤ (1 + α) * (1 / 4)) (h20 : (1 - α) / 2 < 1 - β) :
     ∃ C₀ : ℝ, ∃ M : ℕ, ∀ C : ℝ, C₀ ≤ C → ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ (1 / 4 : ℝ) < n →

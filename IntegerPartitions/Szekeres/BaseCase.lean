@@ -13,6 +13,15 @@ Lehner, from Comment 5's count of compositions), and the approximation
 `g = 2u - 2u log u + O(u³)` and `a = -log 2π + O(u⁴)`). Hence
 `log(q/Φ) = O(n³/m + 1/n)` (Step 8).
 
+Departure from the source: Canfield states Steps 5 and 8 for `k = O(n^{1/3})` (in his notation,
+`k` parts of `n`). Comment 5's lower bound, `C(n - 1, k - 1)(1 - C(k, 2)(k - 1)/(n - 1))` for `k!`
+times the partitions into distinct parts, is vacuous unless `k³/n` is small, so his argument gives
+`exp{O(k³/n)}` only for `k³/n` below a constant, not for `k ≤ c n^{1/3}` with a large `c` (Erdős
+and Lehner, whom Step 5 follows, treat `k = o(n^{1/3})`). Step 5 is proved for `2n³ ≤ m`
+(`Nat.Szekeres.abs_log_factorial_mul_sub_le`) and Step 8 for `n⁴ ≤ m`
+(`Nat.Szekeres.IsSolution.base_case`): the range `n ≤ m^{δ2}`, `δ2 = 1/4`, on which Step 10 uses
+the base case.
+
 ## References
 
 * E. R. Canfield, *From recursions to asymptotics: on Szekeres' formula for the number of
@@ -84,7 +93,11 @@ lemma abs_log_factorial_sub_le {n : ℕ} (hn : 1 ≤ n) :
 /-- **Canfield's Step 5, first equality**, in the form used here: with
 `L = log n - log n! + (n - 1) log m`, `|log(n! q(m, n)) - L| ≤ 2n³/m` for `2n³ ≤ m`. From
 Comment 5, `C(M - 1, n - 1)(1 - n³/(M - 1)) ≤ n! q(m, n) ≤ C(M - 1, n - 1)` with
-`M = m + C(n+1, 2)`, and `m^{n-1}/(n - 1)! ≤ C(M - 1, n - 1) ≤ (m + n²)^{n-1}/(n - 1)!`. -/
+`M = m + C(n+1, 2)`, and `m^{n-1}/(n - 1)! ≤ C(M - 1, n - 1) ≤ (m + n²)^{n-1}/(n - 1)!`.
+
+Departure from the source: Canfield claims Step 5 for `n = O(m^{1/3})`; the lower bound of
+Comment 5 is vacuous unless `n³/m` is small, so the range is `2n³ ≤ m` (see the module
+docstring). -/
 lemma abs_log_factorial_mul_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (h3 : 2 * n ^ 3 ≤ m) :
     |Real.log (n ! * partitionNumberAtMost m n) -
       (Real.log n - Real.log (n ! : ℝ) + (n - 1) * Real.log m)| ≤ 2 * n ^ 3 / m := by
@@ -237,7 +250,11 @@ lemma abs_log_approx_sub_le {m n : ℕ} {K : ℝ} (hn : 1 ≤ n) (hm : 1 ≤ m)
 By Step 5, `log q = log n + (n - 1) log m - 2 log n! + O(n³/m)`, and by Stirling's formula
 `2 log n! = 2n log n - 2n + log(2πn) + O(1/n)`, so
 `log q = -log 2π - log m + n log(me²/n²) + O(n³/m + 1/n)`, which is Step 7's `log Φ` up to
-`O(n³/m)`. -/
+`O(n³/m)`.
+
+Departure from the source: Canfield claims Step 8 for `n = O(m^{1/3})`; it is proved for
+`n⁴ ≤ m`, the range on which Step 10 uses it, since Comment 5's argument does not reach
+`n³/m` large (see the module docstring). -/
 theorem base_case : ∃ K : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n → (n : ℝ) ^ 4 ≤ m →
     |Real.log (partitionNumberAtMost m n / approx V m n)| ≤ K * ((n : ℝ) ^ 3 / m + 1 / n) := by
   obtain ⟨η, hη, Ka, hKa⟩ := hV.reversion_estimates

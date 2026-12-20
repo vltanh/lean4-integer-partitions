@@ -81,10 +81,10 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| the equation for `v` has exactly one positive solution for each `u > 0` | [`Nat.existsUnique_szekeresV`](IntegerPartitions/Szekeres/Basic.lean#L95) | Canfield (1997), Comment 19 | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| for every `ε > 0`, uniformly for `n ≥ m^(1/6)`, `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))`, `u = n/√m` | [`Nat.partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L170) | Szekeres (1951, 1953); Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| the same uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` | [`Nat.partitionNumberAtMost_szekeres_of_one_le`](IntegerPartitions/Szekeres/Basic.lean#L179) | Canfield (1997), the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| along any `n(m) ≥ m^(1/6)`, `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` | [`Nat.isEquivalent_partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L188) | Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| the equation for `v` has exactly one positive solution for each `u > 0` | [`Nat.existsUnique_szekeresV`](IntegerPartitions/Szekeres/Basic.lean#L81) | Canfield (1997), (1.3) and the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| for every `ε > 0`, uniformly for `n ≥ m^(1/6)`, `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))`, `u = n/√m` | [`Nat.partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L159) | Szekeres (1951, 1953); Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| the same uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` | [`Nat.partitionNumberAtMost_szekeres_of_one_le`](IntegerPartitions/Szekeres/Basic.lean#L168) | Canfield (1997), the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| along any `n(m) ≥ m^(1/6)`, `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` | [`Nat.isEquivalent_partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L177) | Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
 
 ## Palomar
 
@@ -132,8 +132,10 @@ completes that source.
   than `n`, with Bonferroni's inequalities, the sieve sums estimated by the Hardy–Ramanujan formula,
   and the partial sums of the exponential series.
 - **Szekeres's formula.** Canfield's proof: from the recurrence of `q(m, n)`, an induction on `m`
-  that controls the error of the formula, with the expansions of Comment 7 from Mathlib's analytic
-  inverse function theorem.
+  that controls the error of the formula. The ratios of the approximation at neighbouring points
+  are expanded by Taylor's formula with the estimates (3.6) of Comment 7 for small `u` and (3.8)
+  for large `u` (Comments 13 and 17); the estimates of `a` near `u = 0` come from the Reversion
+  Theorem, by Mathlib's analytic inverse function theorem.
 
 ### Sources
 
@@ -142,7 +144,7 @@ says otherwise.
 
 | Source | Used for | Departures and completions |
 | --- | --- | --- |
-| Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
+| Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the base case (Steps 5 and 8), claimed for `n = O(m^(1/3))`, is proved for `n⁴ ≤ m`, since Comment 5's lower bound is vacuous unless `n³/m` is small, and the induction uses it for `n ≤ m^(1/4)`; the expansions of Comments 13 and 17 are applied for `u ≤ 2` and `u ≥ 2` rather than on either side of Step 15's `ε₀`, as (3.6) holds for bounded `u` and (3.8) for `u` bounded away from `0`; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
 | Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error of the expansion of `√(m - k - r)` is `O(1)`, not `o(1)`; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 has the constant `1/4` that its proof gives, since the proof drops the factor `1/2` of (4.41) (the statement has `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
 | Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6; the elementary bound, (63) and (66) | the circle has radius `e^(-π/√(6n))`, the saddle point of the main part of (67), instead of `1 - π/√(6n)`; the bound off the central arc, their step (ii), which they write out for `z → -1` with (68) for `P(\|z'\|)`, is extended to every angle with the upper half of (63) in place of (68), an asymptotic as `\|z'\| → 1` while `\|z'\|` tends to `0` near the central arc; the elementary bound is (66) at `x = e^(-π/√(6m))`, where it holds with no `o(1)` |
 | Brassesco and Meyroneinc (2020) | the first step of their proof of (4.8), keeping the first term of the series for `log \|P(w)/P(\|w\|)\|`, in another bound off the central arc ([`HardyRamanujan/Concentration`](IntegerPartitions/HardyRamanujan/Concentration.lean)), which the proof of the Hardy–Ramanujan formula does not use | they bound that term on their region `\|θ\| > a(1 - r)` by the monotonicity of `sin x` and `x/sin x`; the library bounds it on `\|θ\| ≥ n^(-7/10)` by `1 - cos θ ≥ 2θ²/π²`, an estimate of its own |
@@ -154,16 +156,28 @@ Each fact that a source only recalls, states without proof, or takes from a work
 the argument used instead.
 
 - Canfield, Comment 19: `t/(e^t - 1)` decreases on `(0, ∞)` (stated); by the convexity of `exp`.
-- Canfield, Comment 19: `v²/∫₀^v t/(e^t - 1) dt` increases (asserted); the mean of a decreasing
-  function over `[0, v]` does not increase, so this is `v` times a nondecreasing positive function.
+- Canfield, (1.3): `v` is "determined implicitly" (its existence is taken for granted); by the
+  intermediate value theorem, as the right side `φ(v)` of (1.3) is continuous with
+  `φ(log(1 + u²)) ≤ u² ≤ φ(u²)`.
+- Canfield, the remark after the Theorem: `φ(v) = v²/∫₀^v t/(e^t - 1) dt` increases (asserted); the
+  mean of a decreasing function over `[0, v]` does not increase, so this is `v` times a
+  nondecreasing positive function.
 - Canfield, Comment 7: the right side of (1.3) is `v + v²/4 + O(v³)` ("readily seen"), which "can
   be inverted" to `v = u² - u⁴/4 + O(u⁶)`; by `e^t = 1 + t + t²/2 + O(t³)` under the integral, and
   the inversion of (1.3) with `v ≤ u²`
   ([`Nat.Szekeres.IsSolution.abs_sub_sq_add_le`](IntegerPartitions/Szekeres/Estimates.lean#L407)).
+- Canfield, Comment 7: (3.6) for `g` and its derivatives ("this and (3.4) lead to the formulas");
+  from (3.4) and the expansion of `v`
+  ([`Nat.Szekeres.IsSolution.abs_gd2_add_le`](IntegerPartitions/Szekeres/Comments.lean#L253),
+  [`Nat.Szekeres.IsSolution.abs_gd3_sub_le`](IntegerPartitions/Szekeres/Comments.lean#L277)).
 - Canfield, Comment 7: the expansions of `a`, `a'` and `a''` "by the Reversion Theorem" (cited, not
   proved); by Mathlib's analytic inverse function theorem applied to `u² = φ(v)`.
-- Canfield, Step 8: Stirling's formula with Robbins's bound (cited);
-  [`Nat.Szekeres.log_factorial_le`](IntegerPartitions/Szekeres/BaseCase.lean#L33), `log n! ≤ n log n - n + ½ log(2πn) + 1/(12n)`, by summing
+- Canfield, Comment 17: (3.8) ("this plus formulas (1.2) and (3.4) suffice to prove"); from (3.4)
+  with `v/u ≤ π/√6`, `v ≥ u log 2` and `e^v - 1 - u²/2 ≥ e^v/4` for `u ≥ 1`
+  ([`Nat.Szekeres.IsSolution.abs_gd3_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L341),
+  [`Nat.Szekeres.IsSolution.abs_ad2_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L501)).
+- Canfield, Comment 5: Stirling's formula (cited), with the error `O(1/n)` that Step 8 needs;
+  [`Nat.Szekeres.log_factorial_le`](IntegerPartitions/Szekeres/BaseCase.lean#L42), `log n! ≤ n log n - n + ½ log(2πn) + 1/(12n)`, by summing
   Mathlib's bound on the steps of the Stirling sequence and its limit `√π`.
 - Erdős and Lehner: Bonferroni's inequalities, cited from Landau (not read); by the standard
   alternating binomial sums.
@@ -369,7 +383,7 @@ and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Pre
 | [`HardyRamanujan/`](IntegerPartitions/HardyRamanujan) | the generating function, its modular transformation, Cauchy's formula, the central arc and the tails, and another bound off the central arc |
 | [`Dilogarithm/`](IntegerPartitions/Dilogarithm) | the real dilogarithm |
 | [`ErdosLehner/`](IntegerPartitions/ErdosLehner) | compositions, Bonferroni's inequalities, the sieve, partitions into few parts, the limit law |
-| [`Szekeres/`](IntegerPartitions/Szekeres) | Canfield's proof of Szekeres's formula: the equation for `v`, the base case, the estimates, the induction |
+| [`Szekeres/`](IntegerPartitions/Szekeres) | Canfield's proof of Szekeres's formula: the equation for `v`, the base case, the estimates, the expansions of Comments 13 and 17, the induction |
 | [`palomar/`](palomar) | the Palomar entries |
 
 ## Credits

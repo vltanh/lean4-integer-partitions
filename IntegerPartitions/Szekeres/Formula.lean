@@ -93,7 +93,10 @@ lemma eq_mul_exp {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
 /-- **Szekeres's formula** (Canfield's Theorem) for a solution `V` of (1.3): for `ε > 0`,
 uniformly for `n ≥ m^{1/6}`, `q(m, n) = f(u)/m · exp(√m g(u) + E)` with `|E| ≤ C m^{-1/6+ε}`.
 For `n ≤ m^{1/4}` this is Step 8; for larger `n` it is Step 22 with `ε' = min ε (1/12)`,
-`α = 1/3 + ε'`, `β = 1/3`, `δ1 = β/(1 + α)` and `E = log(1 + b)`. -/
+`α = 1/3 + ε'`, `β = 1/3`, `δ1 = β/(1 + α)` and `E = log(1 + b)`. Canfield writes
+`|b| ≤ C n^{-1/6+ε/3}` for `k ≤ k1` and `C n^{-1/6+ε/4}` after the Lemma (in his notation); the
+bound `C (k1 + 1)^α/m^β` is in fact of order `m^{-1/6+ε'/2} (log m)^α`, which is at most a
+constant times `m^{-1/6+ε'}` (`Nat.Szekeres.k1_add_one_rpow_le`), and `ε` is arbitrary. -/
 theorem szekeres {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ (1 / 6 : ℝ) ≤ n →
       ∃ E : ℝ, |E| ≤ C * (m : ℝ) ^ (-1 / 6 + ε) ∧
