@@ -8,10 +8,14 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 Mathlib's Cauchy-Goursat theorem for a rectangle
 (`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`) says that the integral of a
-holomorphic function over the boundary of a rectangle is `0`. This file computes the boundary
-integrals of `(s - a)⁻¹` and `(s - a)⁻²` for a point `a` inside the rectangle, and deduces Cauchy's
-integral formula on a rectangle for `H(s)/(s - a)` and `H(s)/(s - a)²`, which is the residue theorem
-for the simple and double poles that a contour shift meets.
+holomorphic function over the boundary of a rectangle `Complex.Rectangle z w` is `0`. This file
+computes the boundary integrals of `(s - a)⁻¹` and `(s - a)⁻²` for a point `a` inside the
+rectangle, and deduces Cauchy's integral formula on a rectangle for `H(s)/(s - a)` and
+`H(s)/(s - a)²`, which is the residue theorem for the simple and double poles that a contour shift
+meets. Mathlib has these results on circles (`circleIntegral.integral_sub_inv_of_mem_ball`,
+`circleIntegral.integral_sub_zpow_of_ne`, `DifferentiableOn.circleIntegral_sub_inv_smul`,
+`Complex.two_pi_I_inv_smul_circleIntegral_sub_sq_inv_smul_of_differentiable`), and not on
+rectangles.
 
 ## Main statements
 
@@ -38,30 +42,31 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- The integral of `f` over the boundary of the rectangle with opposite corners `z` and `w`:
 the bottom side from left to right, minus the top side, plus `i` times the right side upwards,
-minus `i` times the left side. This is the orientation of
-`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`; it is counterclockwise when
-`z.re < w.re` and `z.im < w.im`. -/
+minus `i` times the left side. This is the expression of
+`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`, which Mathlib also writes as
+`wedgeIntegral z w f + wedgeIntegral w z f` (`Complex.wedgeIntegral_add_wedgeIntegral_eq`); it is
+counterclockwise when `z.re < w.re` and `z.im < w.im`. -/
 noncomputable def rectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
   (∫ x : ℝ in z.re..w.re, f (x + z.im * I)) - (∫ x : ℝ in z.re..w.re, f (x + w.im * I)) +
     I • (∫ y : ℝ in z.im..w.im, f (w.re + y * I)) - I • (∫ y : ℝ in z.im..w.im, f (z.re + y * I))
 
-/-- The boundary of the rectangle with opposite corners `z` and `w`. -/
+/-- The boundary of the rectangle `Complex.Rectangle z w` with opposite corners `z` and `w`. -/
 def rectangleBorder (z w : ℂ) : Set ℂ :=
-  {s | s ∈ [[z.re, w.re]] ×ℂ [[z.im, w.im]] ∧
-    (s.re = z.re ∨ s.re = w.re ∨ s.im = z.im ∨ s.im = w.im)}
+  {s | s ∈ Rectangle z w ∧ (s.re = z.re ∨ s.re = w.re ∨ s.im = z.im ∨ s.im = w.im)}
 
-private theorem mem_uIcc_of_eq_or_eq {a b c : ℝ} (h : c = a ∨ c = b) : c ∈ [[a, b]] := by
-  rcases h with rfl | rfl <;> simp
+private theorem mem_uIcc_of_eq_or_eq {a b c : ℝ} (h : c = a ∨ c = b) : c ∈ [[a, b]] :=
+  h.elim (· ▸ left_mem_uIcc) (· ▸ right_mem_uIcc)
 
 private theorem mem_rectangleBorder_bottom {z w : ℂ} {x : ℝ} {c : ℝ} (hx : x ∈ [[z.re, w.re]])
     (hc : c = z.im ∨ c = w.im) : (x + c * I : ℂ) ∈ rectangleBorder z w :=
-  ⟨by simp [mem_reProdIm, hx, mem_uIcc_of_eq_or_eq hc], by simp [hc]⟩
+  ⟨by simp [Rectangle, mem_reProdIm, hx, mem_uIcc_of_eq_or_eq hc], by simp [hc]⟩
 
 private theorem mem_rectangleBorder_side {z w : ℂ} {y : ℝ} {c : ℝ} (hy : y ∈ [[z.im, w.im]])
     (hc : c = z.re ∨ c = w.re) : (c + y * I : ℂ) ∈ rectangleBorder z w :=
-  ⟨by simp [mem_reProdIm, hy, mem_uIcc_of_eq_or_eq hc], by rcases hc with h | h <;> simp [h]⟩
+  ⟨by simp [Rectangle, mem_reProdIm, hy, mem_uIcc_of_eq_or_eq hc],
+    by rcases hc with h | h <;> simp [h]⟩
 
-/-- The four sides of the rectangle are integrable. -/
+/-- The four sides of the rectangle are integrable (`IntervalIntegrable` on each side). -/
 structure RectangleIntegrable (f : ℂ → E) (z w : ℂ) : Prop where
   bottom : IntervalIntegrable (fun x : ℝ ↦ f (x + z.im * I)) volume z.re w.re
   top : IntervalIntegrable (fun x : ℝ ↦ f (x + w.im * I)) volume z.re w.re
@@ -71,6 +76,7 @@ structure RectangleIntegrable (f : ℂ → E) (z w : ℂ) : Prop where
 variable {f g : ℂ → E} {z w : ℂ}
 
 omit [NormedSpace ℂ E] in
+/-- From `ContinuousOn.intervalIntegrable` on each side. -/
 theorem RectangleIntegrable.of_continuousOn (hf : ContinuousOn f (rectangleBorder z w)) :
     RectangleIntegrable f z w := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> refine ContinuousOn.intervalIntegrable ?_ <;>
@@ -81,19 +87,23 @@ theorem RectangleIntegrable.of_continuousOn (hf : ContinuousOn f (rectangleBorde
   · exact mem_rectangleBorder_side hx (Or.inl rfl)
 
 omit [NormedSpace ℂ E] in
+/-- From `IntervalIntegrable.add` on each side. -/
 theorem RectangleIntegrable.add (hf : RectangleIntegrable f z w)
     (hg : RectangleIntegrable g z w) : RectangleIntegrable (f + g) z w :=
   ⟨hf.bottom.add hg.bottom, hf.top.add hg.top, hf.right.add hg.right, hf.left.add hg.left⟩
 
 omit [NormedSpace ℂ E] in
+/-- From `IntervalIntegrable.sub` on each side. -/
 theorem RectangleIntegrable.sub (hf : RectangleIntegrable f z w)
     (hg : RectangleIntegrable g z w) : RectangleIntegrable (f - g) z w :=
   ⟨hf.bottom.sub hg.bottom, hf.top.sub hg.top, hf.right.sub hg.right, hf.left.sub hg.left⟩
 
+/-- From `IntervalIntegrable.smul` on each side. -/
 theorem RectangleIntegrable.const_smul (hf : RectangleIntegrable f z w) (c : ℂ) :
     RectangleIntegrable (c • f) z w :=
   ⟨hf.bottom.smul c, hf.top.smul c, hf.right.smul c, hf.left.smul c⟩
 
+/-- From `intervalIntegral.integral_add` on each side. -/
 theorem rectangleIntegral_add (hf : RectangleIntegrable f z w) (hg : RectangleIntegrable g z w) :
     rectangleIntegral (f + g) z w = rectangleIntegral f z w + rectangleIntegral g z w := by
   simp only [rectangleIntegral, Pi.add_apply]
@@ -102,6 +112,7 @@ theorem rectangleIntegral_add (hf : RectangleIntegrable f z w) (hg : RectangleIn
   simp only [smul_add]
   abel
 
+/-- From `intervalIntegral.integral_sub` on each side. -/
 theorem rectangleIntegral_sub (hf : RectangleIntegrable f z w) (hg : RectangleIntegrable g z w) :
     rectangleIntegral (f - g) z w = rectangleIntegral f z w - rectangleIntegral g z w := by
   simp only [rectangleIntegral, Pi.sub_apply]
@@ -110,11 +121,13 @@ theorem rectangleIntegral_sub (hf : RectangleIntegrable f z w) (hg : RectangleIn
   simp only [smul_sub]
   abel
 
+/-- From `intervalIntegral.integral_smul` on each side. -/
 theorem rectangleIntegral_const_smul (c : ℂ) :
     rectangleIntegral (c • f) z w = c • rectangleIntegral f z w := by
   simp only [rectangleIntegral, Pi.smul_apply, intervalIntegral.integral_smul, smul_sub,
     smul_add, smul_comm c I]
 
+/-- From `intervalIntegral.integral_congr` on each side. -/
 theorem rectangleIntegral_congr (h : EqOn f g (rectangleBorder z w)) :
     rectangleIntegral f z w = rectangleIntegral g z w := by
   have hx (c : ℝ) (hc : c = z.im ∨ c = w.im) :
@@ -126,22 +139,23 @@ theorem rectangleIntegral_congr (h : EqOn f g (rectangleBorder z w)) :
   unfold rectangleIntegral
   rw [hx _ (Or.inl rfl), hx _ (Or.inr rfl), hy _ (Or.inl rfl), hy _ (Or.inr rfl)]
 
-/-- **Cauchy-Goursat theorem** in terms of `rectangleIntegral` (Mathlib's
-`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`). -/
-theorem rectangleIntegral_eq_zero_of_differentiableOn
-    (H : DifferentiableOn ℂ f ([[z.re, w.re]] ×ℂ [[z.im, w.im]])) :
+/-- **Cauchy-Goursat theorem** in terms of `rectangleIntegral`: Mathlib's
+`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`. -/
+theorem rectangleIntegral_eq_zero_of_differentiableOn (H : DifferentiableOn ℂ f (Rectangle z w)) :
     rectangleIntegral f z w = 0 :=
   integral_boundary_rect_eq_zero_of_differentiableOn f z w H
 
+/-- Mathlib's `HasDerivAt.comp_ofReal` is the case `E = ℂ`. -/
 private theorem hasDerivAt_comp_ofReal {G : ℂ → E} {e : E} {x : ℝ} (h : HasDerivAt G e x) :
     HasDerivAt (fun y : ℝ ↦ G y) e x := by
-  have h' := (h.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt x ofRealCLM.hasDerivAt
-  simpa [Function.comp_def] using h'
+  simpa [Function.comp_def] using h.scomp x ofRealCLM.hasDerivAt
 
 variable [CompleteSpace E]
 
 /-- The boundary integral of a derivative is `0`: if `G' = f` at every point of the boundary and
-`f` is continuous there, then `∮ f = 0`. -/
+`f` is continuous there, then `∮ f = 0`, by `intervalIntegral.integral_eq_sub_of_hasDerivAt` on
+each side. Mathlib's `DifferentiableOn.isConservativeOn` needs `f` holomorphic on the closed
+rectangle. -/
 theorem rectangleIntegral_eq_zero_of_hasDerivAt {G : ℂ → E}
     (hG : ∀ s ∈ rectangleBorder z w, HasDerivAt G (f s) s)
     (hf : ContinuousOn f (rectangleBorder z w)) : rectangleIntegral f z w = 0 := by
@@ -174,13 +188,13 @@ section Poles
 
 variable {z w a : ℂ}
 
-/-- The open rectangle `(z.re, w.re) × (z.im, w.im)`, for `z.re < w.re` and `z.im < w.im`. -/
+/-- A point of the open rectangle `(z.re, w.re) × (z.im, w.im)` is in the interior of
+`Rectangle z w` (`Complex.interior_reProdIm`). -/
 private theorem rectangle_mem_nhds (ha1 : z.re < a.re) (ha2 : a.re < w.re) (ha3 : z.im < a.im)
-    (ha4 : a.im < w.im) : [[z.re, w.re]] ×ℂ [[z.im, w.im]] ∈ 𝓝 a := by
-  refine Filter.mem_of_superset ((isOpen_Ioo.reProdIm isOpen_Ioo).mem_nhds
-    (show a ∈ Ioo z.re w.re ×ℂ Ioo z.im w.im from ⟨⟨ha1, ha2⟩, ⟨ha3, ha4⟩⟩)) ?_
-  exact reProdIm_subset_iff'.2 (Or.inl ⟨Ioo_subset_Icc_self.trans Icc_subset_uIcc,
-    Ioo_subset_Icc_self.trans Icc_subset_uIcc⟩)
+    (ha4 : a.im < w.im) : Rectangle z w ∈ 𝓝 a := by
+  rw [← mem_interior_iff_mem_nhds, Rectangle, interior_reProdIm, uIcc_of_lt (ha1.trans ha2),
+    uIcc_of_lt (ha3.trans ha4), interior_Icc, interior_Icc]
+  exact ⟨⟨ha1, ha2⟩, ha3, ha4⟩
 
 private theorem ne_of_mem_rectangleBorder (ha1 : z.re < a.re) (ha2 : a.re < w.re)
     (ha3 : z.im < a.im) (ha4 : a.im < w.im) {s : ℂ} (hs : s ∈ rectangleBorder z w) : s ≠ a := by
@@ -188,7 +202,8 @@ private theorem ne_of_mem_rectangleBorder (ha1 : z.re < a.re) (ha2 : a.re < w.re
   rcases hs.2 with h | h | h | h <;> linarith
 
 /-- An integral of the logarithmic derivative along a segment on which the logarithm is
-holomorphic. -/
+holomorphic, by `intervalIntegral.integral_eq_sub_of_hasDerivAt` and `HasDerivAt.clog_real`
+(Mathlib's `integral_inv` is the real case). -/
 private theorem integral_div_of_mem_slitPlane {g : ℝ → ℂ} {g' : ℂ} {u v : ℝ}
     (hg : ∀ x, HasDerivAt g g' x) (hs : ∀ x ∈ [[u, v]], g x ∈ slitPlane) :
     ∫ x in u..v, g' / g x = log (g v) - log (g u) := by
@@ -197,7 +212,8 @@ private theorem integral_div_of_mem_slitPlane {g : ℝ → ℂ} {g' : ℂ} {u v 
   have hc : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (hg x).continuousAt
   exact continuousOn_const.div hc.continuousOn fun x hx ↦ slitPlane_ne_zero (hs x hx)
 
-/-- **The boundary integral of `(s - a)⁻¹`** around a point `a` inside the rectangle is `2πi`. -/
+/-- **The boundary integral of `(s - a)⁻¹`** around a point `a` inside the rectangle is `2πi`.
+Mathlib has the circle version, `circleIntegral.integral_sub_inv_of_mem_ball`. -/
 theorem rectangleIntegral_sub_inv (ha1 : z.re < a.re) (ha2 : a.re < w.re) (ha3 : z.im < a.im)
     (ha4 : a.im < w.im) : rectangleIntegral (fun s ↦ (s - a)⁻¹) z w = 2 * π * I := by
   have hx (c : ℝ) (hc : c ≠ a.im) :
@@ -244,7 +260,8 @@ theorem rectangleIntegral_sub_inv (ha1 : z.re < a.re) (ha2 : a.re < w.re) (ha3 :
   linear_combination hp + hq
 
 /-- **The boundary integral of `(s - a)⁻²`** around a point `a` inside the rectangle is `0`:
-`-(s - a)⁻¹` is a primitive on the boundary. -/
+`-(s - a)⁻¹` is a primitive on the boundary. Mathlib has the circle version,
+`circleIntegral.integral_sub_zpow_of_ne`. -/
 theorem rectangleIntegral_sub_inv_sq (ha1 : z.re < a.re) (ha2 : a.re < w.re) (ha3 : z.im < a.im)
     (ha4 : a.im < w.im) : rectangleIntegral (fun s ↦ ((s - a) ^ 2)⁻¹) z w = 0 := by
   refine rectangleIntegral_eq_zero_of_hasDerivAt (G := fun s ↦ -(s - a)⁻¹) (fun s hs ↦ ?_) ?_
@@ -260,15 +277,16 @@ theorem rectangleIntegral_sub_inv_sq (ha1 : z.re < a.re) (ha2 : a.re < w.re) (ha
     exact ((continuous_id.sub continuous_const).pow 2).continuousAt.inv₀ (pow_ne_zero 2 hs')
 
 /-- **Cauchy's integral formula on a rectangle**: for `H` holomorphic on the closed rectangle and
-`a` inside it, `∮ H(s)/(s - a) ds = 2πi H(a)`. -/
-theorem rectangleIntegral_div_sub {H : ℂ → ℂ}
-    (hH : DifferentiableOn ℂ H ([[z.re, w.re]] ×ℂ [[z.im, w.im]])) (ha1 : z.re < a.re)
+`a` inside it, `∮ H(s)/(s - a) ds = 2πi H(a)`. Mathlib has the circle version,
+`DifferentiableOn.circleIntegral_sub_inv_smul`. -/
+theorem rectangleIntegral_div_sub {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (Rectangle z w))
+    (ha1 : z.re < a.re)
     (ha2 : a.re < w.re) (ha3 : z.im < a.im) (ha4 : a.im < w.im) :
     rectangleIntegral (fun s ↦ H s / (s - a)) z w = 2 * π * I * H a := by
   have hR := rectangle_mem_nhds ha1 ha2 ha3 ha4
-  have hd : DifferentiableOn ℂ (dslope H a) ([[z.re, w.re]] ×ℂ [[z.im, w.im]]) :=
+  have hd : DifferentiableOn ℂ (dslope H a) (Rectangle z w) :=
     (differentiableOn_dslope hR).2 hH
-  have hborder : rectangleBorder z w ⊆ [[z.re, w.re]] ×ℂ [[z.im, w.im]] := fun s hs ↦ hs.1
+  have hborder : rectangleBorder z w ⊆ Rectangle z w := fun s hs ↦ hs.1
   have hinv : ContinuousOn (fun s ↦ (s - a)⁻¹) (rectangleBorder z w) :=
     continuousOn_of_forall_continuousAt fun s hs ↦
       (continuous_id.sub continuous_const).continuousAt.inv₀
@@ -288,17 +306,18 @@ theorem rectangleIntegral_div_sub {H : ℂ → ℂ}
     ring
 
 /-- **Cauchy's integral formula on a rectangle for the derivative**: for `H` holomorphic on the
-closed rectangle and `a` inside it, `∮ H(s)/(s - a)² ds = 2πi H'(a)`. -/
-theorem rectangleIntegral_div_sub_sq {H : ℂ → ℂ}
-    (hH : DifferentiableOn ℂ H ([[z.re, w.re]] ×ℂ [[z.im, w.im]])) (ha1 : z.re < a.re)
+closed rectangle and `a` inside it, `∮ H(s)/(s - a)² ds = 2πi H'(a)`. Mathlib has the circle
+version, `Complex.two_pi_I_inv_smul_circleIntegral_sub_sq_inv_smul_of_differentiable`. -/
+theorem rectangleIntegral_div_sub_sq {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (Rectangle z w))
+    (ha1 : z.re < a.re)
     (ha2 : a.re < w.re) (ha3 : z.im < a.im) (ha4 : a.im < w.im) :
     rectangleIntegral (fun s ↦ H s / (s - a) ^ 2) z w = 2 * π * I * deriv H a := by
   have hR := rectangle_mem_nhds ha1 ha2 ha3 ha4
-  have hd : DifferentiableOn ℂ (dslope H a) ([[z.re, w.re]] ×ℂ [[z.im, w.im]]) :=
+  have hd : DifferentiableOn ℂ (dslope H a) (Rectangle z w) :=
     (differentiableOn_dslope hR).2 hH
-  have hdd : DifferentiableOn ℂ (dslope (dslope H a) a) ([[z.re, w.re]] ×ℂ [[z.im, w.im]]) :=
+  have hdd : DifferentiableOn ℂ (dslope (dslope H a) a) (Rectangle z w) :=
     (differentiableOn_dslope hR).2 hd
-  have hborder : rectangleBorder z w ⊆ [[z.re, w.re]] ×ℂ [[z.im, w.im]] := fun s hs ↦ hs.1
+  have hborder : rectangleBorder z w ⊆ Rectangle z w := fun s hs ↦ hs.1
   have hne {s : ℂ} (hs : s ∈ rectangleBorder z w) : s - a ≠ 0 :=
     sub_ne_zero.2 (ne_of_mem_rectangleBorder ha1 ha2 ha3 ha4 hs)
   have hinv : ContinuousOn (fun s ↦ (s - a)⁻¹) (rectangleBorder z w) :=

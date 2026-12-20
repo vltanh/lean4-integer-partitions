@@ -61,7 +61,8 @@ open scoped Real Interval
 
 namespace Nat.HardyRamanujan
 
-/-- `E(s) = s(s-1)Λ(s) = s(s-1)Λ₀(s) + 1`, twice Riemann's `ξ`. -/
+/-- `E(s) = s(s-1)Λ(s) = s(s-1)Λ₀(s) + 1`, twice Riemann's `ξ`, from Mathlib's
+`completedRiemannZeta₀`; Mathlib has no `ξ`. -/
 noncomputable def twiceXi (s : ℂ) : ℂ := s * (s - 1) * completedRiemannZeta₀ s + 1
 
 /-- `F(s) = E(s) E(s+1)`. -/
@@ -73,6 +74,7 @@ noncomputable def mellinLogGenFun (s : ℂ) : ℂ :=
 
 section Continuation
 
+/-- `E` is entire, by Mathlib's `differentiable_completedZeta₀`. -/
 theorem differentiable_twiceXi : Differentiable ℂ twiceXi := by
   unfold twiceXi
   have := differentiable_completedZeta₀
@@ -83,6 +85,7 @@ theorem differentiable_twiceXiProd : Differentiable ℂ twiceXiProd := by
   have := differentiable_twiceXi
   fun_prop
 
+/-- `E(1 - s) = E(s)`, by Mathlib's `completedRiemannZeta₀_one_sub`. -/
 theorem twiceXi_one_sub (s : ℂ) : twiceXi (1 - s) = twiceXi s := by
   rw [twiceXi, twiceXi, completedRiemannZeta₀_one_sub]
   ring
@@ -91,7 +94,7 @@ theorem twiceXi_one_sub (s : ℂ) : twiceXi (1 - s) = twiceXi s := by
 
 @[simp] theorem twiceXi_one : twiceXi 1 = 1 := by simp [twiceXi]
 
-/-- `E(s) = s(s-1)Λ(s)` for `s ≠ 0, 1`. -/
+/-- `E(s) = s(s-1)Λ(s)` for `s ≠ 0, 1`, by Mathlib's `completedRiemannZeta_eq`. -/
 theorem twiceXi_eq {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     twiceXi s = s * (s - 1) * completedRiemannZeta s := by
   have h1 : 1 - s ≠ 0 := sub_ne_zero.2 (Ne.symm hs1)
@@ -100,7 +103,7 @@ theorem twiceXi_eq {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
   field_simp
   ring
 
-/-- `E(2) = 2Λ(2) = 2 ζ(2)/π = π/3`. -/
+/-- `E(2) = 2Λ(2) = 2 ζ(2)/π = π/3`, by Mathlib's `riemannZeta_two`. -/
 theorem twiceXi_two : twiceXi 2 = π / 3 := by
   have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hΓ : Gammaℝ 2 = 1 / π := by
@@ -178,8 +181,9 @@ theorem twiceXiProd_eq_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
   rw [Gamma_mul_riemannZeta_mul_riemannZeta hs, mellinLogGenFun, cpow_neg]
   field_simp
 
-private theorem norm_add_mul_I_le (a : ℝ) (y : ℝ) (ha : 0 ≤ a) : ‖(a : ℂ) + y * I‖ ≤ a + |y| :=
-  (norm_add_le _ _).trans (by simp [abs_of_nonneg ha])
+/-- From `Complex.norm_le_abs_re_add_abs_im`. -/
+private theorem norm_add_mul_I_le (a : ℝ) (y : ℝ) (ha : 0 ≤ a) : ‖(a : ℂ) + y * I‖ ≤ a + |y| := by
+  simpa [abs_of_nonneg ha] using norm_le_abs_re_add_abs_im ((a : ℂ) + y * I)
 
 /-- **`F` on the line `Re s = 2`**: `|F(2 + iy)| ≤ 8 (1+|y|)⁶ e^{-π|y|/2}`, by the decay of `Γ`
 and `|ζ| ≤ 2` on `Re s ≥ 2`. -/
@@ -234,6 +238,8 @@ theorem norm_twiceXiProd_neg_two_add_le (y : ℝ) :
   push_cast
   ring
 
+/-- `|cos w| ≤ e^{|Im w|}`, from `Complex.two_cos` and `Complex.norm_exp_mul_I`; Mathlib has no
+bound on `|cos|`. -/
 private theorem norm_cos_le (w : ℂ) : ‖cos w‖ ≤ Real.exp |w.im| := by
   have h : cos w = (cexp (w * I) + cexp (-w * I)) / 2 := by
     rw [← two_cos]; ring
@@ -244,6 +250,7 @@ private theorem norm_cos_le (w : ℂ) : ‖cos w‖ ≤ Real.exp |w.im| := by
   have h2 : Real.exp w.im ≤ Real.exp |w.im| := Real.exp_le_exp.2 (le_abs_self _)
   linarith
 
+/-- `sinh |Im w| ≤ |cos w|`, from `Complex.two_cos` and `Complex.norm_exp_mul_I`. -/
 private theorem le_norm_cos (w : ℂ) : (Real.exp |w.im| - Real.exp (-|w.im|)) / 2 ≤ ‖cos w‖ := by
   have h : cos w = (cexp (w * I) + cexp (-w * I)) / 2 := by
     rw [← two_cos]; ring
@@ -510,7 +517,8 @@ theorem exists_norm_mellinLogGenFun_le :
         ring
     _ ≤ _ := by gcongr
 
-/-- `|(1/t)^{x+iy}| ≤ (|t|² + |t|^{-2}) e^{|arg t| |y|}` for `|x| ≤ 2`. -/
+/-- `|(1/t)^{x+iy}| ≤ (|t|² + |t|^{-2}) e^{|arg t| |y|}` for `|x| ≤ 2`, from
+`Nat.HardyRamanujan.norm_one_div_cpow` (Mathlib's `Complex.norm_cpow_of_ne_zero`). -/
 theorem norm_one_div_cpow_le (ht : 0 < t.re) {x : ℝ} (h1 : -2 ≤ x) (h2 : x ≤ 2) (y : ℝ) :
     ‖(1 / t) ^ ((x : ℂ) + y * I)‖ ≤
       (‖t‖ ^ (2 : ℝ) + ‖t‖ ^ (-(2 : ℝ))) * Real.exp (|arg t| * |y|) := by
@@ -580,7 +588,7 @@ theorem rectangleIntegral_mellinLogGenFun (ht : 0 < t.re) {T : ℝ} (hT : 0 < T)
   have hzim : z.im = -T := by simp [z]
   have hwre : w.re = 2 := by simp [w]
   have hwim : w.im = T := by simp [w]
-  have hR : DifferentiableOn ℂ H ([[z.re, w.re]] ×ℂ [[z.im, w.im]]) := hHd.differentiableOn
+  have hR : DifferentiableOn ℂ H (Rectangle z w) := hHd.differentiableOn
   have hborder {s : ℂ} (hs : s ∈ rectangleBorder z w) : s ≠ 0 ∧ s ≠ 1 ∧ s ≠ -1 := by
     have : s.re = -2 ∨ s.re = 2 ∨ s.im = -T ∨ s.im = T := by
       rcases hs.2 with h | h | h | h
@@ -662,6 +670,7 @@ section Expansion
 
 variable {t : ℂ}
 
+/-- `(1 + T)⁶ e^{-κT} → 0`, from Mathlib's `Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero`. -/
 private theorem tendsto_one_add_pow_mul_exp {κ : ℝ} (hκ : 0 < κ) :
     Tendsto (fun T : ℝ ↦ (1 + T) ^ 6 * Real.exp (-(κ * T))) atTop (𝓝 0) := by
   have hu : Tendsto (fun T : ℝ ↦ κ * (1 + T)) atTop atTop :=
@@ -825,7 +834,9 @@ theorem continuousAt_mellinRemainder (ht : 0 < t.re) : ContinuousAt mellinRemain
     (mul_ne_zero (by norm_num) ht0)).add ((hlog.sub continuousAt_const).div_const 2)).sub
     (continuousAt_id.div_const 24)))
 
-/-- `|arg z| ≤ π/4` when `|Im z| ≤ Re z`. -/
+/-- `|arg z| ≤ π/4` when `|Im z| ≤ Re z`, by `Complex.arg_of_re_nonneg` and
+`Real.sin_pi_div_four`. Mathlib has `|arg z| < π/2` for `Re z > 0`
+(`Complex.abs_arg_lt_pi_div_two_iff`). -/
 theorem abs_arg_le_pi_div_four {z : ℂ} (h : |z.im| ≤ z.re) : |arg z| ≤ π / 4 := by
   have hre : 0 ≤ z.re := (abs_nonneg _).trans h
   rcases eq_or_ne z 0 with rfl | hz

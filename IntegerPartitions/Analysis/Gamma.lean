@@ -11,7 +11,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 * `Complex.norm_Gamma_one_add_mul_I_sq`: `|Γ(1 + iy)|² = πy/sinh(πy)` for `y ≠ 0`, from the
   reflection formula, and the bound `|Γ(1 + iy)|² ≤ 2(1 + π|y|) e^{-π|y|}` for every `y`
   (`Complex.norm_Gamma_one_add_mul_I_sq_le`): the exponential decay of `Γ` along vertical lines
-  that the inversion of a Mellin transform and the shift of its line of integration need.
+  that the inversion of a Mellin transform and the shift of its line of integration need. Mathlib
+  has the reflection formula `Complex.Gamma_mul_Gamma_one_sub` and `Complex.Gamma_conj`, and no
+  bound on `Γ` along vertical lines.
 * `Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`:
   `∫₀^∞ t^{a-1} e^{-bt} dt = (1/b)^a Γ(a)` for complex `b` with `Re b > 0` (Mathlib's
   `Complex.integral_cpow_mul_exp_neg_mul_Ioi` is the case of a real `b`), by the identity theorem
@@ -26,7 +28,8 @@ open scoped Real ComplexConjugate
 namespace Complex
 
 /-- **`|Γ(1 + iy)|² = πy/sinh(πy)`** for `y ≠ 0`: by the reflection formula
-`Γ(iy) Γ(1 - iy) = π/sin(πiy)`, `Γ(1 + iy) = iy Γ(iy)` and `Γ(1 - iy) = conj Γ(1 + iy)`. -/
+`Γ(iy) Γ(1 - iy) = π/sin(πiy)` (`Complex.Gamma_mul_Gamma_one_sub`), `Γ(1 + iy) = iy Γ(iy)` and
+`Γ(1 - iy) = conj Γ(1 + iy)` (`Complex.Gamma_conj`). -/
 theorem norm_Gamma_one_add_mul_I_sq {y : ℝ} (hy : y ≠ 0) :
     ‖Gamma (1 + y * I)‖ ^ 2 = π * y / Real.sinh (π * y) := by
   have hyI : (y : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast hy) I_ne_zero
@@ -69,7 +72,7 @@ theorem norm_Gamma_one_add_mul_I_sq_le (y : ℝ) :
   have h4 : 0 < Real.exp (-x) := Real.exp_pos _
   nlinarith [mul_pos h4 h4, Real.exp_pos x]
 
-/-- `|Γ(1 + iy)| ≤ 3(1 + |y|) e^{-π|y|/2}`. -/
+/-- `|Γ(1 + iy)| ≤ 3(1 + |y|) e^{-π|y|/2}`, from `Complex.norm_Gamma_one_add_mul_I_sq_le`. -/
 theorem norm_Gamma_one_add_mul_I_le (y : ℝ) :
     ‖Gamma (1 + y * I)‖ ≤ 3 * (1 + |y|) * Real.exp (-(π * |y|) / 2) := by
   have h := norm_Gamma_one_add_mul_I_sq_le y
@@ -84,7 +87,8 @@ theorem norm_Gamma_one_add_mul_I_le (y : ℝ) :
   gcongr
   nlinarith [Real.pi_pos]
 
-/-- `|Γ(2 + iy)| ≤ 3(1 + |y|)² e^{-π|y|/2}`. -/
+/-- `|Γ(2 + iy)| ≤ 3(1 + |y|)² e^{-π|y|/2}`, from `Γ(2 + iy) = (1 + iy) Γ(1 + iy)`
+(`Complex.Gamma_add_one`). -/
 theorem norm_Gamma_two_add_mul_I_le (y : ℝ) :
     ‖Gamma (2 + y * I)‖ ≤ 3 * (1 + |y|) ^ 2 * Real.exp (-(π * |y|) / 2) := by
   have h1 : (2 : ℂ) + y * I = (1 + y * I) + 1 := by ring
@@ -100,8 +104,8 @@ theorem norm_Gamma_two_add_mul_I_le (y : ℝ) :
     _ = _ := by ring
 
 /-- The Mellin transform of `e^{-bx}` for complex `b`: `∫₀^∞ t^{a-1} e^{-bt} dt = (1/b)^a Γ(a)`
-for `Re a > 0` and `Re b > 0`. Both sides are holomorphic in `b` on the right half-plane and agree
-for real `b` (`Complex.integral_cpow_mul_exp_neg_mul_Ioi`). -/
+for `Re a > 0` and `Re b > 0`. It extends `Complex.integral_cpow_mul_exp_neg_mul_Ioi`, the case of
+a real `b`: both sides are holomorphic in `b` on the right half-plane and agree for real `b`. -/
 theorem integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (a - 1) * cexp (-(b * t)) = (1 / b) ^ a * Gamma a := by
   set U : Set ℂ := {b | 0 < b.re} with hU
@@ -199,7 +203,8 @@ theorem integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos {a b : ℂ} (ha : 0 < a.re) 
 end Complex
 
 /-- `(1 + |y|)ⁿ e^{-c|y|}` is integrable on `ℝ` for `c > 0`: it is at most a constant times
-`(1 + y²)⁻¹`, since `(1 + x)^{n+2} ≤ (n+2)! e^c c^{-(n+2)} e^{cx}` for `x ≥ 0`. -/
+`(1 + y²)⁻¹`, which is integrable by Mathlib's `integrable_inv_one_add_sq`, since
+`(1 + x)^{n+2} ≤ (n+2)! e^c c^{-(n+2)} e^{cx}` for `x ≥ 0`. -/
 theorem integrable_one_add_abs_pow_mul_exp_neg_mul_abs (n : ℕ) {c : ℝ} (hc : 0 < c) :
     Integrable fun y : ℝ ↦ (1 + |y|) ^ n * Real.exp (-(c * |y|)) := by
   set C := ((n + 2).factorial : ℝ) * Real.exp c / c ^ (n + 2)

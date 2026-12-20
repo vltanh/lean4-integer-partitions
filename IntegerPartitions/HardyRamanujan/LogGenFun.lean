@@ -4,6 +4,7 @@ public import IntegerPartitions.Analysis.Gamma
 public import IntegerPartitions.Analysis.MellinBound
 public import IntegerPartitions.HardyRamanujan.GenFun
 public import Mathlib.Analysis.MellinInversion
+public import Mathlib.Analysis.PSeriesComplex
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.ZetaValues
@@ -64,9 +65,6 @@ noncomputable def logGenFunTerm (t : ℂ) (p : ℕ × ℕ) : ℂ :=
 section Series
 
 variable {t : ℂ}
-
-private theorem natCast_add_one_ne_zero (m : ℕ) : (m + 1 : ℂ) ≠ 0 := by
-  exact_mod_cast m.succ_ne_zero
 
 theorem norm_logGenFunTerm (t : ℂ) (p : ℕ × ℕ) :
     ‖logGenFunTerm t p‖ = Real.exp (-((p.1 + 1) * (p.2 + 1) * t.re)) / (p.1 + 1) := by
@@ -195,8 +193,8 @@ private theorem cpow_aux (m k : ℕ) (s t : ℂ) :
       ((1 / (((m + 1) * (k + 1) : ℕ) : ℝ) : ℝ) : ℂ) * (1 / t) := by
     push_cast
     field_simp
-  have hm0 : ((m : ℂ) + 1) ≠ 0 := natCast_add_one_ne_zero m
-  have hk0 : ((k : ℂ) + 1) ≠ 0 := natCast_add_one_ne_zero k
+  have hm0 : ((m : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero m
+  have hk0 : ((k : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero k
   have h2 : (((1 / (((m + 1) * (k + 1) : ℕ) : ℝ) : ℝ) : ℂ)) ^ s =
       1 / (((m : ℂ) + 1) ^ s * ((k : ℂ) + 1) ^ s) := by
     rw [ofReal_div, ofReal_one, one_div, inv_cpow _ _ (by
@@ -222,6 +220,7 @@ private theorem rpow_aux (m k : ℕ) (σ : ℝ) {c : ℝ} (hc : 0 < c) :
     Real.rpow_one]
   field_simp
 
+/-- From `Complex.norm_natCast_cpow_of_pos`. -/
 private theorem norm_one_div_natCast_add_one_cpow (n : ℕ) (w : ℂ) :
     ‖1 / ((n : ℂ) + 1) ^ w‖ = 1 / ((n : ℝ) + 1) ^ w.re := by
   rw [norm_div, norm_one, show (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) by push_cast; rfl,
@@ -229,17 +228,14 @@ private theorem norm_one_div_natCast_add_one_cpow (n : ℕ) (w : ℂ) :
   push_cast
   rfl
 
+/-- The series of `ζ(w)` and its absolute convergence, from Mathlib's
+`zeta_eq_tsum_one_div_nat_add_one_cpow` and `Complex.summable_one_div_nat_cpow`. -/
 private theorem hasSum_zeta {w : ℂ} (hw : 1 < w.re) :
     HasSum (fun n : ℕ ↦ 1 / ((n : ℂ) + 1) ^ w) (riemannZeta w) ∧
       Summable fun n : ℕ ↦ ‖1 / ((n : ℂ) + 1) ^ w‖ := by
-  have hs : Summable fun n : ℕ ↦ ‖1 / ((n : ℂ) + 1) ^ w‖ := by
-    simp_rw [norm_one_div_natCast_add_one_cpow]
-    have := (Real.summable_one_div_nat_add_rpow 1 w.re).2 hw
-    refine this.congr fun n ↦ ?_
-    rw [abs_of_nonneg (by positivity)]
-  refine ⟨?_, hs⟩
-  rw [zeta_eq_tsum_one_div_nat_add_one_cpow hw]
-  exact hs.of_norm.hasSum
+  have hs : Summable fun n : ℕ ↦ 1 / ((n : ℂ) + 1) ^ w := by
+    exact_mod_cast (summable_nat_add_iff 1).2 (Complex.summable_one_div_nat_cpow.2 hw)
+  exact ⟨zeta_eq_tsum_one_div_nat_add_one_cpow hw ▸ hs.hasSum, hs.norm⟩
 
 /-- **The harmonic sum rule** (Flajolet and Sedgewick, Appendix B.7, (45) and (46)): for
 `Re t > 0` and `Re s > 1`, the Mellin transform of `x ↦ L(xt)` is `(1/t)^s Γ(s) ζ(s) ζ(s+1)`.
@@ -329,7 +325,8 @@ theorem hasMellin_logGenFun (ht : 0 < t.re) {s : ℂ} (hs : 1 < s.re) :
     convert hAB.mul_left (Gamma s * (1 / t) ^ s) using 1
     ring
 
-/-- `|ζ(w)| ≤ 2` for `Re w ≥ 2`: `|ζ(w)| ≤ ∑ n^{-2} = π²/6`. -/
+/-- `|ζ(w)| ≤ 2` for `Re w ≥ 2`: `|ζ(w)| ≤ ∑ n^{-2} = π²/6`, from the series
+`zeta_eq_tsum_one_div_nat_add_one_cpow` and `hasSum_zeta_two`. Mathlib has no bound on `|ζ|`. -/
 theorem norm_riemannZeta_le_two {w : ℂ} (hw : 2 ≤ w.re) : ‖riemannZeta w‖ ≤ 2 := by
   have h1 := hasSum_zeta (w := w) (by linarith)
   have h2 := hasSum_zeta (w := 2) (by norm_num)
@@ -351,7 +348,8 @@ theorem norm_riemannZeta_le_two {w : ℂ} (hw : 2 ≤ w.re) : ‖riemannZeta w�
     have := Real.pi_lt_d2
     nlinarith [Real.pi_pos]
 
-/-- `|(1/t)^{σ+iy}| = |t|^{-σ} e^{y arg t}` for `Re t > 0`. -/
+/-- `|(1/t)^{σ+iy}| = |t|^{-σ} e^{y arg t}` for `Re t > 0`, from Mathlib's
+`Complex.norm_cpow_of_ne_zero` and `Complex.arg_inv`. -/
 theorem norm_one_div_cpow (ht : 0 < t.re) (σ y : ℝ) :
     ‖(1 / t) ^ ((σ : ℂ) + y * I)‖ = ‖t‖ ^ (-σ) * Real.exp (arg t * y) := by
   have ht0 : t ≠ 0 := fun h ↦ by simp [h] at ht

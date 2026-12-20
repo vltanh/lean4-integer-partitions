@@ -6,10 +6,12 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 * `norm_mellin_le_of_re_mem_Icc`: if the Mellin transform of `f` converges at `a` and at `b`, it is
   bounded on the strip `a ≤ Re s ≤ b`, by the sum of the integrals of `|t^{a-1} f(t)|` and
-  `|t^{b-1} f(t)|`.
+  `|t^{b-1} f(t)|`. Mathlib has the convergence on the strip and the holomorphy
+  (`mellinConvergent_of_isBigO_rpow`, `mellin_differentiableAt_of_isBigO_rpow`), and no bound.
 * `MeasureTheory.integrable_tsum_of_summable_integral_norm`: a series of integrable functions
   whose integrals of norms are summable is integrable (Mathlib's
-  `MeasureTheory.hasSum_integral_of_summable_integral_norm` computes its integral).
+  `MeasureTheory.hasSum_integral_of_summable_integral_norm` computes its integral, and Mathlib has
+  no integrability lemma for it).
 * `exists_norm_completedRiemannZeta₀_le`: the entire function `Λ₀` that differs from the completed
   zeta function `Λ(s) = π^{-s/2} Γ(s/2) ζ(s)` by `-1/s - 1/(1 - s)` is bounded on every vertical
   strip, being half the Mellin transform at `s/2` of a function that decays rapidly at `0` and at
@@ -23,29 +25,27 @@ open Set MeasureTheory Filter
 open scoped ENNReal
 
 /-- **A series of integrable functions** whose integrals of norms are summable is integrable,
-when it is measurable. -/
+when it is measurable. It extends `MeasureTheory.hasSum_integral_of_summable_integral_norm`, which
+computes the integral; the bound is `MeasureTheory.lintegral_tsum` and
+`MeasureTheory.ofReal_integral_norm_eq_lintegral_eNorm`. -/
 theorem MeasureTheory.integrable_tsum_of_summable_integral_norm {α E ι : Type*}
     [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E] [Countable ι] {F : ι → α → E}
     (hF_int : ∀ i, Integrable (F i) μ) (hF_sum : Summable fun i ↦ ∫ a, ‖F i a‖ ∂μ)
     (hmeas : AEStronglyMeasurable (fun a ↦ ∑' i, F i a) μ) :
     Integrable (fun a ↦ ∑' i, F i a) μ := by
-  have (i : ι) : ∫⁻ a, ‖F i a‖ₑ ∂μ = ‖∫ a, ‖F i a‖ ∂μ‖ₑ := by
-    dsimp [eNorm]
-    rw [lintegral_coe_eq_integral _ (hF_int i).norm, ENNReal.coe_nnreal_eq, coe_nnNorm,
-      Real.norm_of_nonneg (integral_nonneg (fun a ↦ norm_nonneg (F i a)))]
-    simp only [coe_nnNorm]
-  have hlin : ∑' i, ∫⁻ a, ‖F i a‖ₑ ∂μ ≠ ∞ := by
-    rw [funext this]
-    exact ENNReal.tsum_coe_ne_top_iff_summable.2 <| NNReal.summable_coe.1 hF_sum.abs
   refine ⟨hmeas, ?_⟩
   calc ∫⁻ a, ‖∑' i, F i a‖ₑ ∂μ ≤ ∫⁻ a, ∑' i, ‖F i a‖ₑ ∂μ :=
         lintegral_mono fun a ↦ eNorm_tsum_le_tsum_eNorm
-    _ = ∑' i, ∫⁻ a, ‖F i a‖ₑ ∂μ :=
-        lintegral_tsum fun i ↦ (hF_int i).aestronglyMeasurable.eNorm
-    _ < ∞ := hlin.lt_top
+    _ = ENNReal.ofReal (∑' i, ∫ a, ‖F i a‖ ∂μ) := by
+        rw [lintegral_tsum fun i ↦ (hF_int i).aestronglyMeasurable.eNorm,
+          ENNReal.ofReal_tsum_of_nonneg (fun i ↦ integral_nonneg fun a ↦ norm_nonneg _) hF_sum]
+        simp_rw [ofReal_integral_norm_eq_lintegral_eNorm (hF_int _)]
+    _ < ∞ := ENNReal.ofReal_lt_top
 
 /-- **A Mellin transform is bounded on vertical strips** inside its domain of convergence:
-for `a ≤ Re s ≤ b`, `|M f (s)| ≤ ∫ |t^{a-1} f(t)| dt + ∫ |t^{b-1} f(t)| dt`. -/
+for `a ≤ Re s ≤ b`, `|M f (s)| ≤ ∫ |t^{a-1} f(t)| dt + ∫ |t^{b-1} f(t)| dt`. Mathlib bounds
+`t^{σ-1}` by `t^{a-1} + t^{b-1}` in the same way inside the proof of
+`mellin_hasDerivAt_of_isBigO_rpow`, and has no bound on `mellin f`. -/
 theorem norm_mellin_le_of_re_mem_Icc {f : ℝ → ℂ} {a b : ℝ} (ha : MellinConvergent f a)
     (hb : MellinConvergent f b) {s : ℂ} (hs1 : a ≤ s.re) (hs2 : s.re ≤ b) :
     ‖mellin f s‖ ≤ (∫ t : ℝ in Ioi 0, ‖(t : ℂ) ^ ((a : ℂ) - 1) • f t‖) +
@@ -65,7 +65,8 @@ theorem norm_mellin_le_of_re_mem_Icc {f : ℝ → ℂ} {a b : ℝ} (ha : MellinC
       (le_add_of_nonneg_left (Real.rpow_nonneg ht.le _))
 
 /-- **`Λ₀` is bounded on vertical strips**: for `a ≤ b` there is `C` with `|Λ₀(s)| ≤ C` for
-`a ≤ Re s ≤ b`. -/
+`a ≤ Re s ≤ b`. Mathlib has `Λ₀` entire (`differentiable_completedZeta₀`), as the Mellin transform
+of `HurwitzZeta.hurwitzEvenFEPair 0`, and no bound on it. -/
 theorem exists_norm_completedRiemannZeta₀_le (a b : ℝ) :
     ∃ C, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖completedRiemannZeta₀ s‖ ≤ C := by
   set P := HurwitzZeta.hurwitzEvenFEPair 0

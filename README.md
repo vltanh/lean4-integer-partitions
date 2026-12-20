@@ -60,8 +60,8 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 | `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L158), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L207) | Flajolet and Sedgewick (2009), Section VIII.6, (63) and (66) | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
 | the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L162) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6 | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 | `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L82) | Flajolet and Sedgewick (2009), Section VIII.6, (67) at the leading order | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
-| `log P(e^(-t)) = π²/(6t) + ½ log t - log √(2π) - t/24 + O(t²)` on each sector `\|arg t\| ≤ π/2 - δ`, `P(q) = Σ p(m) q^m` | [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L783) | Flajolet and Sedgewick (2009), Section VIII.6, (67) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
-| `log P(q) = π²/(6(1 - q)) + ½ log(1 - q) - π²/12 - log √(2π) + O(1 - q)` for `q = e^(-t)`, `\|Im t\| ≤ Re t`, `\|t\| ≤ 1/2` | [`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L867) | Flajolet and Sedgewick (2009), Section VIII.6, (68) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
+| `log P(e^(-t)) = π²/(6t) + ½ log t - log √(2π) - t/24 + O(t²)` on each sector `\|arg t\| ≤ π/2 - δ`, `P(q) = Σ p(m) q^m` | [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L792) | Flajolet and Sedgewick (2009), Section VIII.6, (67) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
+| `log P(q) = π²/(6(1 - q)) + ½ log(1 - q) - π²/12 - log √(2π) + O(1 - q)` for `q = e^(-t)`, `\|Im t\| ≤ Re t`, `\|t\| ≤ 1/2` | [`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L878) | Flajolet and Sedgewick (2009), Section VIII.6, (68) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
 
 ### The dilogarithm
 
@@ -207,18 +207,18 @@ the argument used instead.
   `L*(s) = (2π)^s E(s) E(s+1)/(2(s - 1) s² (s + 1))` with `E(s) = s(s - 1)Λ(s)`, `E(1 - s) = E(s)`,
   `|Γ(1 + iy)|² = πy/sinh(πy)` on the lines `Re s = ±2`, and the Phragmén–Lindelöf principle
   between them, with `Λ₀` bounded on vertical strips as a Mellin transform
-  ([`Nat.HardyRamanujan.exists_norm_twiceXiProd_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L268)).
+  ([`Nat.HardyRamanujan.exists_norm_twiceXiProd_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L275)).
 - Flajolet and Sedgewick, (67): the residues of `L*` at `s = 1, 0, -1` (p. 248, stated); by
-  partial fractions and Cauchy's formula on rectangles ([`Complex.rectangleIntegral_div_sub`](IntegerPartitions/Analysis/Rectangle.lean#L264),
-  [`Complex.rectangleIntegral_div_sub_sq`](IntegerPartitions/Analysis/Rectangle.lean#L292)), with `E(0) = E(1) = 1`, `E(2) = 2Λ(2) = π/3` and
+  partial fractions and Cauchy's formula on rectangles ([`Complex.rectangleIntegral_div_sub`](IntegerPartitions/Analysis/Rectangle.lean#L282),
+  [`Complex.rectangleIntegral_div_sub_sq`](IntegerPartitions/Analysis/Rectangle.lean#L311)), with `E(0) = E(1) = 1`, `E(2) = 2Λ(2) = π/3` and
   `(E(s) E(s + 1))' = 0` at `s = 0`.
 - Flajolet and Sedgewick, (67) on the sectors `|arg t| ≤ π/2 - δ`, because "the Mellin inversion
   integral and the companion residue calculations ... extend to the complex realm" (stated, with a
   pointer to Flajolet, Gourdon and Dumas (1995)); by the inversion integral for complex `t`,
   through the Mellin transform `(1/t)^s L*(s)` of `x ↦ L(xt)` (the Mellin transform of `e^(-bx)`
-  for complex `b`, [`Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`](IntegerPartitions/Analysis/Gamma.lean#L105), by the identity
+  for complex `b`, [`Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`](IntegerPartitions/Analysis/Gamma.lean#L109), by the identity
   theorem), and the residue calculation for complex `t`
-  ([`Nat.HardyRamanujan.logGenFun_eq_add_integral`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L680), [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L783)).
+  ([`Nat.HardyRamanujan.logGenFun_eq_add_integral`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L689), [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L792)).
 - Flajolet and Sedgewick, (68) from (67) ("this corresponds to an improved form of (64)",
   stated); by `1 - e^(-t) = t - t²/2 + O(t³)`.
 - Flajolet and Sedgewick, (70): the modular transformation of the generating function; by
@@ -347,13 +347,22 @@ Mathlib, what the library uses:
   generating function on the unit disc);
 - `ModularForm.eta` and its transformation `ModularForm.eta_comp_eq_csqrt_I_inv` under
   `τ ↦ -1/τ` (the bound off the central arc in the Hardy–Ramanujan formula);
-- the Mellin transform and its inversion, `mellinInv_mellin_eq`, the completed zeta function
+- the Mellin transform and its inversion, `mellinInv_mellin_eq`, the Mellin transform of
+  `t^(a-1) e^(-bt)` for real `b`, `Complex.integral_cpow_mul_exp_neg_mul_Ioi`, the interchange of a
+  series and an integral, `MeasureTheory.hasSum_integral_of_summable_integral_norm`, the series of
+  `ζ`, `zeta_eq_tsum_one_div_nat_add_one_cpow`, the completed zeta function
   `completedRiemannZeta₀` with its functional equation `completedRiemannZeta₀_one_sub` and its
   construction as a Mellin transform (`WeakFEPair.Λ₀`), `Gammaℝ_mul_Gammaℝ_add_one`, the reflection
-  formula `Complex.Gamma_mul_Gamma_one_sub`, the Phragmén–Lindelöf principle
-  `PhragmenLindelof.vertical_strip`, and the Cauchy–Goursat theorem for rectangles
-  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` (the expansion (67) for the
-  Hardy–Ramanujan formula);
+  formula `Complex.Gamma_mul_Gamma_one_sub` with `Complex.Gamma_conj`, the Phragmén–Lindelöf
+  principle `PhragmenLindelof.vertical_strip`, and the rectangles `Complex.Rectangle` with the
+  Cauchy–Goursat theorem `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` (the
+  expansion (67) for the Hardy–Ramanujan formula). The modules of
+  [`Analysis/`](IntegerPartitions/Analysis) prove what these lack, and their docstrings name the
+  Mathlib results they extend: the boundary integrals of `(s - a)⁻¹` and `(s - a)⁻²` and Cauchy's
+  formula on rectangles (Mathlib has them on circles), `|Γ(1 + iy)|² = πy/sinh(πy)` and the decay
+  of `Γ` on vertical lines, the Mellin transform of `e^(-bx)` for complex `b`, the integrability of
+  a series whose integrals of norms are summable, and the bounds of Mellin transforms and of `Λ₀`
+  on vertical strips;
 - Robbins's bound on the Stirling sequence, `Stirling.log_stirlingSeq_sdiff_le`, and the analytic
   inverse function theorem, `AnalyticAt.analyticAt_localInverse` (Szekeres's formula);
 - `Finset.Nat.antidiagonalTuple`, the tuples with a given sum (Canfield's count of compositions);

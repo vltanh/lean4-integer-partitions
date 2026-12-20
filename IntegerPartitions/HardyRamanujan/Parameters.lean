@@ -313,13 +313,15 @@ end Circle
 
 /-! ### Complex arithmetic on the central arc -/
 
-/-- `Re(a/(1 + is)) = a/(1 + s²)` for real `a` and `s`. -/
+/-- `Re(a/(1 + is)) = a/(1 + s²)` for real `a` and `s`, from Mathlib's `Complex.div_re`. -/
 theorem re_ofReal_div_one_add_I_mul (a s : ℝ) :
     ((a : ℂ) / (1 + I * s)).re = a / (1 + s ^ 2) := by
   rw [div_re, normSq_apply]
   simp
   ring
 
+/-- `|√(1 + is)| ≤ 2` for `s² ≤ 1`, from Mathlib's `Complex.norm_cpow_real`; Mathlib has no norm
+lemma for `Complex.sqrt`. -/
 theorem norm_sqrt_one_add_I_mul_le {s : ℝ} (hs : s ^ 2 ≤ 1) :
     ‖Complex.sqrt (1 + I * s)‖ ≤ 2 := by
   rw [Complex.sqrt, show (2⁻¹ : ℂ) = ((2⁻¹ : ℝ) : ℂ) by push_cast; rfl, norm_cpow_real,
@@ -334,6 +336,7 @@ theorem norm_sqrt_one_add_I_mul_le {s : ℝ} (hs : s ^ 2 ≤ 1) :
   calc √‖(1 : ℂ) + I * s‖ ≤ √4 := Real.sqrt_le_sqrt h
     _ = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
 
+/-- `Re(-u²/(1 + is)) = -u²/(1 + s²)`, the case `a = -u²` of `re_ofReal_div_one_add_I_mul`. -/
 theorem re_neg_sq_div (u s : ℝ) :
     (-(u : ℂ) ^ 2 / (1 + I * s)).re = -u ^ 2 / (1 + s ^ 2) := by
   rw [show -(u : ℂ) ^ 2 = ((-u ^ 2 : ℝ) : ℂ) by push_cast; ring, re_ofReal_div_one_add_I_mul]
