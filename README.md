@@ -166,16 +166,17 @@ the argument used instead.
   be inverted" to `v = u² - u⁴/4 + O(u⁶)`; by `e^t = 1 + t + t²/2 + O(t³)` under the integral, and
   the inversion of (1.3) with `v ≤ u²`
   ([`Nat.Szekeres.IsSolution.abs_sub_sq_add_le`](IntegerPartitions/Szekeres/Estimates.lean#L407)).
-- Canfield, Comment 7: (3.6) for `g` and its derivatives ("this and (3.4) lead to the formulas");
-  from (3.4) and the expansion of `v`
-  ([`Nat.Szekeres.IsSolution.abs_gd2_add_le`](IntegerPartitions/Szekeres/Comments.lean#L253),
-  [`Nat.Szekeres.IsSolution.abs_gd3_sub_le`](IntegerPartitions/Szekeres/Comments.lean#L277)).
+- Canfield, Comment 7: (3.6) for `g`, `g''` and `g'''` ("this and (3.4) lead to the formulas");
+  from (3.4) and the expansion of `v`; Comment 15's `e^(-g') = u² + O(u⁴)` is taken from
+  `e^(-g') = 1 - e^(-v)` (2.1) and the same expansion
+  ([`Nat.Szekeres.IsSolution.abs_gd2_add_le`](IntegerPartitions/Szekeres/Comments.lean#L255),
+  [`Nat.Szekeres.IsSolution.abs_gd3_sub_le`](IntegerPartitions/Szekeres/Comments.lean#L279)).
 - Canfield, Comment 7: the expansions of `a`, `a'` and `a''` "by the Reversion Theorem" (cited, not
   proved); by Mathlib's analytic inverse function theorem applied to `u² = φ(v)`.
 - Canfield, Comment 17: (3.8) ("this plus formulas (1.2) and (3.4) suffice to prove"); from (3.4)
   with `v/u ≤ π/√6`, `v ≥ u log 2` and `e^v - 1 - u²/2 ≥ e^v/4` for `u ≥ 1`
-  ([`Nat.Szekeres.IsSolution.abs_gd3_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L341),
-  [`Nat.Szekeres.IsSolution.abs_ad2_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L501)).
+  ([`Nat.Szekeres.IsSolution.abs_gd3_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L343),
+  [`Nat.Szekeres.IsSolution.abs_ad2_le_exp`](IntegerPartitions/Szekeres/Comments.lean#L503)).
 - Canfield, Comment 5: Stirling's formula (cited), with the error `O(1/n)` that Step 8 needs;
   [`Nat.Szekeres.log_factorial_le`](IntegerPartitions/Szekeres/BaseCase.lean#L42), `log n! ≤ n log n - n + ½ log(2πn) + 1/(12n)`, by summing
   Mathlib's bound on the steps of the Stirling sequence and its limit `√π`.
