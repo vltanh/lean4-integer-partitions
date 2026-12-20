@@ -305,8 +305,10 @@ theorem one_le_genFun {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) : 1 ≤ genFun x :=
 theorem genFun_pos {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) : 0 < genFun x :=
   one_pos.trans_le (one_le_genFun hx hx1)
 
-theorem genFun_ofReal (x : ℝ) : genFun (x : ℂ) = (genFun x : ℂ) := by
-  simp [genFun]
+theorem genFun_ofReal (x : ℝ) : genFun (x : ℂ) = ((genFun x : ℝ) : ℂ) := by
+  simp only [genFun, Complex.ofReal_tsum]
+  push_cast
+  rfl
 
 theorem continuousOn_genFun {ρ : ℝ} (hρ : ρ < 1) :
     ContinuousOn (genFun (𝕜 := 𝕜)) (Metric.closedBall 0 ρ) := by
