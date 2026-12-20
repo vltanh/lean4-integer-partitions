@@ -647,7 +647,7 @@ theorem main_bound {α β δ1 : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα 
   obtain ⟨C10, M10, hseg⟩ := hV.initial_segment (α := α) (β := β) (δ1 := δ1) hα0.le
     (by linarith) hδ1.le h10 h10'
   obtain ⟨C16, M16, hind⟩ := hV.inductive_step hα1 hβ0 hβα h16 h20
-  obtain ⟨K21, M21, hlem⟩ := hV.abs_err_sub_err_k1_le (γ := α - β) (by linarith) (by linarith)
+  obtain ⟨K21, M21, hlem⟩ := hV.abs_err_sub_err_k1_le (γ := α - β) (by linarith)
   -- `m^{1/4} ≥ m^{δ1} + 1` once `m^{1/4 - δ1} ≥ 2`
   obtain ⟨Mq, hMq⟩ := exists_nat_ge ((2 : ℝ) ^ (1 / (1 / 4 - δ1)))
   -- `2 |K21| ≤ α m²¹`
