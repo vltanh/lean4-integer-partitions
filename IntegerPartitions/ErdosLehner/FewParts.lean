@@ -2,6 +2,7 @@ module
 
 public import IntegerPartitions.ErdosLehner.MergeParts
 public import IntegerPartitions.ErdosLehner.SplitParts
+public import IntegerPartitions.Recurrence.Basic
 public import Mathlib.Algebra.Order.Field.GeomSum
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -44,15 +45,6 @@ open Filter Asymptotics Finset
 namespace Nat
 
 namespace FewParts
-
-private theorem partitionNumberAtMost_zero_right_of_pos {m : ℕ} (hm : 0 < m) :
-    partitionNumberAtMost m 0 = 0 := by
-  rw [partitionNumberAtMost, Finset.card_eq_zero, eq_empty_iff_forall_notMem]
-  intro p hp
-  rw [Partition.mem_atMostParts, Nat.le_zero, Multiset.card_eq_zero] at hp
-  have h := p.parts_sum
-  rw [hp, Multiset.sum_zero] at h
-  omega
 
 /-- A partition into at most `k` parts has at most `k - 1` parts, or exactly `k` distinct parts,
 or exactly `k` parts not all distinct. -/
@@ -109,8 +101,7 @@ private theorem card_not_injective_mul_le {m k : ℕ} (hm : 2 ≤ m) (hk : 1 ≤
       have := Nat.add_one_mul_choose_eq (m - 2) (k - 2)
       rwa [show m - 2 + 1 = m - 1 by omega, show k - 2 + 1 = k - 1 by omega] at this
     have h2 : 2 * k.choose 2 = k * (k - 1) := by
-      have := two_mul_choose_two (k - 1)
-      rwa [show k - 1 + 1 = k by omega] at this
+      rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self k).two_dvd]
     have hk3 : k * (k - 1) * (k - 1) ≤ k ^ 3 :=
       calc k * (k - 1) * (k - 1) ≤ k * k * k :=
             Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.sub_le _ _)
@@ -139,7 +130,7 @@ private theorem pow_mul_partitionNumberAtMost_sub_le {m k : ℕ} (hm : 1 ≤ m)
     set j := k - (t + 1)
     have step : m * partitionNumberAtMost m j ≤ 4 * k ^ 2 * partitionNumberAtMost m (j + 1) := by
       rcases Nat.eq_zero_or_pos j with h0 | hj1
-      · rw [h0, partitionNumberAtMost_zero_right_of_pos hm]
+      · rw [h0, partitionNumberAtMost_zero_right hm]
         simp
       · have hj3 : 4 * j ^ 3 ≤ m :=
           le_trans (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_left (by omega : j ≤ k) 3)) hkm

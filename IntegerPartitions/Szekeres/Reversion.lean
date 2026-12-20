@@ -398,8 +398,10 @@ theorem reversion_estimates : ∃ η > 0, ∃ K, ∀ u, 0 < u → u < η →
     (y := u ^ 2) (M := M) (fun y hy ↦ (hH y (hmem y hy)).1) (fun y hy ↦ (hH y (hmem y hy)).2.1)
     (fun y hy ↦ (hH y (hmem y hy)).2.2)
   rw [deriv_HFun_zero, HFun_zero, zero_mul, sub_zero, sub_zero] at hT
-  have hD := abs_sub_le_of_hasDerivAt (f := deriv HFun) (f' := deriv (deriv HFun)) (x := 0)
-    (y := u ^ 2) (M := M) (fun y hy ↦ (hH y (hmem y hy)).2.1) (fun y hy ↦ (hH y (hmem y hy)).2.2)
+  have hD : |deriv HFun (u ^ 2) - deriv HFun 0| ≤ M * |u ^ 2 - 0| :=
+    (convex_uIcc 0 (u ^ 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun y hy ↦ (hH y (hmem y hy)).2.1.hasDerivWithinAt) (fun y hy ↦ (hH y (hmem y hy)).2.2)
+      left_mem_uIcc right_mem_uIcc
   rw [deriv_HFun_zero, sub_zero, sub_zero, abs_of_pos (by positivity : (0 : ℝ) < u ^ 2)] at hD
   have hH2 := (hH (u ^ 2) (hsq u hu hη)).2.2
   refine ⟨?_, ?_, ?_⟩

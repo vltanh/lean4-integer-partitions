@@ -125,12 +125,11 @@ private theorem card_composition_length {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k
   rw [h]
   constructor <;> intro <;> omega
 
-/-- A list of length `k` is the list of its first `k` entries. -/
+/-- A list of length `k` is the list of its first `k` entries (`List.ofFn_getElem`, with the
+length named `k`). -/
 theorem ofFn_getD {k : ℕ} {l : List ℕ} (hl : l.length = k) :
     List.ofFn (fun i : Fin k ↦ l.getD i 0) = l := by
   subst hl
-  apply List.ext_getElem (by simp)
-  intro n h1 h2
   simp
 
 /-- **Erdős-Lehner, Lemma 4.5** for `Fin k`: the compositions of `m ≥ 1` into `k ≥ 1` parts number
@@ -239,31 +238,6 @@ theorem card_injective_compositions (m k : ℕ) :
 
 /-! ### Compositions with a repeated part -/
 
-/-- `∑_{h=1}^{n} C(n-h, r) = C(n, r+1)`. -/
-private theorem sum_Icc_choose_sub (n r : ℕ) :
-    ∑ h ∈ Icc 1 n, (n - h).choose r = n.choose (r + 1) := by
-  have hrange : ∀ n, ∑ i ∈ range n, i.choose r = n.choose (r + 1) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [sum_range_succ, ih, Nat.choose_succ_succ', add_comm]
-  rw [← hrange n]
-  refine sum_nbij' (fun h ↦ n - h) (fun i ↦ n - i) ?_ ?_ ?_ ?_ ?_
-  · intro h hh
-    simp only [mem_Icc, mem_range] at hh ⊢
-    omega
-  · intro i hi
-    simp only [mem_Icc, mem_range] at hi ⊢
-    omega
-  · intro h hh
-    simp only [mem_Icc] at hh
-    omega
-  · intro i hi
-    simp only [mem_range] at hi
-    omega
-  · intro h _
-    rfl
-
 /-- The compositions of `m` indexed by `Fin k` that take the value `h` on a set `S` of two indices
 are at most as many as the compositions of `m - 2h` indexed by the other `k - 2` indices. -/
 private theorem card_const_on_pair_le {m k h : ℕ} {S : Finset (Fin k)} (hS : S.card = 2) :
@@ -366,6 +340,18 @@ theorem card_not_injective_compositions_le {m k : ℕ} (hk : 2 ≤ k) :
           ← sum_filter]
         have : {h ∈ Icc 1 m | h ≤ m - 2} = Icc 1 (m - 2) := by
           ext h; simp only [mem_filter, mem_Icc]; omega
-        rw [this, sum_Icc_choose_sub, show k - 3 + 1 = k - 2 by omega]
+        rw [this, show k - 2 = k - 3 + 1 by omega]
+        congr 1
+        -- `∑_{h=1}^{n} C(n-h, r) = ∑_{j=r}^{n-1} C(j, r) = C(n, r+1)` (hockey stick)
+        rcases m - 2 with _ | n
+        · simp
+        rw [← Nat.sum_Icc_choose, ← Ico_add_one_right_eq_Icc,
+          sum_Ico_reflect (fun j ↦ j.choose (k - 3)) 1 (le_refl (n + 1 + 1))]
+        simp only [Nat.add_sub_cancel, Nat.sub_self]
+        refine (sum_subset (fun j hj ↦ ?_) fun j _ hj ↦ ?_).symm
+        · simp only [mem_Icc, mem_Ico] at hj ⊢
+          omega
+        · simp only [mem_Icc, mem_Ico, not_and, not_le] at *
+          exact Nat.choose_eq_zero_of_lt (by omega)
 
 end Nat.FewParts

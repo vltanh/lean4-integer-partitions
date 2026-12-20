@@ -90,18 +90,6 @@ theorem partitionNumberAtMost_mono_right (m : ℕ) : Monotone (partitionNumberAt
   exact card_le_card fun p hp ↦
     Partition.mem_atMostParts.2 ((Partition.mem_atMostParts.1 hp).trans h)
 
-/-- Removing one from each part of a partition of `m` leaves parts of sum `m` minus the number of
-parts. -/
-private theorem sum_map_sub_one {m : ℕ} (p : m.Partition) :
-    (p.parts.map (· - 1)).sum = m - Multiset.card p.parts := by
-  have h1 : p.parts.map (fun x ↦ x - 1 + 1) = p.parts := by
-    conv_rhs => rw [← Multiset.map_id p.parts]
-    exact Multiset.map_congr rfl fun x hx ↦ Nat.sub_add_cancel (p.parts_pos hx)
-  have h2 := congrArg Multiset.sum h1
-  rw [Multiset.sum_map_add, Multiset.map_const', Multiset.sum_replicate, smul_eq_mul, mul_one,
-    p.parts_sum] at h2
-  omega
-
 /-- Adding one to each part of a partition of `m - n` into at most `n` parts, and padding with
 parts `1` up to `n` parts, gives parts of sum `m`. -/
 private theorem sum_map_add_one_add_replicate {m n : ℕ} (hnm : n ≤ m) (q : (m - n).Partition)
@@ -121,7 +109,9 @@ private theorem card_card_parts_eq {m n : ℕ} (hnm : n ≤ m) :
   rw [partitionNumberAtMost]
   refine card_bij'
     (fun p hp ↦ Partition.ofSums (m - n) (p.parts.map (· - 1))
-      (by rw [sum_map_sub_one, (mem_filter.1 hp).2]))
+      (by
+        rw [Multiset.sum_map_tsub (f := fun x ↦ x) (g := fun _ ↦ 1) _ fun x hx ↦ p.parts_pos hx]
+        simp [p.parts_sum, (mem_filter.1 hp).2]))
     (fun q hq ↦ ⟨q.parts.map (· + 1) + Multiset.replicate (n - Multiset.card q.parts) 1,
       fun {i} hi ↦ ?_, sum_map_add_one_add_replicate hnm q (Partition.mem_atMostParts.1 hq)⟩)
     (fun p hp ↦ ?_) (fun q hq ↦ ?_) (fun p hp ↦ ?_) (fun q hq ↦ ?_)

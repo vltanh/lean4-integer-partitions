@@ -53,15 +53,6 @@ private theorem upperBound_count_injective (m : ℕ) :
   · rw [Multiset.count_eq_zero.2 fun h ↦ (p.le_of_mem_parts h).not_gt ham,
       Multiset.count_eq_zero.2 fun h ↦ (q.le_of_mem_parts h).not_gt ham]
 
-/-- A partition of `m` is the sum of its parts `i + 1`, each counted with its multiplicity. -/
-private theorem upperBound_sum_count (m : ℕ) (p : m.Partition) :
-    ∑ i : Fin m, ((i : ℕ) + 1) * p.parts.count ((i : ℕ) + 1) = m := by
-  rw [Fin.sum_univ_eq_sum_range (fun i ↦ (i + 1) * p.parts.count (i + 1)) m]
-  have h := Finset.sum_multiset_count_of_subset p.parts (range (m + 1)) fun a ha ↦
-    mem_range.2 (Nat.lt_succ_of_le (p.le_of_mem_parts (Multiset.mem_toFinset.1 ha)))
-  rw [sum_range_succ', p.parts_sum] at h
-  simpa [mul_comm] using h.symm
-
 /-- `p(m) x^m ≤ ∏_{k=1}^{m} (1 - x^k)⁻¹` for `0 ≤ x < 1`: each factor is at least
 `∑_{j ≤ m} x^(kj)`, and the expanded product of these sums has nonnegative terms, among them a term
 `x^m` for each partition of `m`, indexed by the multiplicities of its parts `1, …, m`. -/
@@ -83,7 +74,12 @@ theorem partitionNumber_mul_pow_le_prod {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) 
     simp_rw [← pow_mul]
     rw [prod_pow_eq_pow_sum]
     congr 1
-    simpa [mult, add_comm 1] using upperBound_sum_count m p
+    -- `∑_{a = 1}^{m} a ⋅ count a = m` (`Nat.Partition.toFinsuppAntidiag_mem_finsuppAntidiag`)
+    have h := (mem_finsuppAntidiag.1 p.toFinsuppAntidiag_mem_finsuppAntidiag).1
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel,
+      ← Fin.sum_univ_eq_sum_range] at h
+    conv_rhs => rw [← h]
+    simp [mult, Partition.toFinsuppAntidiag, mul_comm, add_comm]
   calc (partitionNumber m : ℝ) * x ^ m = ∑ p : m.Partition, x ^ m := by
         rw [sum_const, Finset.card_univ, nsmul_eq_mul, partitionNumber]
     _ = ∑ f ∈ univ.image mult, ∏ i : Fin m, (x ^ (1 + (i : ℕ))) ^ f i := by

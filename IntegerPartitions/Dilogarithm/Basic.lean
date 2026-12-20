@@ -36,16 +36,6 @@ open scoped Interval
 
 namespace Real
 
-/-- For `0 < |t| < 1`, `-log(1 - t)/t = ∑_{k ≥ 0} t^k/(k + 1)`: the series of `-log(1 - t)`
-divided by `t`. -/
-private lemma hasSum_pow_div_succ {t : ℝ} (ht : |t| < 1) (ht0 : t ≠ 0) :
-    HasSum (fun k : ℕ ↦ t ^ k / (k + 1)) (-(Real.log (1 - t) / t)) := by
-  convert (Real.hasSum_pow_div_log_of_abs_lt_one ht).div_const t using 1
-  · funext k
-    rw [pow_succ]
-    field_simp
-  · ring
-
 /-- `Li₂(z) = ∑_{k ≥ 1} z^k/k²` for `|z| ≤ 1`.
 
 Termwise integration of `-log(1 - t)/t = ∑_{k ≥ 0} t^k/(k + 1)`, which holds for `0 < |t| < 1`,
@@ -83,7 +73,13 @@ theorem hasSum_dilog {z : ℝ} (hz : |z| ≤ 1) :
       rcases Set.mem_uIoc.1 ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact abs_lt.2 ⟨by linarith, lt_of_le_of_ne (by linarith) h01.2⟩
       · exact abs_lt.2 ⟨by linarith, lt_of_le_of_ne (by linarith) h01.1 |>.trans zero_lt_one⟩
-    exact (hasSum_pow_div_succ this h01.1).tsum_eq
+    -- the series `-log(1 - t) = ∑_{k ≥ 0} t^(k+1)/(k + 1)`, divided by `t`
+    convert ((Real.hasSum_pow_div_log_of_abs_lt_one this).div_const t).tsum_eq using 1
+    · refine tsum_congr fun k ↦ ?_
+      simp only [F]
+      rw [pow_succ]
+      field_simp [h01.1]
+    · ring
   have h := (hasSum_integral_of_summable_integral_norm hint hsum).const_smul
     (if (0 : ℝ) ≤ z then (1 : ℝ) else -1)
   rw [integral_congr_ae hae, ← intervalIntegral.intervalIntegral_eq_integral_uIoc,
@@ -182,17 +178,6 @@ theorem dilog_intervalIntegrable_div_exp_sub_one (a b : ℝ) :
   simp only [Real.norm_eq_abs]
   exact (abs_div_exp_sub_one_le t).trans (le_abs_self _)
 
-/-- `-t/(e^{-t} - 1)` is integrable on every interval, by the bound of `abs_div_exp_sub_one_le` at
-`-t`. -/
-private lemma intervalIntegrable_neg_div_exp_neg_sub_one (a b : ℝ) :
-    IntervalIntegrable (fun t ↦ -t / (Real.exp (-t) - 1)) volume a b := by
-  refine ((continuous_const.add continuous_abs : Continuous fun t : ℝ ↦ 1 + |t|).intervalIntegrable
-    a b).mono_fun (measurable_neg.div
-      (Real.measurable_exp.comp measurable_neg |>.sub_const 1)).aestronglyMeasurable
-    (Eventually.of_forall fun t ↦ ?_)
-  simp only [Real.norm_eq_abs]
-  exact (abs_neg t ▸ abs_div_exp_sub_one_le (-t)).trans (le_abs_self _)
-
 /-- Landen's identity at `z = 1 - e^v`: `Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2`.
 
 By `dilog_one_sub_exp_neg` at `-v` and `v` and the reflection `s ↦ -s`, both terms are integrals
@@ -204,8 +189,11 @@ theorem dilog_one_sub_exp_add_dilog_one_sub_exp_neg (v : ℝ) :
   have h1 : dilog (1 - Real.exp v) = -∫ t in (0 : ℝ)..v, -t / (Real.exp (-t) - 1) := by
     rw [← neg_neg v, dilog_one_sub_exp_neg (-v), neg_neg, intervalIntegral.integral_symm,
       neg_inj, intervalIntegral.integral_comp_neg (fun t ↦ t / (Real.exp t - 1)), neg_zero]
+  have hint : IntervalIntegrable (fun t ↦ -t / (Real.exp (-t) - 1)) volume 0 v := by
+    simpa only [neg_zero, neg_neg] using (IntervalIntegrable.iff_comp_neg (by simp)).1
+      (dilog_intervalIntegrable_div_exp_sub_one 0 (-v))
   rw [h1, dilog_one_sub_exp_neg, neg_add_eq_sub, ← intervalIntegral.integral_sub
-    (dilog_intervalIntegrable_div_exp_sub_one 0 v) (intervalIntegrable_neg_div_exp_neg_sub_one 0 v)]
+    (dilog_intervalIntegrable_div_exp_sub_one 0 v) hint]
   have h2 (t : ℝ) : t / (Real.exp t - 1) - -t / (Real.exp (-t) - 1) = -t := by
     rcases eq_or_ne t 0 with rfl | ht
     · simp

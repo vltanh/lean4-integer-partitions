@@ -137,13 +137,8 @@ theorem tenthRoot_pow_ten (n : ℕ) : tenthRoot n ^ 10 = n := by
   rw [tenthRoot, ← Real.rpow_mul_natCast (Nat.cast_nonneg _)]
   norm_num
 
-theorem one_le_tenthRoot (hn : 0 < n) : 1 ≤ tenthRoot n := by
-  have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have := tenthRoot_pow_ten n
-  by_contra h
-  push Not at h
-  have : tenthRoot n ^ 10 < 1 := pow_lt_one₀ (tenthRoot_pos hn).le h (by norm_num)
-  linarith
+theorem one_le_tenthRoot (hn : 0 < n) : 1 ≤ tenthRoot n :=
+  Real.one_le_rpow (by exact_mod_cast hn) (by norm_num)
 
 theorem sqrt_natCast_eq_tenthRoot (n : ℕ) : √(n : ℝ) = tenthRoot n ^ 5 := by
   rw [← tenthRoot_pow_ten n, show tenthRoot n ^ 10 = (tenthRoot n ^ 5) ^ 2 by ring,
@@ -270,20 +265,6 @@ section Integrand
 
 variable {n : ℕ}
 
-/-- `√(a w) = √a √w` for `a > 0`. -/
-private theorem sqrt_ofReal_mul {a : ℝ} (ha : 0 < a) {v : ℂ} (hv : v ≠ 0) :
-    Complex.sqrt (a * v) = √a * Complex.sqrt v := by
-  have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  rw [sqrt_eq_exp (mul_ne_zero ha' hv), sqrt_eq_exp hv, log_ofReal_mul ha hv, add_div,
-    Complex.exp_add, Real.sqrt_eq_rpow, Real.rpow_def_of_pos ha, ofReal_exp]
-  push_cast
-  ring_nf
-
-private theorem one_add_I_mul_ne_zero (s : ℝ) : (1 : ℂ) + I * s ≠ 0 := by
-  intro h
-  have := congrArg Complex.re h
-  simp at this
-
 /-- `Re(a/(1 + is)) = a/(1 + s²)` for real `a` and `s`. -/
 private theorem re_ofReal_div_one_add_I_mul (a s : ℝ) :
     ((a : ℂ) / (1 + I * s)).re = a / (1 + s ^ 2) := by
@@ -292,7 +273,7 @@ private theorem re_ofReal_div_one_add_I_mul (a s : ℝ) :
   ring
 
 private theorem centralPoint_ne_zero (hn : 0 < n) (u : ℝ) : centralPoint n u ≠ 0 :=
-  mul_ne_zero (by exact_mod_cast (saddle_pos hn).ne') (one_add_I_mul_ne_zero _)
+  mul_ne_zero (by exact_mod_cast (saddle_pos hn).ne') (by simp [Complex.ext_iff])
 
 private theorem centralPoint_re (u : ℝ) : (centralPoint n u).re = saddle n := by
   simp [centralPoint]
@@ -345,17 +326,22 @@ theorem genFun_mul_exp_centralScale (hn : 0 < n) (u : ℝ) :
   rw [hz, genFun_exp_neg hre]
   have hsqrt : Complex.sqrt (centralPoint n u / (2 * π)) =
       √(saddle n / (2 * π)) * Complex.sqrt (1 + I * ((u / √(saddleN n) : ℝ) : ℂ)) := by
-    rw [← sqrt_ofReal_mul (by positivity) (one_add_I_mul_ne_zero _), centralPoint]
+    have h : centralPoint n u / (2 * π) =
+        ((saddle n / (2 * π) : ℝ) : ℂ) * (1 + I * ((u / √(saddleN n) : ℝ) : ℂ)) := by
+      rw [centralPoint]
+      push_cast
+      ring
+    rw [h, Complex.sqrt, Complex.sqrt, ofReal_mul_cpow (by positivity)]
     congr 1
-    push_cast
-    ring
+    rw [Real.sqrt_eq_rpow, ofReal_cpow (by positivity)]
+    norm_num
   have hexp : cexp (π ^ 2 / (6 * centralPoint n u) - centralPoint n u / 24) *
       cexp (n * centralPoint n u) =
       cexp (2 * saddleN n) * cexp (-(u : ℂ) ^ 2 / (1 + I * ((u / √(saddleN n) : ℝ) : ℂ))) *
         cexp (-centralPoint n u / 24) := by
     rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
     congr 1
-    have hA := one_add_I_mul_ne_zero (u / √(saddleN n))
+    have hA : (1 : ℂ) + I * ((u / √(saddleN n) : ℝ) : ℂ) ≠ 0 := by simp [Complex.ext_iff]
     rw [centralPoint]
     push_cast at hA ⊢
     refine exponent_identity _ _ _ _ _ _ (by exact_mod_cast ht.ne') hS
@@ -374,14 +360,10 @@ section Limit
 
 variable {n : ℕ}
 
-private theorem norm_sqrt (v : ℂ) : ‖Complex.sqrt v‖ = √‖v‖ := by
-  rw [Complex.sqrt, show (2⁻¹ : ℂ) = ((2⁻¹ : ℝ) : ℂ) by push_cast; rfl, norm_cpow_real,
-    Real.sqrt_eq_rpow]
-  norm_num
-
 private theorem norm_sqrt_one_add_I_mul_le {s : ℝ} (hs : s ^ 2 ≤ 1) :
     ‖Complex.sqrt (1 + I * s)‖ ≤ 2 := by
-  rw [norm_sqrt]
+  rw [Complex.sqrt, show (2⁻¹ : ℂ) = ((2⁻¹ : ℝ) : ℂ) by push_cast; rfl, norm_cpow_real,
+    show (2⁻¹ : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
   have h : ‖(1 : ℂ) + I * s‖ ≤ 4 := by
     refine (norm_add_le _ _).trans ?_
     rw [norm_one, norm_mul, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -399,7 +381,8 @@ private theorem re_neg_sq_div (u s : ℝ) :
 private theorem continuous_centralIntegrand (hn : 0 < n) : Continuous (centralIntegrand n) := by
   have ht := saddle_pos hn
   have hA : Continuous fun u : ℝ ↦ (1 : ℂ) + I * ((u / √(saddleN n) : ℝ) : ℂ) := by fun_prop
-  have hA0 (u : ℝ) : (1 : ℂ) + I * ((u / √(saddleN n) : ℝ) : ℂ) ≠ 0 := one_add_I_mul_ne_zero _
+  have hA0 (u : ℝ) : (1 : ℂ) + I * ((u / √(saddleN n) : ℝ) : ℂ) ≠ 0 := by
+    simp [Complex.ext_iff]
   have hz : Continuous (centralPoint n) := by unfold centralPoint; fun_prop
   have hsq : Continuous fun u : ℝ ↦ Complex.sqrt (1 + I * ((u / √(saddleN n) : ℝ) : ℂ)) :=
     continuous_iff_continuousAt.2 fun u ↦

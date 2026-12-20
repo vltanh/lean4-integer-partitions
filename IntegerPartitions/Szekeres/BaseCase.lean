@@ -149,17 +149,21 @@ lemma abs_log_factorial_mul_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (h3
   -- `log(1 - x) ≥ -2x` for `x = n³/(M - 1) ≤ 1/2`
   have hden : (m : ℝ) ≤ (m : ℝ) + ((n.choose 2 : ℕ) : ℝ) + n - 1 := by
     linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ (n.choose 2 : ℕ))]
-  have hx : (n : ℝ) ^ 3 / ((m : ℝ) + ((n.choose 2 : ℕ) : ℝ) + n - 1) ≤ n ^ 3 / m :=
-    div_le_div_of_nonneg_left (by positivity) hm0 hden
+  set x := (n : ℝ) ^ 3 / ((m : ℝ) + ((n.choose 2 : ℕ) : ℝ) + n - 1)
+  have hx : x ≤ n ^ 3 / m := div_le_div_of_nonneg_left (by positivity) hm0 hden
   have hx2 : (n : ℝ) ^ 3 / m ≤ 1 / 2 := by rw [div_le_iff₀ hm0]; linarith
-  have hx0 : 0 ≤ (n : ℝ) ^ 3 / ((m : ℝ) + ((n.choose 2 : ℕ) : ℝ) + n - 1) := by
+  have hx0 : 0 ≤ x := by
     apply div_nonneg (by positivity); linarith
-  have hlog1 := abs_log_one_sub_le hx0 (hx.trans hx2)
+  have hx1 : x ≤ 1 / 2 := hx.trans hx2
+  have hlog1 : -(2 * x) ≤ Real.log (1 - x) := by
+    have h := Real.one_sub_inv_le_log_of_pos (x := 1 - x) (by linarith)
+    have : (1 - x)⁻¹ ≤ 1 + 2 * x := by
+      rw [inv_le_iff_one_le_mul₀ (by linarith)]; nlinarith [mul_nonneg hx0 (sub_nonneg.2 hx1)]
+    linarith
   have hlow : L - 2 * n ^ 3 / m ≤ Real.log (n ! * partitionNumberAtMost m n) := by
-    have h1x : 0 < 1 - (n : ℝ) ^ 3 / ((m : ℝ) + ((n.choose 2 : ℕ) : ℝ) + n - 1) := by linarith
+    have h1x : 0 < 1 - x := by linarith
     have h := Real.log_le_log (mul_pos hCpos h1x) hlo
     rw [Real.log_mul hCpos.ne' h1x.ne'] at h
-    have := (abs_le.1 hlog1).1
     have e : 2 * (n : ℝ) ^ 3 / m = 2 * ((n : ℝ) ^ 3 / m) := by ring
     linarith
   have hup : Real.log (n ! * partitionNumberAtMost m n) ≤ L + n ^ 3 / m :=

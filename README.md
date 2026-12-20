@@ -48,7 +48,7 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| `q(m, n) = q(m, n - 1) + q(m - n, n)` for `1 ≤ n ≤ m` | [`Nat.partitionNumberAtMost_eq_add`](IntegerPartitions/Recurrence/Basic.lean#L177) | Canfield (1997), Step 1, with the proof of Comment 1 | [`Recurrence/Basic`](IntegerPartitions/Recurrence/Basic.lean) |
+| `q(m, n) = q(m, n - 1) + q(m - n, n)` for `1 ≤ n ≤ m` | [`Nat.partitionNumberAtMost_eq_add`](IntegerPartitions/Recurrence/Basic.lean#L167) | Canfield (1997), Step 1, with the proof of Comment 1 | [`Recurrence/Basic`](IntegerPartitions/Recurrence/Basic.lean) |
 | `q(0, n) = 1`, `q(m, 0) = 0` for `m > 0`, `q(m, 1) = 1`, `q(m, n) = p(m)` for `n ≥ m`, `q(m, n) ≤ p(m)` | [`Nat.partitionNumberAtMost_zero_left`](IntegerPartitions/Recurrence/Basic.lean#L51), [`Nat.partitionNumberAtMost_zero_right`](IntegerPartitions/Recurrence/Basic.lean#L55), [`Nat.partitionNumberAtMost_one_right`](IntegerPartitions/Recurrence/Basic.lean#L65), [`Nat.partitionNumberAtMost_of_le`](IntegerPartitions/Recurrence/Basic.lean#L41), [`Nat.partitionNumberAtMost_le_partitionNumber`](IntegerPartitions/Recurrence/Basic.lean#L31) | standard | [`Recurrence/Basic`](IntegerPartitions/Recurrence/Basic.lean) |
 | conjugation is a bijection from the partitions of `m` into at most `n` parts onto those with parts at most `n` | [`Nat.Partition.atMostPartsEquivRestricted`](IntegerPartitions/Conjugation/Basic.lean#L69), [`Nat.partitionNumberAtMost_eq_card_restricted`](IntegerPartitions/Conjugation/Basic.lean#L86) | standard (the transpose of the Young diagram) | [`Conjugation/Basic`](IntegerPartitions/Conjugation/Basic.lean) |
 
@@ -57,7 +57,7 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
 | Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L154); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L174) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
-| `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L153), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L202) | the generating-function bound | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
+| `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L149), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L198) | the generating-function bound | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
 | the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L115) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6, with Brassesco and Meyroneinc (2020), (4.8) | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 | `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L67) | the modular transformation of Dedekind's eta function | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 
@@ -65,26 +65,26 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| `Li₂(z) = Σ_{k ≥ 1} z^k/k²` for `z ∈ [-1, 1]` | [`Real.hasSum_dilog`](IntegerPartitions/Dilogarithm/Basic.lean#L55) | termwise integration | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| `Li₂(1) = π²/6` | [`Real.dilog_one`](IntegerPartitions/Dilogarithm/Basic.lean#L102) | the series and Mathlib's `Σ 1/k² = π²/6` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| `Li₂(1 - e^(-v)) = ∫₀^v t/(e^t - 1) dt` | [`Real.dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L113) | substitution | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| Landen's identity, `Li₂(1 - e^v) + Li₂(1 - e^(-v)) = -v²/2` | [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L202) | the two integrands add up to `-s` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(z) = Σ_{k ≥ 1} z^k/k²` for `z ∈ [-1, 1]` | [`Real.hasSum_dilog`](IntegerPartitions/Dilogarithm/Basic.lean#L45) | termwise integration | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1) = π²/6` | [`Real.dilog_one`](IntegerPartitions/Dilogarithm/Basic.lean#L98) | the series and Mathlib's `Σ 1/k² = π²/6` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1 - e^(-v)) = ∫₀^v t/(e^t - 1) dt` | [`Real.dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L109) | substitution | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| Landen's identity, `Li₂(1 - e^v) + Li₂(1 - e^(-v)) = -v²/2` | [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L187) | the two integrands add up to `-s` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
 
 ### Erdős and Lehner
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| partitions into few parts: for every `ε > 0` there are `δ > 0` and `M` with `\|q(m, n) / (C(m - 1, n - 1)/n!) - 1\| ≤ ε` for `m ≥ M`, `1 ≤ n`, `n³ ≤ δ m` | [`Nat.erdosLehner_fewParts`](IntegerPartitions/ErdosLehner/FewParts.lean#L291) | Erdős and Lehner (1941), Theorem 4.1; Canfield (1997), Comment 5 | [`ErdosLehner/FewParts`](IntegerPartitions/ErdosLehner/FewParts.lean) |
+| partitions into few parts: for every `ε > 0` there are `δ > 0` and `M` with `\|q(m, n) / (C(m - 1, n - 1)/n!) - 1\| ≤ ε` for `m ≥ M`, `1 ≤ n`, `n³ ≤ δ m` | [`Nat.erdosLehner_fewParts`](IntegerPartitions/ErdosLehner/FewParts.lean#L282) | Erdős and Lehner (1941), Theorem 4.1; Canfield (1997), Comment 5 | [`ErdosLehner/FewParts`](IntegerPartitions/ErdosLehner/FewParts.lean) |
 | the limit law: if `(n(m) - C⁻¹ √m log m)/√m → x` then `q(m, n(m))/p(m) → exp(-(2/C) e^(-Cx/2))` | [`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L88); at `n = ⌊C⁻¹ √m log m + x √m⌋`: [`Nat.tendsto_partitionNumberAtMost_floor_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L122) | Erdős and Lehner (1941), Theorem 1.1 | [`ErdosLehner/LimitLaw`](IntegerPartitions/ErdosLehner/LimitLaw.lean) |
 
 ### Szekeres's formula
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| the equation for `v` has exactly one positive solution for each `u > 0` | [`Nat.existsUnique_szekeresV`](IntegerPartitions/Szekeres/Basic.lean#L146) | Canfield (1997), Comment 19 | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| for every `ε > 0`, uniformly for `n ≥ m^(1/6)`, `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))`, `u = n/√m` | [`Nat.partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L221) | Szekeres (1951, 1953); Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| the same uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` | [`Nat.partitionNumberAtMost_szekeres_of_one_le`](IntegerPartitions/Szekeres/Basic.lean#L230) | Canfield (1997), the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
-| along any `n(m) ≥ m^(1/6)`, `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` | [`Nat.isEquivalent_partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L239) | Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| the equation for `v` has exactly one positive solution for each `u > 0` | [`Nat.existsUnique_szekeresV`](IntegerPartitions/Szekeres/Basic.lean#L95) | Canfield (1997), Comment 19 | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| for every `ε > 0`, uniformly for `n ≥ m^(1/6)`, `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))`, `u = n/√m` | [`Nat.partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L170) | Szekeres (1951, 1953); Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| the same uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` | [`Nat.partitionNumberAtMost_szekeres_of_one_le`](IntegerPartitions/Szekeres/Basic.lean#L179) | Canfield (1997), the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| along any `n(m) ≥ m^(1/6)`, `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` | [`Nat.isEquivalent_partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L188) | Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
 
 ## Palomar
 
@@ -290,7 +290,9 @@ Mathlib, what the library uses:
   `τ ↦ -1/τ` (the Hardy–Ramanujan formula);
 - Robbins's bound on the Stirling sequence, `Stirling.log_stirlingSeq_sdiff_le`, and the analytic
   inverse function theorem, `AnalyticAt.analyticAt_localInverse` (Szekeres's formula);
-- `hasSum_zeta_two` (`Li₂(1) = π²/6`).
+- `Finset.Nat.antidiagonalTuple`, the tuples with a given sum (Canfield's count of compositions);
+- the series of `log(1 - t)`, `Real.hasSum_pow_div_log_of_abs_lt_one`, and `hasSum_zeta_two`
+  (the dilogarithm's series and `Li₂(1) = π²/6`).
 
 Mathlib also has Glaisher's theorem (`Nat.Partition.card_restricted_eq_card_countRestricted`) and
 Euler's partition theorem (`Nat.Partition.card_odds_eq_card_distincts`), which the library does not

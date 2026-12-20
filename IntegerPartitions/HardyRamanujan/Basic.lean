@@ -131,8 +131,8 @@ theorem isEquivalent_partitionNumber :
     have ht := saddle_pos hn
     have hθπ : centralAngle n ≤ π := (centralAngle_le_saddle hn).trans (saddle_le_pi hn)
     have hq (θ : ℝ) : cexp (-(saddle n + θ * I)) ∈ Metric.ball (0 : ℂ) 1 := by
-      rw [Metric.mem_ball, dist_zero_right, norm_exp_neg_add_mul_I, Real.exp_lt_one_iff]
-      linarith
+      rw [Metric.mem_ball, dist_zero_right]
+      simpa [Complex.norm_exp] using ht
     have hcont : Continuous (F n) := by
       simp only [hF]
       exact (continuousOn_genFun_ball.comp_continuous (by fun_prop) hq).mul (by fun_prop)

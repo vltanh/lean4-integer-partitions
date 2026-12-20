@@ -57,9 +57,6 @@ theorem val_le_parts {m : ℕ} {T : Finset ℕ} {π : m.Partition} (h : T ⊆ π
     T.val ≤ π.parts :=
   (Multiset.le_iff_subset T.nodup).2 fun _ ht ↦ Multiset.mem_toFinset.1 (h ht)
 
-theorem val_sum (T : Finset ℕ) : T.val.sum = ∑ t ∈ T, t :=
-  Finset.sum_val T
-
 /-- The partition of `m` obtained by adding one copy of each element of `T` to a partition of
 `m - ∑ T`. -/
 def addParts {m : ℕ} {T : Finset ℕ} (hT : ∀ t ∈ T, 0 < t) (h : ∑ t ∈ T, t ≤ m)
@@ -70,7 +67,7 @@ def addParts {m : ℕ} {T : Finset ℕ} (hT : ∀ t ∈ T, 0 < t) (h : ∑ t ∈
     · exact σ.parts_pos hi
     · exact hT i hi
   parts_sum := by
-    rw [Multiset.sum_add, σ.parts_sum, val_sum]
+    rw [Multiset.sum_add, σ.parts_sum, Finset.sum_val, Function.id_def]
     omega
 
 /-- **The partitions containing given parts** (Erdős and Lehner, footnote 2): if `T` is a set of
@@ -93,7 +90,7 @@ theorem sieveCount_eq {m : ℕ} {T : Finset ℕ} (hT : ∀ t ∈ T, 0 < t) (h : 
       refine ⟨⟨π.parts - T.val, fun hi ↦ π.parts_pos (Multiset.mem_of_le (Multiset.sub_le_self _ _)
         hi), ?_⟩, ?_⟩
       · have h1 := congrArg Multiset.sum (tsub_add_cancel_of_le hle)
-        rw [Multiset.sum_add, π.parts_sum, val_sum] at h1
+        rw [Multiset.sum_add, π.parts_sum, Finset.sum_val, Function.id_def] at h1
         omega
       · exact Partition.ext (tsub_add_cancel_of_le hle)
     · rintro ⟨σ, -, rfl⟩ t ht
@@ -107,7 +104,7 @@ theorem sieveCount_eq_zero {m : ℕ} {T : Finset ℕ} (h : m < ∑ t ∈ T, t) :
   intro π _ hπ
   obtain ⟨u, hu⟩ := Multiset.le_iff_exists_add.1 (val_le_parts hπ)
   have h1 := congrArg Multiset.sum hu
-  rw [Multiset.sum_add, π.parts_sum, val_sum] at h1
+  rw [Multiset.sum_add, π.parts_sum, Finset.sum_val, Function.id_def] at h1
   omega
 
 /-! ### The sieve -/

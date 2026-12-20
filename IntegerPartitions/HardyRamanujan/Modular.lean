@@ -35,15 +35,10 @@ open scoped Real
 
 namespace Nat.HardyRamanujan
 
-theorem norm_exp_neg_lt_one {z : ℂ} (hz : 0 < z.re) : ‖cexp (-z)‖ < 1 := by
-  rw [norm_exp, neg_re, Real.exp_lt_one_iff]
-  linarith
-
-
 /-- `η(iz/(2π)) = e^{-z/24} / P(e^{-z})`. -/
 private theorem eta_I_mul (z : ℂ) (hz : 0 < z.re) :
     η (I * (z / (2 * π))) = cexp (-z / 24) * (genFun (cexp (-z)))⁻¹ := by
-  have hq := norm_exp_neg_lt_one hz
+  have hq : ‖cexp (-z)‖ < 1 := by simpa [Complex.norm_exp] using hz
   have h1 (n : ℕ) : eta_q n (I * (z / (2 * π))) = cexp (-z) ^ (n + 1) := by
     rw [eta_q_eq_pow]
     congr 2
@@ -62,17 +57,6 @@ private theorem eta_I_mul (z : ℂ) (hz : 0 < z.re) :
   rw [I_sq]
   push_cast
   ring
-
-/-- `√(iv) = √i √v` for `Re v > 0`. -/
-private theorem sqrt_I_mul {v : ℂ} (hv : 0 < v.re) :
-    Complex.sqrt (I * v) = Complex.sqrt I * Complex.sqrt v := by
-  have hv0 : v ≠ 0 := fun h ↦ by simp [h] at hv
-  rw [sqrt_eq_exp (mul_ne_zero I_ne_zero hv0), sqrt_eq_exp I_ne_zero, sqrt_eq_exp hv0,
-    ← Complex.exp_add, log_mul I_ne_zero hv0]
-  · ring_nf
-  · have h := abs_arg_lt_pi_div_two_iff.2 (Or.inl hv)
-    rw [arg_I]
-    constructor <;> linarith [abs_lt.1 h]
 
 /-- **The modular transformation** of `P(q) = ∑ p(m) q^m`: for `Re z > 0`,
 `P(e^{-z}) = √(z/2π) exp(π²/(6z) - z/24) P(e^{-4π²/z})`. -/
@@ -98,9 +82,14 @@ theorem genFun_exp_neg {z : ℂ} (hz : 0 < z.re) :
     rw [I_sq]
     ring
   simp only [Function.comp_apply, hinv, Pi.smul_apply, Pi.mul_apply, smul_eq_mul] at htr
-  rw [eta_I_mul z hz, eta_I_mul _ hw, sqrt_I_mul hv] at htr
-  have hG := (genFun_mul_tprod (norm_exp_neg_lt_one hz))
-  have hG' := (genFun_mul_tprod (norm_exp_neg_lt_one hw))
+  -- `√(iv) = √i √v`, as `arg i + arg v ∈ (0, π)` for `Re v > 0`
+  have hsqrt : Complex.sqrt (I * (z / (2 * π))) = Complex.sqrt I * Complex.sqrt (z / (2 * π)) := by
+    have h := abs_arg_lt_pi_div_two_iff.2 (Or.inl hv)
+    refine mul_cpow ⟨?_, ?_⟩ _ <;> rw [arg_I] <;> linarith [abs_lt.1 h]
+  rw [eta_I_mul z hz, eta_I_mul _ hw, hsqrt] at htr
+  have hG := genFun_mul_tprod (by simpa [Complex.norm_exp] using hz : ‖cexp (-z)‖ < 1)
+  have hG' := genFun_mul_tprod
+    (by simpa [Complex.norm_exp] using hw : ‖cexp (-(4 * π ^ 2 / z))‖ < 1)
   have hG0 : genFun (cexp (-z)) ≠ 0 := left_ne_zero_of_mul_eq_one hG
   have hG'0 : genFun (cexp (-(4 * π ^ 2 / z))) ≠ 0 := left_ne_zero_of_mul_eq_one hG'
   have hI : Complex.sqrt I ≠ 0 := by

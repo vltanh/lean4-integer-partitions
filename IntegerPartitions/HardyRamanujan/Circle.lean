@@ -39,10 +39,6 @@ open scoped Real
 
 namespace Nat.HardyRamanujan
 
-theorem norm_exp_neg_add_mul_I (t θ : ℝ) : ‖cexp (-(t + θ * I))‖ = Real.exp (-t) := by
-  rw [norm_exp]
-  simp
-
 /-- `∫_{-π}^{π} e^{ikθ} dθ` is `2π` for `k = 0` and `0` otherwise. -/
 theorem integral_exp_int_mul_I (k : ℤ) :
     ∫ θ in -π..π, cexp (k * θ * I) = if k = 0 then 2 * π else 0 := by
@@ -61,9 +57,7 @@ theorem integral_exp_int_mul_I (k : ℤ) :
 theorem integral_genFun_mul_exp {t : ℝ} (ht : 0 < t) (n : ℕ) :
     ∫ θ in -π..π, genFun (cexp (-(t + θ * I))) * cexp (n * (t + θ * I)) =
       2 * π * partitionNumber n := by
-  have hq (θ : ℝ) : ‖cexp (-(t + θ * I))‖ < 1 := by
-    rw [norm_exp_neg_add_mul_I, Real.exp_lt_one_iff]
-    linarith
+  have hq (θ : ℝ) : ‖cexp (-(t + θ * I))‖ < 1 := by simpa [Complex.norm_exp] using ht
   set F : ℕ → ℝ → ℂ := fun m θ ↦
     (partitionNumber m : ℂ) * cexp (-(t + θ * I)) ^ m * cexp (n * (t + θ * I)) with hF
   have hF' (m : ℕ) (θ : ℝ) : F m θ = (partitionNumber m : ℂ) * cexp (((n : ℤ) - m : ℤ) * t) *
@@ -181,7 +175,7 @@ theorem norm_genFun_exp_le {t : ℝ} (ht : 0 < t) (θ : ℝ) :
   set r := Real.exp (-t) with hr
   have hr1 : r < 1 := Real.exp_lt_one_iff.2 (by linarith)
   have hr0 : 0 < r := Real.exp_pos _
-  have hw : ‖cexp (-(t + θ * I))‖ = r := norm_exp_neg_add_mul_I t θ
+  have hw : ‖cexp (-(t + θ * I))‖ = r := by simp [hr, Complex.norm_exp]
   have hre : (cexp (-(t + θ * I))).re = r * Real.cos θ := by
     rw [exp_re]
     simp [hr]
@@ -203,26 +197,6 @@ theorem norm_genFun_exp_le {t : ℝ} (ht : 0 < t) (θ : ℝ) :
   field_simp
   ring
 
-/-- `1 - cos θ₀ ≥ 2θ₀²/π²` for `0 ≤ θ₀ ≤ π`, from `1 - cos θ₀ = 2 sin²(θ₀/2)` and Jordan's
-inequality. -/
-theorem two_mul_sq_div_le_one_sub_cos {θ₀ : ℝ} (h0 : 0 ≤ θ₀) (hπ : θ₀ ≤ π) :
-    2 * θ₀ ^ 2 / π ^ 2 ≤ 1 - Real.cos θ₀ := by
-  have hcos : Real.cos θ₀ = 1 - 2 * Real.sin (θ₀ / 2) ^ 2 := by
-    have := Real.cos_two_mul' (θ₀ / 2)
-    rw [show 2 * (θ₀ / 2) = θ₀ by ring] at this
-    rw [this]
-    nlinarith [Real.sin_sq_add_cos_sq (θ₀ / 2)]
-  have hsin := Real.mul_le_sin (x := θ₀ / 2) (by positivity) (by linarith)
-  have hpos : 0 ≤ 2 / π * (θ₀ / 2) := by positivity
-  rw [hcos]
-  have : (θ₀ / π) ^ 2 ≤ Real.sin (θ₀ / 2) ^ 2 := by
-    rw [show θ₀ / π = 2 / π * (θ₀ / 2) by field_simp]
-    gcongr
-  have hπ0 : 0 < π := Real.pi_pos
-  calc 2 * θ₀ ^ 2 / π ^ 2 = 2 * (θ₀ / π) ^ 2 := by ring
-    _ ≤ 2 * Real.sin (θ₀ / 2) ^ 2 := by gcongr
-    _ = 1 - (1 - 2 * Real.sin (θ₀ / 2) ^ 2) := by ring
-
 /-- **Concentration**: off the central arc `|θ| < θ₀`, with `θ₀ ≤ t`, the exponent of
 `norm_genFun_exp_le` is at least `e^{-t} θ₀²/(π² t³)`. -/
 theorem le_concentration {t θ₀ θ : ℝ} (ht : 0 < t) (hθ₀ : 0 < θ₀) (hθ₀t : θ₀ ≤ t)
@@ -243,8 +217,9 @@ theorem le_concentration {t θ₀ θ : ℝ} (ht : 0 < t) (hθ₀ : 0 < θ₀) (h
     have := Real.cos_le_cos_of_nonneg_of_le_pi hθ₀.le hθπ hθ
     rw [Real.cos_abs] at this
     linarith
-  have hx₀low : 2 * θ₀ ^ 2 / π ^ 2 ≤ x₀ :=
-    two_mul_sq_div_le_one_sub_cos hθ₀.le (hθ.trans hθπ)
+  have hx₀low : 2 * θ₀ ^ 2 / π ^ 2 ≤ x₀ := by
+    have := Real.cos_le_one_sub_mul_cos_sq (x := θ₀) (by rw [abs_of_pos hθ₀]; exact hθ.trans hθπ)
+    linarith [show 2 / π ^ 2 * θ₀ ^ 2 = 2 * θ₀ ^ 2 / π ^ 2 by ring]
   have hx₀up : x₀ ≤ θ₀ ^ 2 / 2 := by linarith [Real.one_sub_sq_div_two_le_cos (x := θ₀)]
   have hx₀0 : 0 < x₀ := lt_of_lt_of_le (by positivity) hx₀low
   calc r * θ₀ ^ 2 / (π ^ 2 * t ^ 3)

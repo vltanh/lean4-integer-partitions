@@ -117,7 +117,7 @@ lemma hasDerivAt_den (hu : 0 < u) :
 lemma hasDerivAt_G (hu : 0 < u) : HasDerivAt (G V) (gd1 V u) u := by
   have hv := hV.pos hu
   have hE := hV.den_pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := hV.one_sub_exp_neg_pos hu
   have h := (((hV.hasDerivAt_vd hu).const_mul 2).div (hasDerivAt_id' u) hu.ne').sub
     ((hasDerivAt_id' u).mul (((hV.hasDerivAt_vd hu).neg.exp.const_sub 1).log h1.ne'))
@@ -134,7 +134,7 @@ lemma hasDerivAt_G (hu : 0 < u) : HasDerivAt (G V) (gd1 V u) u := by
 lemma hasDerivAt_gd1 (hu : 0 < u) : HasDerivAt (gd1 V) (gd2 V u) u := by
   have hv := hV.pos hu
   have hE := hV.den_pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := hV.one_sub_exp_neg_pos hu
   have h := (((hV.hasDerivAt_vd hu).neg.exp.const_sub 1).log h1.ne').neg
   refine h.congr_deriv ?_

@@ -27,25 +27,6 @@ open Filter Real Set Topology Asymptotics
 
 namespace Nat.Szekeres
 
-/-- `|log(1 + x)| ≤ 2|x|` for `|x| ≤ 1/2`, from `x/(1 + x) ≤ log(1 + x) ≤ x`. -/
-lemma abs_log_one_add_le {x : ℝ} (hx : |x| ≤ 1 / 2) : |Real.log (1 + x)| ≤ 2 * |x| := by
-  have hx' := abs_le.1 hx
-  have h1 : 0 < 1 + x := by linarith
-  have hup : Real.log (1 + x) ≤ x := by
-    have := Real.log_le_sub_one_of_pos h1; linarith
-  have hlo : 1 - (1 + x)⁻¹ ≤ Real.log (1 + x) := Real.one_sub_inv_le_log_of_pos h1
-  have e : 1 - (1 + x)⁻¹ = x / (1 + x) := by field_simp; ring
-  rw [e] at hlo
-  rw [abs_le]
-  constructor
-  · have : -(2 * |x|) ≤ x / (1 + x) := by
-      rw [le_div_iff₀ h1]
-      rcases le_total 0 x with h | h
-      · rw [abs_of_nonneg h]; nlinarith
-      · rw [abs_of_nonpos h]; nlinarith
-    linarith
-  · linarith [le_abs_self x, abs_nonneg x]
-
 /-- `n³/m ≤ m^{-1/4}` for `n⁴ ≤ m`. -/
 lemma pow_three_div_le_rpow {m n : ℝ} (hm : 1 ≤ m) (hn : 0 ≤ n) (h4 : n ^ 4 ≤ m) :
     n ^ 3 / m ≤ m ^ (-1 / 4 : ℝ) := by
@@ -57,13 +38,6 @@ lemma pow_three_div_le_rpow {m n : ℝ} (hm : 1 ≤ m) (hn : 0 ≤ n) (h4 : n ^ 
   calc n ^ 3 / m ≤ m ^ (3 / 4 : ℝ) / m := by gcongr
     _ = m ^ (-1 / 4 : ℝ) := by
         rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hm0]; norm_num
-
-/-- `1/n ≤ m^{-1/6}` for `n ≥ m^{1/6}`. -/
-lemma one_div_le_rpow_neg {m n : ℝ} (hm : 0 < m) (hn : m ^ (1 / 6 : ℝ) ≤ n) :
-    1 / n ≤ m ^ (-1 / 6 : ℝ) := by
-  have h0 : 0 < m ^ (1 / 6 : ℝ) := by positivity
-  rw [show (-1 / 6 : ℝ) = -(1 / 6) by norm_num, Real.rpow_neg hm.le, ← one_div]
-  exact one_div_le_one_div_of_le h0 hn
 
 /-- `(k1(m) + 1)^α ≤ D m^{α/2 + η}` for `0 < α ≤ 1`, `η > 0`, `m ≥ 3`, with
 `D = 26 (α/η + 1)`: `k1 + 1 ≤ 26 √m log m` and `log m ≤ (α/η) m^{η/α}`. -/
@@ -163,7 +137,9 @@ theorem szekeres {ε : ℝ} (hε : 0 < ε) :
   · -- Step 8
     have hb := hbase m n hmMb hn1 h4
     have k1 := pow_three_div_le_rpow hm1 (Nat.cast_nonneg n) h4
-    have k2 := one_div_le_rpow_neg hm0 hn
+    have k2 : 1 / (n : ℝ) ≤ (m : ℝ) ^ (-1 / 6 : ℝ) := by
+      rw [show (-1 / 6 : ℝ) = -(1 / 6) by norm_num, Real.rpow_neg hm0.le, ← one_div]
+      exact one_div_le_one_div_of_le (by positivity) hn
     have k3 : (m : ℝ) ^ (-1 / 4 : ℝ) ≤ (m : ℝ) ^ (-1 / 6 : ℝ) :=
       Real.rpow_le_rpow_of_exponent_le hm1 (by norm_num)
     have k4 : (m : ℝ) ^ (-1 / 6 : ℝ) ≤ (m : ℝ) ^ (-1 / 6 + ε) :=
@@ -214,7 +190,12 @@ theorem szekeres {ε : ℝ} (hε : 0 < ε) :
     have hlog : Real.log (partitionNumberAtMost m n / approx V m n) = Real.log (1 + err V m n) := by
       rw [err, add_sub_cancel]
     rw [hlog]
-    calc |Real.log (1 + err V m n)| ≤ 2 * |err V m n| := abs_log_one_add_le (hb'.trans hsmall)
+    have he := hb'.trans hsmall
+    have hl := Real.abs_log_sub_add_sum_range_le (x := -err V m n) (by rw [abs_neg]; linarith) 0
+    simp only [Finset.sum_range_zero, zero_add, pow_one, abs_neg, sub_neg_eq_add] at hl
+    calc |Real.log (1 + err V m n)| ≤ |err V m n| / (1 - |err V m n|) := hl
+      _ ≤ 2 * |err V m n| := by
+          rw [div_le_iff₀ (by linarith)]; nlinarith [abs_nonneg (err V m n)]
       _ ≤ 2 * C' * (m : ℝ) ^ (-1 / 6 + ε') := by linarith
       _ ≤ 2 * C' * (m : ℝ) ^ (-1 / 6 + ε) := by gcongr
       _ ≤ max (2 * |K|) (2 * C') * (m : ℝ) ^ (-1 / 6 + ε) := by gcongr; exact le_max_right _ _

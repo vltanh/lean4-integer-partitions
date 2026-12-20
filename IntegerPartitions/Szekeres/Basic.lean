@@ -6,8 +6,6 @@ public import IntegerPartitions.Dilogarithm.Basic
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Convex.Slope
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Order.IntermediateValue
 import IntegerPartitions.Szekeres.Formula
@@ -57,72 +55,23 @@ open Filter Real Asymptotics
 
 namespace Nat
 
-/-- `0 < t/(e^t - 1) ≤ 1` for `t > 0`, since `e^t - 1 ≥ t`. -/
-private lemma szekeres_div_exp_sub_one_pos_le {t : ℝ} (ht : 0 < t) :
-    0 < t / (Real.exp t - 1) ∧ t / (Real.exp t - 1) ≤ 1 := by
-  have h : t ≤ Real.exp t - 1 := by linarith [Real.add_one_le_exp t]
-  exact ⟨_root_.div_pos ht (ht.trans_le h), (_root_.div_le_one (ht.trans_le h)).2 h⟩
-
-/-- `t/(e^t - 1)` decreases on `(0, ∞)` (Canfield, Comment 19): by the convexity of `exp`, the slope
-`(e^t - 1)/t` of its secant through `0` increases. -/
-private lemma szekeres_div_exp_sub_one_anti {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
-    t / (Real.exp t - 1) ≤ s / (Real.exp s - 1) := by
-  have h := convexOn_exp.secant_mono (a := 0) (x := s) (y := t) (Set.mem_univ _) (Set.mem_univ _)
-    (Set.mem_univ _) hs.ne' (hs.trans_le hst).ne' hst
-  simp only [Real.exp_zero, sub_zero] at h
-  rw [← inv_div (Real.exp t - 1), ← inv_div (Real.exp s - 1)]
-  exact inv_anti₀ (_root_.div_pos (by linarith [Real.add_one_le_exp s]) hs) h
-
-/-- Canfield's Comment 19: for `v > 0`, `v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt ≤ v`, since the
-integrand decreases and is at most `1`. -/
+/-- Comment 19's bounds `v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt ≤ v` for `v > 0`
+(`Nat.Szekeres.sq_div_le_primitive`, `Nat.Szekeres.primitive_le`), with the integral written out. -/
 private lemma szekeres_integral_bounds {v : ℝ} (hv : 0 < v) :
     v * v / (Real.exp v - 1) ≤ ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ∧
-      ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ≤ v := by
-  constructor
-  · simpa using intervalIntegral.integral_mono_on_of_le_Ioo hv.le intervalIntegrable_const
-      (dilog_intervalIntegrable_div_exp_sub_one 0 v)
-      (fun t ht ↦ szekeres_div_exp_sub_one_anti ht.1 ht.2.le)
-  · simpa using intervalIntegral.integral_mono_on_of_le_Ioo hv.le
-      (dilog_intervalIntegrable_div_exp_sub_one 0 v) intervalIntegrable_const
-      (fun t ht ↦ (szekeres_div_exp_sub_one_pos_le ht.1).2)
+      ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) ≤ v :=
+  ⟨Szekeres.sq_div_le_primitive hv, Szekeres.primitive_le hv⟩
 
-/-- `∫₀^v t/(e^t - 1) dt > 0` for `v > 0`, by the lower bound of `szekeres_integral_bounds`. -/
+/-- `∫₀^v t/(e^t - 1) dt > 0` for `v > 0` (`Nat.Szekeres.primitive_pos`). -/
 private lemma szekeres_integral_pos {v : ℝ} (hv : 0 < v) :
     0 < ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1) :=
-  (_root_.div_pos (_root_.mul_pos hv hv) (by linarith [Real.add_one_le_exp v])).trans_le
-    (szekeres_integral_bounds hv).1
+  Szekeres.primitive_pos hv
 
-/-- The mean `(1/v) ∫₀^v t/(e^t - 1) dt` of the decreasing integrand does not increase:
-`a ∫₀^b ≤ b ∫₀^a` for `0 < a ≤ b`, as `∫_a^b ≤ (b - a) ⋅ a/(e^a - 1)` and
-`a ⋅ a/(e^a - 1) ≤ ∫₀^a`. -/
-private lemma szekeres_mul_integral_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    a * ∫ t in (0 : ℝ)..b, t / (Real.exp t - 1) ≤
-      b * ∫ t in (0 : ℝ)..a, t / (Real.exp t - 1) := by
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals
-    (dilog_intervalIntegrable_div_exp_sub_one 0 a) (dilog_intervalIntegrable_div_exp_sub_one a b)
-  have hab' : ∫ t in a..b, t / (Real.exp t - 1) ≤ (b - a) * a / (Real.exp a - 1) := by
-    simpa using intervalIntegral.integral_mono_on_of_le_Ioo hab
-      (dilog_intervalIntegrable_div_exp_sub_one a b) intervalIntegrable_const
-      (fun t ht ↦ szekeres_div_exp_sub_one_anti ha ht.1.le)
-  have hlow := (szekeres_integral_bounds ha).1
-  rw [mul_div_assoc] at hab'
-  rw [mul_div_assoc] at hlow
-  rw [← hsplit]
-  nlinarith [mul_le_mul_of_nonneg_left hab' ha.le,
-    mul_le_mul_of_nonneg_left hlow (sub_nonneg.2 hab)]
-
-/-- The right side `v²/∫₀^v t/(e^t - 1) dt` of Canfield's (1.3) increases on `(0, ∞)` (Canfield's
-Remark): it is `v` times `v/∫₀^v t/(e^t - 1) dt`, which does not decrease by
-`szekeres_mul_integral_le`. -/
+/-- The right side of Canfield's (1.3) increases on `(0, ∞)`
+(`Nat.Szekeres.strictMonoOn_sq_div_primitive`, Canfield's Remark). -/
 private lemma szekeres_strictMonoOn :
-    StrictMonoOn (fun v ↦ v ^ 2 / ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)) (Set.Ioi 0) := by
-  intro a ha b hb hab
-  simp only [Set.mem_Ioi] at ha hb
-  have hIa := szekeres_integral_pos ha
-  have hIb := szekeres_integral_pos hb
-  rw [div_lt_div_iff₀ hIa hIb]
-  nlinarith [mul_le_mul_of_nonneg_left (szekeres_mul_integral_le ha hab.le) ha.le,
-    mul_lt_mul_of_pos_right hab (mul_pos hb hIa)]
+    StrictMonoOn (fun v ↦ v ^ 2 / ∫ t in (0 : ℝ)..v, t / (Real.exp t - 1)) (Set.Ioi 0) :=
+  Szekeres.strictMonoOn_sq_div_primitive
 
 /-- `v ≤ v²/∫₀^v t/(e^t - 1) dt ≤ e^v - 1` for `v > 0`, by Comment 19's bounds: near `0` the right
 side of Canfield's (1.3) is `v + O(v²)`, the leading term of his Comment 7, and it tends to `∞`

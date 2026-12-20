@@ -53,22 +53,6 @@ lemma exp_neg_le_quadratic {x : ℝ} (hx : 0 ≤ x) : Real.exp (-x) ≤ 1 - x + 
   rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos x)]
   nlinarith [sq_nonneg (x ^ 2), sq_nonneg x]
 
-/-- `-log(1 - t) ≤ t/(1 - t)` for `t < 1`. -/
-lemma neg_log_one_sub_le {t : ℝ} (ht : t < 1) : -Real.log (1 - t) ≤ t / (1 - t) := by
-  have h := Real.log_le_sub_one_of_pos (inv_pos.2 (sub_pos.2 ht))
-  rw [Real.log_inv] at h
-  have : (1 - t)⁻¹ - 1 = t / (1 - t) := by field_simp; ring
-  linarith
-
-/-- `|log(1 - t)| ≤ 2t` for `0 ≤ t ≤ 1/2`. -/
-lemma abs_log_one_sub_le {t : ℝ} (ht0 : 0 ≤ t) (ht : t ≤ 1 / 2) : |Real.log (1 - t)| ≤ 2 * t := by
-  have hlog : Real.log (1 - t) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-  rw [abs_of_nonpos hlog]
-  have h := neg_log_one_sub_le (t := t) (by linarith)
-  have : t / (1 - t) ≤ 2 * t := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith
-  linarith
-
 namespace IsSolution
 
 variable {V : ℝ → ℝ} (hV : IsSolution V) {u : ℝ}
@@ -104,14 +88,15 @@ lemma one_sub_exp_neg_le (hu : 0 < u) : 1 - Real.exp (-V u) ≤ u ^ 2 := by
 /-- `v' ≤ 2v/u`, as `E ≥ (e^v - 1)/2`. -/
 lemma vd_le (hu : 0 < u) : vd V u ≤ 2 * V u / u := by
   have hv := hV.pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have hE := hV.den_pos hu
   have h := hV.half_le_den hu
   rw [vd, div_le_div_iff₀ (mul_pos hu hE) hu]
   nlinarith [mul_pos hv hu]
 
 lemma vd_pos (hu : 0 < u) : 0 < vd V u :=
-  _root_.div_pos (mul_pos (hV.pos hu) (exp_sub_one_pos (hV.pos hu))) (mul_pos hu (hV.den_pos hu))
+  _root_.div_pos (mul_pos (hV.pos hu) (sub_pos.2 (Real.one_lt_exp_iff.2 (hV.pos hu))))
+    (mul_pos hu (hV.den_pos hu))
 
 /-- `|g''| ≤ 2/u` for all `u > 0`. -/
 lemma abs_gd2_le (hu : 0 < u) : |gd2 V u| ≤ 2 / u := by
@@ -128,7 +113,7 @@ lemma abs_gd3_le (hu : 0 < u) : |gd3 V u| ≤ 14 / u ^ 2 := by
   rw [gd3]
   have hv := hV.pos hu
   have hE := hV.den_pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := hV.half_le_den hu
   have h2 := hV.sq_half_le_den hu
   have h3 := hV.le_exp_sub_one hu
@@ -161,7 +146,7 @@ lemma abs_gd3_le (hu : 0 < u) : |gd3 V u| ≤ 14 / u ^ 2 := by
 lemma mul_le_two_mul (hu : 0 < u) : u * V u ≤ 2 * (Real.exp (V u) - 1) := by
   have h1 := hV.sq_le_exp_sub_one hu
   have h2 := hV.sq_le_two_mul hu
-  have hq := exp_sub_one_pos (hV.pos hu)
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 (hV.pos hu))
   have h : (u * V u) ^ 2 ≤ (2 * (Real.exp (V u) - 1)) ^ 2 := by
     rw [mul_pow]; nlinarith [mul_le_mul h1 h2 (sq_nonneg _) hq.le]
   exact (pow_le_pow_iff_left₀ (mul_pos hu (hV.pos hu)).le (by positivity) two_ne_zero).1 h
@@ -171,7 +156,7 @@ lemma abs_ad1_le (hu : 0 < u) : |ad1 V u| ≤ 4 / u + 2 := by
   rw [ad1]
   have hv := hV.pos hu
   have hE := hV.den_pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := hV.half_le_den hu
   have h2 := hV.sq_half_le_den hu
   have h3 := hV.le_exp_sub_one hu
@@ -202,7 +187,7 @@ lemma abs_adNum_le (hu : 0 < u) :
     |adNum u (V u) (Real.exp (V u) - 1)| ≤ 4896 * (1 + u ^ 2) * den V u ^ 4 := by
   have hv := hV.pos hu
   have hE := hV.den_pos hu
-  have hq := exp_sub_one_pos hv
+  have hq := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := hV.half_le_den hu
   have h2 := hV.sq_half_le_den hu
   have hvq := hV.le_exp_sub_one hu
@@ -373,8 +358,10 @@ lemma abs_G_sub_le (hu : 0 < u) (hu1 : u ≤ 1 / 2) :
   have hlog : |Real.log r| ≤ 3 * u ^ 2 := by
     have h1 : Real.log r ≤ 0 := Real.log_nonpos hrpos.le hr1
     have h2 : Real.log (1 - 3 / 2 * u ^ 2) ≤ Real.log r := Real.log_le_log (by nlinarith) hr0
-    have h3 := abs_log_one_sub_le (t := 3 / 2 * u ^ 2) (by positivity) (by nlinarith)
-    rw [abs_le] at h3 ⊢
+    have h3 := Real.one_sub_inv_le_log_of_pos (x := 1 - 3 / 2 * u ^ 2) (by nlinarith)
+    have h4 : (1 - 3 / 2 * u ^ 2)⁻¹ ≤ 1 + 3 * u ^ 2 := by
+      rw [inv_le_iff_one_le_mul₀ (by nlinarith)]; nlinarith
+    rw [abs_le]
     constructor <;> nlinarith
   have hsplit : Real.log (1 - Real.exp (-V u)) = 2 * Real.log u + Real.log r := by
     rw [hr, Real.log_div (hV.one_sub_exp_neg_pos hu).ne' (by positivity), Real.log_pow]
@@ -417,9 +404,9 @@ lemma gd1_le {V : ℝ → ℝ} {u : ℝ} (hv1 : 1 ≤ V u) : gd1 V u ≤ 2 * Rea
       rw [Real.exp_neg, inv_lt_comm₀ (Real.exp_pos 1) (by norm_num)]
       have := Real.add_one_lt_exp (by norm_num : (1 : ℝ) ≠ 0); norm_num at this ⊢; linarith
     linarith
-  have h := neg_log_one_sub_le (t := Real.exp (-V u)) (by linarith)
-  have h2 : Real.exp (-V u) / (1 - Real.exp (-V u)) ≤ 2 * Real.exp (-V u) := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith [Real.exp_pos (-V u)]
+  have h := Real.one_sub_inv_le_log_of_pos (x := 1 - Real.exp (-V u)) (by linarith)
+  have h2 : (1 - Real.exp (-V u))⁻¹ ≤ 1 + 2 * Real.exp (-V u) := by
+    rw [inv_le_iff_one_le_mul₀ (by linarith)]; nlinarith [Real.exp_pos (-V u)]
   rw [gd1]; linarith
 
 /-- `c3 = 2π/√6 = π(2/3)^{1/2}`, the limit of `g` (Canfield's Lemma in Comments 21-22). -/

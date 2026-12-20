@@ -23,7 +23,7 @@ Full references are in [REFERENCES.md](REFERENCES.md).
 
 | # | Result | Shorter proof | Status |
 | --- | --- | --- | --- |
-| 5 | partitions into few parts, [`Nat.erdosLehner_fewParts`](../IntegerPartitions/ErdosLehner/FewParts.lean#L291) | a sandwich that avoids their Lemmas 4.2 and 4.4: adding `k - i` to the `i`-th largest part maps the partitions of `m` into exactly `k` parts injectively to the partitions of `m + C(k, 2)` into `k` distinct parts, so that `q ≤ C(m + C(k, 2) - 1, k - 1)/k!`, and the partitions into `k` distinct parts give the lower bound | sketch |
+| 5 | partitions into few parts, [`Nat.erdosLehner_fewParts`](../IntegerPartitions/ErdosLehner/FewParts.lean#L282) | a sandwich that avoids their Lemmas 4.2 and 4.4: adding `k - i` to the `i`-th largest part maps the partitions of `m` into exactly `k` parts injectively to the partitions of `m + C(k, 2)` into `k` distinct parts, so that `q ≤ C(m + C(k, 2) - 1, k - 1)/k!`, and the partitions into `k` distinct parts give the lower bound | sketch |
 | 6 | the compositions with a repeated part, in the same theorem | merging the two equal parts `h` into one part `2h - 1` is an injection, which gives `C(m - 2, k - 2)` for each pair of positions without a sum over `h` | sketch (a similar injection was checked in Lean, then replaced by Canfield's count) |
 | 7 | the limit law, [`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](../IntegerPartitions/ErdosLehner/LimitLaw.lean#L88) | Newton's identities (`MvPolynomial.mul_esymm_eq_sum`) give `S_r → λ^r/r!` from the power sums directly, without ordered tuples | sketch |
 | 8 | the limit law | any split point between `√m log m` and `m^(3/4)` divided by a power of `log m` works; `m^(2/3)` gives an error `O(m^(-1/6))` and avoids the estimates with powers of `log m` | sketch |
@@ -32,11 +32,11 @@ Full references are in [REFERENCES.md](REFERENCES.md).
 
 | # | Result | Shorter proof | Status |
 | --- | --- | --- | --- |
-| 9 | Step 21 | the elementary bound `p(ν) ≤ exp(π √(2ν/3))` ([`Nat.partitionNumber_le_exp`](../IntegerPartitions/UpperBound/Basic.lean#L153)) in place of the bound drawn from the induction hypothesis | sketch |
+| 9 | Step 21 | the elementary bound `p(ν) ≤ exp(π √(2ν/3))` ([`Nat.partitionNumber_le_exp`](../IntegerPartitions/UpperBound/Basic.lean#L149)) in place of the bound drawn from the induction hypothesis | sketch |
 | 10 | Steps 15 and 19 | the inequality `Δ ≥ (α - β)(1 - e^(-v))/n` of Step 19 holds for every `u`, so that Step 15 is a special case of it | sketch |
 
 ## The dilogarithm
 
 | # | Result | Shorter proof | Status |
 | --- | --- | --- | --- |
-| 11 | [`Real.dilog_one`](../IntegerPartitions/Dilogarithm/Basic.lean#L102), `Li₂(1) = π²/6` | termwise integration at `z = ±1`, justified by the summable `L¹` norms `\|z\|^(k+1)/(k+1)²`, with no Abel limit theorem | in the library |
+| 11 | [`Real.dilog_one`](../IntegerPartitions/Dilogarithm/Basic.lean#L98), `Li₂(1) = π²/6` | termwise integration at `z = ±1`, justified by the summable `L¹` norms `\|z\|^(k+1)/(k+1)²`, with no Abel limit theorem | in the library |

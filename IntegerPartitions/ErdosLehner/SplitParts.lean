@@ -150,11 +150,6 @@ theorem sum_sum_div_two_add_one_le (m k : ℕ) :
       _ ≤ Multiset.card (Multiset.powersetCard 2 q') := Multiset.toFinset_card_le _
       _ = (k + 1).choose 2 := by rw [Multiset.card_powersetCard, hq']
 
-theorem two_mul_choose_two (n : ℕ) : 2 * (n + 1).choose 2 = (n + 1) * n := by
-  have := Nat.add_one_mul_choose_eq n 1
-  rw [Nat.choose_one_right] at this
-  linarith
-
 /-- **Erdős-Lehner (4.31)**: `m q(m, k) ≤ (k+1)² k q(m, k+1)`, hence `≤ (k+1)³ q(m, k+1)`. The
 largest part `a` of a partition of `m` into at most `k` parts satisfies `k a ≥ m`, and splitting it
 gives at least `a/2 > m/(2(k+1))` partitions into at most `k + 1` parts; each of these arises at
@@ -194,7 +189,8 @@ theorem mul_partitionNumberAtMost_le_cube (m k : ℕ) :
     _ ≤ 2 * (k + 1) * ((k + 1).choose 2 * partitionNumberAtMost m (k + 1)) :=
         Nat.mul_le_mul_left _ (sum_sum_div_two_add_one_le m k)
     _ = (k + 1) * ((k + 1) * k) * partitionNumberAtMost m (k + 1) := by
-        rw [← two_mul_choose_two]; ring
+        rw [show (k + 1) * k = (k + 1).choose 2 * 2 by simpa using Nat.add_one_mul_choose_eq k 1]
+        ring
 
 /-- The geometric series of (4.44): when `2 (j+1)³ ≤ N`, (4.31) gives `2 q(N, j) ≤ q(N, j+1)`. -/
 theorem two_mul_partitionNumberAtMost_le {N j : ℕ} (h : 2 * (j + 1) ^ 3 ≤ N) :
@@ -502,7 +498,9 @@ theorem mul_partitionNumberAtMost_le {m k : ℕ} (hk : 1 ≤ k) (hkm : 4 * k ^ 3
     rw [mul_sum]
     exact sum_le_sum fun a _ ↦ by omega
   have h3 := sum_sum_div_two_add_one_le m k
-  have h4 := two_mul_choose_two k
+  have h4 : 2 * (k + 1).choose 2 = (k + 1) * k := by
+    rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self _).two_dvd,
+      Nat.add_sub_cancel]
   calc m * partitionNumberAtMost m k
       ≤ 4 * (2 * ((k + 1).choose 2 * partitionNumberAtMost m (k + 1))) := by
         refine h1.trans (Nat.mul_le_mul_left _ (h2.trans (Nat.mul_le_mul_left _ h3)))

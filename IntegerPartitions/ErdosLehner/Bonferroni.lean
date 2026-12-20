@@ -71,19 +71,13 @@ private theorem sum_range_neg_one_pow_mul_sum_card_filter {s : Finset α} {U : F
   rw [sum_comm]
   exact sum_congr rfl fun a _ ↦ sum_range_neg_one_pow_mul_card_powersetCard (D a) J
 
-private theorem card_filter_eq_empty_eq_sum {s : Finset α} {D : α → Finset β} :
-    (#{a ∈ s | D a = ∅} : ℤ) = ∑ a ∈ s, if D a = ∅ then 1 else 0 := by
-  rw [card_filter]
-  push_cast
-  rfl
-
 /-- **Bonferroni's inequality** at an even truncation `J = 2ν`: the number of objects `a` with
 `D a = ∅` is at most `∑_{r ≤ 2ν} (-1)^r ∑_{#T = r} #{a | T ⊆ D a}`. -/
 theorem bonferroni_even {s : Finset α} {U : Finset β} {D : α → Finset β}
     (hD : ∀ a ∈ s, D a ⊆ U) (ν : ℕ) :
     (#{a ∈ s | D a = ∅} : ℤ) ≤
       ∑ r ∈ range (2 * ν + 1), (-1) ^ r * ∑ T ∈ U.powersetCard r, (#{a ∈ s | T ⊆ D a} : ℤ) := by
-  rw [sum_range_neg_one_pow_mul_sum_card_filter hD, card_filter_eq_empty_eq_sum]
+  rw [sum_range_neg_one_pow_mul_sum_card_filter hD, natCast_card_filter]
   refine sum_le_sum fun a _ ↦ ?_
   split_ifs
   · exact le_rfl
@@ -96,7 +90,7 @@ theorem bonferroni_odd {s : Finset α} {U : Finset β} {D : α → Finset β}
     (hD : ∀ a ∈ s, D a ⊆ U) (ν : ℕ) :
     ∑ r ∈ range (2 * ν + 2), (-1) ^ r * ∑ T ∈ U.powersetCard r, (#{a ∈ s | T ⊆ D a} : ℤ) ≤
       #{a ∈ s | D a = ∅} := by
-  rw [sum_range_neg_one_pow_mul_sum_card_filter hD, card_filter_eq_empty_eq_sum]
+  rw [sum_range_neg_one_pow_mul_sum_card_filter hD, natCast_card_filter]
   refine sum_le_sum fun a _ ↦ ?_
   split_ifs
   · exact le_rfl

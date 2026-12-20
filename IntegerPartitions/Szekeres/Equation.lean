@@ -51,9 +51,6 @@ every `u > 0`. -/
 def IsSolution (V : ℝ → ℝ) : Prop :=
   ∀ u : ℝ, 0 < u → 0 < V u ∧ u ^ 2 * primitive (V u) = V u ^ 2
 
-lemma exp_sub_one_pos {t : ℝ} (ht : 0 < t) : 0 < Real.exp t - 1 := by
-  linarith [Real.add_one_le_exp t]
-
 /-- `0 < t/(e^t - 1) ≤ 1` for `t > 0`, since `e^t - 1 ≥ t`. -/
 lemma div_exp_sub_one_pos_le {t : ℝ} (ht : 0 < t) :
     0 < t / (Real.exp t - 1) ∧ t / (Real.exp t - 1) ≤ 1 := by
@@ -68,7 +65,7 @@ lemma div_exp_sub_one_anti {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
     (Set.mem_univ _) hs.ne' (hs.trans_le hst).ne' hst
   simp only [Real.exp_zero, sub_zero] at h
   rw [← inv_div (Real.exp t - 1), ← inv_div (Real.exp s - 1)]
-  exact inv_anti₀ (_root_.div_pos (exp_sub_one_pos hs) hs) h
+  exact inv_anti₀ (_root_.div_pos (sub_pos.2 (Real.one_lt_exp_iff.2 hs)) hs) h
 
 /-- Canfield's Comment 19: `v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt`, since the integrand decreases. -/
 lemma sq_div_le_primitive {v : ℝ} (hv : 0 < v) : v * v / (Real.exp v - 1) ≤ primitive v := by
@@ -85,7 +82,8 @@ lemma primitive_le {v : ℝ} (hv : 0 < v) : primitive v ≤ v := by
     (fun t ht ↦ (div_exp_sub_one_pos_le ht.1).2)
 
 lemma primitive_pos {v : ℝ} (hv : 0 < v) : 0 < primitive v :=
-  (_root_.div_pos (_root_.mul_pos hv hv) (exp_sub_one_pos hv)).trans_le (sq_div_le_primitive hv)
+  (_root_.div_pos (_root_.mul_pos hv hv) (sub_pos.2 (Real.one_lt_exp_iff.2 hv))).trans_le
+    (sq_div_le_primitive hv)
 
 /-- The integral increases with its upper limit on `[0, ∞)`: the integrand is nonnegative. -/
 lemma primitive_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : primitive a ≤ primitive b := by
@@ -172,7 +170,7 @@ lemma hasDerivAt_primitive {v : ℝ} (hv : 0 < v) :
     HasDerivAt primitive (v / (Real.exp v - 1)) v := by
   have hcont : ContinuousOn (fun t : ℝ ↦ t / (Real.exp t - 1)) (Ioi 0) := fun t ht ↦
     (continuousAt_id.div (Real.continuous_exp.continuousAt.sub continuousAt_const)
-      (exp_sub_one_pos ht).ne').continuousWithinAt
+      (sub_pos.2 (Real.one_lt_exp_iff.2 ht)).ne').continuousWithinAt
   exact intervalIntegral.integral_hasDerivAt_right (dilog_intervalIntegrable_div_exp_sub_one 0 v)
     (hcont.stronglyMeasurableAtFilter isOpen_Ioi v hv) (hcont.continuousAt (Ioi_mem_nhds hv))
 
@@ -198,7 +196,7 @@ lemma sq_div_primitive (hu : 0 < u) : V u ^ 2 / primitive (V u) = u ^ 2 := by
 /-- Canfield's Comment 19: `u² ≤ e^v - 1`, from `v²/(e^v - 1) ≤ ∫₀^v t/(e^t - 1) dt`. -/
 lemma sq_le_exp_sub_one (hu : 0 < u) : u ^ 2 ≤ Real.exp (V u) - 1 := by
   have hv := hV.pos hu
-  have he := exp_sub_one_pos hv
+  have he := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have h1 := sq_div_le_primitive hv
   rw [div_le_iff₀ he] at h1
   have h2 : u ^ 2 * (V u * V u) ≤ V u ^ 2 * (Real.exp (V u) - 1) := by
@@ -287,7 +285,7 @@ lemma hasDerivAt (hu : 0 < u) :
     HasDerivAt V (V u * (Real.exp (V u) - 1) / (u * (Real.exp (V u) - 1 - u ^ 2 / 2))) u := by
   have hv := hV.pos hu
   have hP := primitive_pos hv
-  have hQ := exp_sub_one_pos hv
+  have hQ := sub_pos.2 (Real.one_lt_exp_iff.2 hv)
   have hE := hV.exp_sub_one_sub_pos hu
   have hsq : ∀ y, 0 < y → √(primitive (V y)) = V y / y := fun y hy ↦ by
     rw [← hV.div_sq hy, Real.sqrt_sq (_root_.div_pos (hV.pos hy) hy).le]

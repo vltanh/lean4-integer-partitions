@@ -48,15 +48,6 @@ namespace Nat.Szekeres
 
 /-! ### Taylor's formula with remainder -/
 
-/-- The mean value inequality on `[[x, y]]`. -/
-lemma abs_sub_le_of_hasDerivAt {f f' : ℝ → ℝ} {x y M : ℝ}
-    (hf : ∀ t ∈ uIcc x y, HasDerivAt f (f' t) t) (hM : ∀ t ∈ uIcc x y, |f' t| ≤ M) :
-    |f y - f x| ≤ M * |y - x| := by
-  have := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun t ht ↦ (hf t ht).hasDerivWithinAt) (fun t ht ↦ by rw [Real.norm_eq_abs]; exact hM t ht)
-    left_mem_uIcc right_mem_uIcc
-  simpa [Real.norm_eq_abs] using this
-
 /-- Taylor's formula of order one with remainder:
 `|f(y) - f(x) - f'(x)(y - x)| ≤ M (y - x)²` when `|f''| ≤ M` between `x` and `y`. -/
 lemma taylor1_le {f f1 f2 : ℝ → ℝ} {x y M : ℝ}
@@ -67,10 +58,12 @@ lemma taylor1_le {f f1 f2 : ℝ → ℝ} {x y M : ℝ}
   have hg : ∀ t ∈ uIcc x y, HasDerivAt (fun t ↦ f t - f1 x * t) (f1 t - f1 x) t := fun t ht ↦
     ((hf t ht).sub ((hasDerivAt_id' t).const_mul (f1 x))).congr_deriv (by ring)
   have hb : ∀ t ∈ uIcc x y, |f1 t - f1 x| ≤ M * |y - x| := fun t ht ↦ by
-    have := abs_sub_le_of_hasDerivAt (fun s hs ↦ hf1 s (uIcc_subset_uIcc_left ht hs))
-      (fun s hs ↦ hM s (uIcc_subset_uIcc_left ht hs))
+    have := (convex_uIcc x t).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun s hs ↦ (hf1 s (uIcc_subset_uIcc_left ht hs)).hasDerivWithinAt)
+      (fun s hs ↦ hM s (uIcc_subset_uIcc_left ht hs)) left_mem_uIcc right_mem_uIcc
     exact this.trans (mul_le_mul_of_nonneg_left (abs_sub_left_of_mem_uIcc ht) hM0)
-  have := abs_sub_le_of_hasDerivAt hg hb
+  have := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t ht ↦ (hg t ht).hasDerivWithinAt) hb left_mem_uIcc right_mem_uIcc
   calc |f y - f x - f1 x * (y - x)| = |(f y - f1 x * y) - (f x - f1 x * x)| := by ring_nf
     _ ≤ M * |y - x| * |y - x| := this
     _ = M * (y - x) ^ 2 := by rw [mul_assoc, ← sq, sq_abs]
@@ -96,7 +89,8 @@ lemma taylor2_le {f f1 f2 f3 : ℝ → ℝ} {x y M : ℝ}
     refine this.trans (mul_le_mul_of_nonneg_left ?_ hM0)
     rw [← sq_abs (t - x)]
     exact pow_le_pow_left₀ (abs_nonneg _) (abs_sub_left_of_mem_uIcc ht) 2
-  have := abs_sub_le_of_hasDerivAt hg hb
+  have := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t ht ↦ (hg t ht).hasDerivWithinAt) hb left_mem_uIcc right_mem_uIcc
   calc |f y - f x - f1 x * (y - x) - f2 x * (y - x) ^ 2 / 2|
       = |(f y - f1 x * y - f2 x * (y - x) ^ 2 / 2) -
           (f x - f1 x * x - f2 x * (x - x) ^ 2 / 2)| := by
@@ -143,11 +137,11 @@ lemma inv_sqrt_one_sub_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) :
 `((n - 1)/n)^α = exp(-α/n + O(n⁻²))`. -/
 lemma abs_neg_log_one_sub_sub_le {x : ℝ} (hx : x ≤ 1 / 2) :
     |-Real.log (1 - x) - x| ≤ 2 * x ^ 2 := by
-  have h1 := neg_log_one_sub_le (t := x) (by linarith)
+  have h1 := Real.one_sub_inv_le_log_of_pos (x := 1 - x) (by linarith)
   have h2 : Real.log (1 - x) ≤ -x := by
     have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < 1 - x); linarith
-  have h3 : x / (1 - x) ≤ x + 2 * x ^ 2 := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith
+  have h3 : (1 - x)⁻¹ ≤ 1 + x + 2 * x ^ 2 := by
+    rw [inv_le_iff_one_le_mul₀ (by linarith)]; nlinarith [sq_nonneg x]
   rw [abs_le]; constructor <;> linarith
 
 /-! ### The approximation and the relative error (Steps 2, 6, 11) -/
@@ -220,11 +214,6 @@ noncomputable def L1 (V : ℝ → ℝ) (u s : ℝ) : ℝ :=
 noncomputable def L2 (V : ℝ → ℝ) (u s : ℝ) : ℝ :=
   (A V (u - s) - A V u) + (G V (u - s) - G V u) / s
 
-lemma hasDerivAt_div_left {u ρ : ℝ} (hρ : 0 < ρ) :
-    HasDerivAt (fun ρ ↦ u / ρ) (-(u / ρ ^ 2)) ρ := by
-  have h := (hasDerivAt_const ρ u).div (hasDerivAt_id' ρ) hρ.ne'
-  exact h.congr_deriv (by ring)
-
 namespace IsSolution
 
 variable {V : ℝ → ℝ} (hV : IsSolution V)
@@ -233,7 +222,8 @@ include hV
 lemma hasDerivAt_Phi {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) :
     HasDerivAt (Phi V u) (Phi1 V u ρ) ρ := by
   have hw : 0 < u / ρ := _root_.div_pos hu hρ
-  have h := (hasDerivAt_id' ρ).mul ((hV.hasDerivAt_G hw).comp ρ (hasDerivAt_div_left hρ))
+  have hd := (hasDerivAt_const ρ u).fun_div (hasDerivAt_id' ρ) hρ.ne'
+  have h := (hasDerivAt_id' ρ).mul ((hV.hasDerivAt_G hw).comp ρ hd)
   refine h.congr_deriv ?_
   simp only [Phi1, Function.comp]
   field_simp
@@ -242,7 +232,7 @@ lemma hasDerivAt_Phi {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) :
 lemma hasDerivAt_Phi1 {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) :
     HasDerivAt (Phi1 V u) (Phi2 V u ρ) ρ := by
   have hw : 0 < u / ρ := _root_.div_pos hu hρ
-  have hd := hasDerivAt_div_left (u := u) hρ
+  have hd := (hasDerivAt_const ρ u).fun_div (hasDerivAt_id' ρ) hρ.ne'
   have h := ((hV.hasDerivAt_G hw).comp ρ hd).sub
     (hd.mul ((hV.hasDerivAt_gd1 hw).comp ρ hd))
   refine h.congr_deriv ?_
@@ -253,7 +243,7 @@ lemma hasDerivAt_Phi1 {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) :
 lemma hasDerivAt_Phi2 {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) :
     HasDerivAt (Phi2 V u) (Phi3 V u ρ) ρ := by
   have hw : 0 < u / ρ := _root_.div_pos hu hρ
-  have hd := hasDerivAt_div_left (u := u) hρ
+  have hd := (hasDerivAt_const ρ u).fun_div (hasDerivAt_id' ρ) hρ.ne'
   have h := (((hV.hasDerivAt_gd2 hw).comp ρ hd).const_mul (u ^ 2)).div
     ((hasDerivAt_id' ρ).pow 3) (pow_ne_zero 3 hρ.ne')
   refine h.congr_deriv ?_
@@ -616,14 +606,6 @@ lemma abs_mul_exp_add_le {e y1 y2 c1 c2 E1 E2 : ℝ} (he0 : 0 ≤ e) (he1 : e �
   rw [hsplit]
   exact (abs_add_le _ _).trans (_root_.add_le_add t1 t2)
 
-/-- `(1 + u)^6 ≤ 64 (1 + u⁶)` for `u ≥ 0`. -/
-lemma one_add_pow_six_le {u : ℝ} (hu : 0 ≤ u) : (1 + u) ^ 6 ≤ 64 * (1 + u ^ 6) := by
-  rcases le_total u 1 with h | h
-  · have : (1 + u) ^ 6 ≤ 2 ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) 6
-    nlinarith [pow_nonneg hu 6]
-  · have : (1 + u) ^ 6 ≤ (2 * u) ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) 6
-    nlinarith [pow_nonneg hu 6]
-
 namespace IsSolution
 
 variable {V : ℝ → ℝ} (hV : IsSolution V)
@@ -698,10 +680,11 @@ theorem T_core : ∃ K : ℝ, ∀ u s α β : ℝ, 0 < u → 0 < s → s ≤ u /
   obtain ⟨C6, hC6⟩ := hV.pow_mul_exp_neg_le 6
   have hC : ∀ u, 0 < u → (1 + u) ^ 6 * Real.exp (-V u) ≤ 64 * (1 + C6) := fun u hu ↦ by
     have h1 := hC6 u hu
-    have h2 := one_add_pow_six_le hu.le
+    have h2 := add_pow_le zero_le_one hu.le 6
+    norm_num at h2
     have h3 : Real.exp (-V u) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
     have h4 := Real.exp_pos (-V u)
-    nlinarith
+    nlinarith [mul_le_mul_of_nonneg_right h2 h4.le, mul_pos (pow_pos hu 6) h4]
   refine ⟨4538 * (64 * (1 + C6)) + 7972, fun u s α β hu hs hsu hsu6 hα0 hα1 hβ0 hβ1 ↦ ?_⟩
   set e := Real.exp (-V u) with he
   have he0 : 0 < e := Real.exp_pos _

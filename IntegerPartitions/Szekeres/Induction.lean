@@ -163,13 +163,6 @@ lemma step20_growth {α β D : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     _ ≤ (m : ℝ) ^ (γ / 2) * (m : ℝ) ^ (1 - γ / 2) := by gcongr; linarith
     _ = m := by rw [← Real.rpow_add hm0]; norm_num
 
-/-- `m^{1/4} ≥ R` once `m ≥ R⁴`. -/
-lemma le_rpow_quarter {R : ℝ} {m : ℕ} (hR : 0 ≤ R) (hm : R ^ 4 ≤ m) :
-    R ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
-  have := Real.rpow_le_rpow (by positivity) hm (by norm_num : (0 : ℝ) ≤ 1 / 4)
-  rwa [← Real.rpow_natCast, ← Real.rpow_mul hR, show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num,
-    Real.rpow_one] at this
-
 /-- The closing inequality of Canfield's Step 16 (small `u`): with `Δ ≥ ((α - β)/2) n/m`,
 `n ≥ 4K/(α - β)`, `C ≥ 4K/(α - β)` and `n^α/m^β ≥ 1/n` (that is, `β ≤ (1 + α) δ2`),
 `K/m + C X (K/m - Δ) ≤ 0`. -/
@@ -444,7 +437,9 @@ theorem inductive_step {α β : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα 
   have hmM2 : M2 ≤ m := (le_max_right _ _).trans ((le_max_left _ _).trans hm)
   have hmM3 : M3 ≤ m := (le_max_left _ _).trans ((le_max_right _ _).trans hm)
   have hm200 : 200 ^ 4 ≤ m := (le_max_right _ _).trans ((le_max_right _ _).trans hm)
-  have hR := le_rpow_quarter hR0 (hM3.trans (by exact_mod_cast hmM3))
+  have hR : (N : ℝ) + 4 * |K| / (α - β) + 2 ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
+    rw [one_div, Real.le_rpow_inv_iff_of_pos hR0 (Nat.cast_nonneg _) four_pos]
+    exact_mod_cast hM3.trans (by exact_mod_cast hmM3)
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hKa0 : 0 ≤ 4 * |K| / (α - β) := by positivity
   have hn2 : 2 ≤ n := by

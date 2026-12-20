@@ -110,13 +110,6 @@ def codes (t : ℕ) (A : Finset ℕ) : Finset (List ℕ × List ℕ) :=
     ({c : Composition j | ∀ b ∈ c.blocks, 2 ≤ b} : Finset (Composition j)).biUnion
       fun c ↦ (Fintype.piFinset fun _ : Fin c.length ↦ A).image fun f ↦ (c.blocks, List.ofFn f)
 
-private theorem sum_Icc_two_pow_lt (n : ℕ) : ∑ j ∈ Icc 1 n, 2 ^ (j - 1) < 2 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_Icc_succ_top (by omega), Nat.add_sub_cancel, pow_succ]
-    omega
-
 /-- **The count of decompositions** (Erdős-Lehner (4.55), (4.56)): the decompositions
 `w_1 + ⋯ + w_v = v + t` with `w_i ≥ 2` have `v + t ≤ 2t`. Listed in some order, they are
 compositions of `v + t`, so there are at most `2^0 + 2^1 + ⋯ + 2^(2t-1) < 4^t` of them: the bound
@@ -157,10 +150,10 @@ theorem card_codes_le (t : ℕ) (A : Finset ℕ) : #(codes t A) ≤ 4 ^ t * #A ^
         refine Nat.mul_le_mul_right _ ((card_filter_le _ _).trans ?_)
         rw [Finset.card_univ, composition_card]
     _ ≤ 4 ^ t * #A ^ t := by
-        rw [← sum_mul]
-        refine Nat.mul_le_mul_right _ ((sum_Icc_two_pow_lt (2 * t)).le.trans ?_)
-        rw [pow_mul]
-        norm_num
+        rw [← sum_mul, ← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range,
+          show 4 ^ t = 2 ^ (2 * t) by rw [pow_mul]; norm_num]
+        refine Nat.mul_le_mul_right _ (le_of_lt ?_)
+        simpa using Nat.geomSum_lt le_rfl fun j hj ↦ mem_range.1 hj
 
 /-! ### Lemma 4.4 -/
 

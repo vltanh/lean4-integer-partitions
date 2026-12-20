@@ -46,19 +46,6 @@ namespace Nat.LimitLaw
 
 /-! ### Finite bounds -/
 
-theorem pow_sub_pow_le {a b : ℝ} (hb : 0 ≤ b) (hab : b ≤ a) (r : ℕ) :
-    a ^ r - b ^ r ≤ r * a ^ (r - 1) * (a - b) := by
-  rw [← geom_sum₂_mul]
-  refine mul_le_mul_of_nonneg_right ?_ (sub_nonneg.2 hab)
-  calc ∑ i ∈ range r, a ^ i * b ^ (r - 1 - i)
-      ≤ ∑ i ∈ range r, a ^ (r - 1) := by
-        refine sum_le_sum fun i hi ↦ ?_
-        have hi := mem_range.1 hi
-        calc a ^ i * b ^ (r - 1 - i) ≤ a ^ i * a ^ (r - 1 - i) :=
-              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hb hab _) (pow_nonneg (hb.trans hab) _)
-          _ = a ^ (r - 1) := by rw [← pow_add]; congr 1; omega
-    _ = r * a ^ (r - 1) := by simp
-
 /-- The upper bound on a sum over the injective tuples: weights at most `a ∏ y` on the tuples in
 `G`, at most `b ∏ y` on the others. -/
 theorem sum_injective_le (X G : Finset ℕ) (hGX : G ⊆ X) (r : ℕ) (w y : ℕ → ℝ)
@@ -500,10 +487,13 @@ theorem tendsto_sieveSum_div
       positivity
     · filter_upwards [htail] with m h
       have hSG0 : 0 ≤ SG m := sum_nonneg fun j _ ↦ (Real.exp_pos _).le
-      have hle := pow_sub_pow_le hSG0 (by linarith [h.1] : SG m ≤ SX m) r
+      have hGX : SG m ≤ SX m := by linarith [h.1]
+      have hle := (le_abs_self _).trans (abs_pow_sub_pow_le (SX m) (SG m) r)
+      rw [abs_of_nonneg (sub_nonneg.2 hGX), abs_of_nonneg (hSG0.trans hGX), abs_of_nonneg hSG0,
+        max_eq_left hGX] at hle
       have h83 : (0 : ℝ) ≤ 8 * √3 * m := by positivity
       calc 8 * √3 * m * (SX m ^ r - SG m ^ r)
-          ≤ 8 * √3 * m * (r * SX m ^ (r - 1) * (SX m - SG m)) :=
+          ≤ 8 * √3 * m * ((SX m - SG m) * r * SX m ^ (r - 1)) :=
             mul_le_mul_of_nonneg_left hle h83
         _ = 8 * √3 * r * SX m ^ (r - 1) * (m * (SX m - SG m)) := by ring
   have hUp : Tendsto Up atTop (𝓝 (lam ^ r)) := by
