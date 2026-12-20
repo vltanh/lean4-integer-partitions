@@ -10,7 +10,8 @@ With `C = π √(2/3)` and `k = k(m)` such that `(k - C⁻¹ √m log m)/√m �
 
 `S_r → λ^r / r!`, `λ = (2/C) e^{-Cx/2}`
 
-(Erdős and Lehner, (2.3)-(2.5)). The proof is theirs, for every `r` at once. By
+(Erdős and Lehner, (2.3)-(2.5)). Erdős and Lehner write out `S₁` and `S₂` and obtain the other
+`S_r` "similarly"; their argument, for every `r`, reads as follows. By
 `Nat.LimitLaw.sum_injective_eq_factorial_smul`, `r! S_r` is the sum over the ordered `r`-tuples
 `(t_1, …, t_r)` of distinct parts in `(k, m]` of `p(m - ∑ t_i)/p(m)` (zero when `∑ t_i > m`). With
 `c = C/(2√m)` and `y_t = e^{-ct}`:
@@ -19,16 +20,16 @@ With `C = π √(2/3)` and `k = k(m)` such that `(k - C⁻¹ √m log m)/√m �
   factor `1 + o(1)` (`Nat.LimitLaw.exists_ratio_bound`), and the sum of `∏ y_{t_i}` over all these
   tuples is `(∑_{k < t ≤ k+R} y_t)^r`, a power of a geometric sum, which tends to `λ^r`: this is
   their `Σ₁`;
-* the tuples with some `t_i > k + R` contribute at most `8√3 m` times
-  `(∑_{k < t ≤ m} y_t)^r - (∑_{k < t ≤ k+R} y_t)^r = O(m · m e^{-(C/2) log² m}) → 0`, by the crude
-  bound `Nat.LimitLaw.eventually_ratio_le`: this is their `Σ₂`;
+* the tuples with some `t_i > k + R` contribute at most
+  `8√3 m ((∑_{k < t ≤ m} y_t)^r - (∑_{k < t ≤ k+R} y_t)^r) = O(m² e^{-(C/2) log² m}) → 0`, by the
+  crude bound `Nat.LimitLaw.eventually_ratio_le`: this is their `Σ₂`;
 * the tuples with a repeated entry, which the sum over all tuples counts and `r! S_r` does not,
   weigh at most `r² e^{-ck} (∑ y_t)^{r-1} → 0` (`Nat.LimitLaw.sum_not_injective_le`): these are
   their diagonal terms `Σ₃`, `Σ₄`.
 
 Departure from the source: Erdős and Lehner cut at `r ≤ n^{3/4}`, where the expansion
 `√(n - k - r) ≈ √n - (k + r)/(2√n)` has an error `O((k + r)²/n^{3/2})` that is not `o(1)`. The cut
-here is at `R = ⌈√m log² m⌉`, where the error is `O(log⁴ m/√m)`, and the tail past `R` is still
+is at `R = ⌈√m log² m⌉` instead, where the error is `O(log⁴ m/√m)` and the tail past `R` is still
 negligible.
 
 ## References
@@ -141,7 +142,8 @@ theorem sieveTerm_nonneg (m a : ℕ) : 0 ≤ sieveTerm m a := by
 `p(m - ∑ t_i)/p(m)`. -/
 theorem factorial_mul_sieveSum_div (m k r : ℕ) :
     (r ! : ℝ) * ((sieveSum m k r : ℝ) / partitionNumber m) =
-      ∑ f ∈ Fintype.piFinset (fun _ : Fin r ↦ Ioc k m) with Injective f, sieveTerm m (∑ i, f i) := by
+      ∑ f ∈ Fintype.piFinset (fun _ : Fin r ↦ Ioc k m) with Injective f,
+        sieveTerm m (∑ i, f i) := by
   have h := sum_injective_eq_factorial_smul (Ioc k m)
     (fun T ↦ (sieveCount m T : ℝ) / partitionNumber m) r
   have e : (sieveSum m k r : ℝ) / partitionNumber m =
@@ -368,7 +370,12 @@ theorem eventually_le_of_tendsto {a : ℕ → ℕ}
   exact_mod_cast (lt_of_pow_lt_pow_left₀ 2 hm'.le h2).le
 
 /-- **The limits of the sieve sums** (Erdős and Lehner, (2.3)-(2.5)): if
-`(k - C⁻¹ √m log m)/√m → x`, then `S'_r / p(m) → λ^r / r!` with `λ = (2/C) e^{-Cx/2}`. -/
+`(k - C⁻¹ √m log m)/√m → x`, then `S'_r / p(m) → λ^r / r!` with `λ = (2/C) e^{-Cx/2}`. The
+argument is the one of the module docstring: `r! S'_r / p(m)` lies between
+`(1 - η) ((∑_G y)^r - r² e^{-ck} (∑_G y)^{r-1})` and
+`(1 + η) (∑_G y)^r + 8√3 m ((∑_X y)^r - (∑_G y)^r)`, `G = (k, k + R]`, `X = (k, m]`, `η → 0`.
+
+Departure from the source: the cut is at `R = ⌈√m log² m⌉`, not at `n^{3/4}` (module docstring). -/
 theorem tendsto_sieveSum_div
     (hk : Tendsto (fun m : ℕ ↦ ((k m : ℝ) - C⁻¹ * √m * Real.log m) / √m) atTop (𝓝 x)) (r : ℕ) :
     Tendsto (fun m : ℕ ↦ (sieveSum m (k m) r : ℝ) / partitionNumber m) atTop
