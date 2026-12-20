@@ -18,7 +18,7 @@ For `‖q‖ < 1` in `ℝ` or `ℂ`,
 `∑ p(m) q^m = ∏_{k ≥ 1} (1 - q^k)⁻¹`.
 
 Mathlib proves the identity for formal power series
-(`Nat.Partition.hasProd_powerSeriesMk_card_restricted`). The partialProd products
+(`Nat.Partition.hasProd_powerSeriesMk_card_restricted`). The partial products
 `∏_{k ≤ K} ∑_j X^{kj}` have natural coefficients that increase with `K` and are eventually
 `p(m)`; evaluated at `q` they are `∏_{k ≤ K} (1 - q^k)⁻¹` (Cauchy products of absolutely convergent
 series), and Tannery's theorem passes to the limit.
@@ -27,7 +27,9 @@ series), and Tannery's theorem passes to the limit.
 
 * `Nat.HardyRamanujan.summable_partitionNumber_mul_pow`: `∑ p(m) ‖q‖^m < ∞` for `‖q‖ < 1`.
 * `Nat.HardyRamanujan.hasProd_inv_one_sub_pow`: Euler's product.
-* `Nat.HardyRamanujan.partitionNumber_zero`: `p(0) = 1`.
+* `Nat.HardyRamanujan.genFun`: `P(q) = ∑ p(m) q^m`, with its positivity and monotonicity on
+  `[0, 1)`, the bound `|P(q)| ≤ P(|q|)`, its continuity on the open disc and `P(q) → 1` as
+  `q → 0`.
 -/
 
 @[expose] public section
@@ -37,7 +39,7 @@ open Filter Topology Finset PowerSeries PowerSeries.WithPiTopology
 namespace Nat.HardyRamanujan
 
 /-- `p(0) = 1`: the empty partition. -/
-theorem partitionNumber_zero : partitionNumber 0 = 1 :=
+private theorem partitionNumber_zero : partitionNumber 0 = 1 :=
   Fintype.card_unique
 
 private theorem card_restricted_true (n : ℕ) :
