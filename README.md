@@ -16,6 +16,19 @@ A Lean 4 package, built on Mathlib, about the partition function `p(m)` and the 
 - the theorems of Erdős and Lehner on `q(m, n)`: the asymptotic `q(m, n) ~ C(m-1, n-1)/n!` for
   `n = o(m^(1/3))`, and the limit law of the number of parts of a random partition.
 
+## Layout
+
+- `IntegerPartitions/Basic.lean`: `p(m)` (`Nat.partitionNumber`) and `q(m, n)`
+  (`Nat.partitionNumberAtMost`).
+- `IntegerPartitions/Recurrence/`: the recurrence of `q(m, n)` and its boundary values.
+- `IntegerPartitions/Conjugation/`: the conjugation bijection.
+- `IntegerPartitions/EulerRecurrence/`: Euler's recurrence for `p(m)`.
+- `IntegerPartitions/UpperBound/`: the elementary bound.
+- `IntegerPartitions/HardyRamanujan/`: the Hardy-Ramanujan formula.
+- `IntegerPartitions/Dilogarithm/`: the real dilogarithm `Real.dilog`.
+- `IntegerPartitions/Szekeres/`: Szekeres's formula.
+- `IntegerPartitions/ErdosLehner/`: the theorems of Erdős and Lehner.
+
 ## Build
 
 ```
