@@ -16,14 +16,13 @@ binomial coefficient `C(m-1, n-1)` counts the compositions of `m` into `n` posit
 
 The proof is that of Erdős and Lehner. By Lemma 4.2 (`Nat.FewParts.mul_partitionNumberAtMost_le`),
 the partitions into fewer than `n` parts are few (Corollary 4.3: they number `q(m, n - 1)`, at
-most `4n²/m` times `q(m, n)` by one application of Lemma 4.2, where the source bounds them by
-`∑_{t ≥ 1} p_{n-t}(m)`, a sum that counts each of them more than once); by Lemma 4.4
-(`Nat.FewParts.card_repeatedParts_le`), so are the partitions into `n` parts not all distinct; a
-partition into `n` distinct parts gives `n!` compositions, and by Lemma 4.5
-(`Nat.FewParts.card_compositions`) there are `C(m-1, n-1)` compositions, of which few have a
-repeated part (the count of Canfield 1997, Comment 5,
+most `∑_{t ≥ 1} p_{n-t}(m)`, whose terms the `t`-fold application of Lemma 4.2 bounds by
+`(4n²/m)^t q(m, n)`); by Lemma 4.4 (`Nat.FewParts.card_repeatedParts_le`), so are the partitions
+into `n` parts not all distinct; a partition into `n` distinct parts gives `n!` compositions, and
+by Lemma 4.5 (`Nat.FewParts.card_compositions`) there are `C(m-1, n-1)` compositions, of which few
+have a repeated part (the count of Canfield 1997, Comment 5,
 `Nat.FewParts.card_not_injective_compositions_le`).
-With `x = n³/m`, this gives `(1 - x) C(m-1, n-1)/n! ≤ q(m, n) ≤ C(m-1, n-1)/n! / (1 - 36x)` for
+With `x = n³/m`, this gives `(1 - x) C(m-1, n-1)/n! ≤ q(m, n) ≤ C(m-1, n-1)/n! / (1 - 40x)` for
 `72 n³ ≤ m`.
 
 ## Main statements
@@ -148,6 +147,61 @@ private theorem pow_mul_partitionNumberAtMost_sub_le {m k : ℕ} (hm : 1 ≤ m)
       _ ≤ 4 * k ^ 2 * ((4 * k ^ 2) ^ t * partitionNumberAtMost m k) := Nat.mul_le_mul_left _ ih
       _ = (4 * k ^ 2) ^ (t + 1) * partitionNumberAtMost m k := by ring
 
+/-- **Erdős-Lehner, Corollary 4.3**: the partitions into fewer than `k` parts are few when `k³/m` is
+small. They number `q(m, k - 1)`, the term `t = 1` of the source's sum `∑_{t=1}^{k-1} p_{k-t}(m)`;
+the `t`-fold application of Lemma 4.2 (`pow_mul_partitionNumberAtMost_sub_le`) bounds its terms by
+`(4k²/m)^t q(m, k)`, and the geometric series gives `q(m, k - 1) ≤ 8 (k²/m) q(m, k)` for
+`8k³ ≤ m`. -/
+private theorem partitionNumberAtMost_sub_one_le_real {m k : ℕ} (hk : 1 ≤ k)
+    (hkm : 8 * k ^ 3 ≤ m) :
+    (partitionNumberAtMost m (k - 1) : ℝ) ≤ 8 * ((k : ℝ) ^ 2 / m) * partitionNumberAtMost m k := by
+  have hm1 : 1 ≤ m := le_trans (by have := Nat.one_le_pow 3 k hk; omega) hkm
+  have hmpos : (0 : ℝ) < m := by exact_mod_cast hm1
+  set Q := (partitionNumberAtMost m k : ℝ)
+  set y := 4 * ((k : ℝ) ^ 2 / m) with hy_def
+  have hy0 : 0 ≤ y := by positivity
+  have hy : y ≤ 1 / 2 := by
+    have h8 : (8 * k ^ 3 : ℝ) ≤ m := by exact_mod_cast hkm
+    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hk23 : (k : ℝ) ^ 2 ≤ (k : ℝ) ^ 3 := by nlinarith [sq_nonneg (k : ℝ)]
+    rw [hy_def, mul_div_assoc', div_le_iff₀ hmpos]
+    linarith
+  have hsum : (partitionNumberAtMost m (k - 1) : ℝ) ≤
+      ∑ t ∈ Icc 1 (k - 1), (partitionNumberAtMost m (k - t) : ℝ) := by
+    rcases hk.eq_or_lt with rfl | hk2
+    · simp [partitionNumberAtMost_zero_right hm1]
+    · exact single_le_sum (f := fun t ↦ (partitionNumberAtMost m (k - t) : ℝ))
+        (fun _ _ ↦ Nat.cast_nonneg _) (mem_Icc.2 ⟨le_rfl, by omega⟩)
+  have hterm : ∀ t ∈ Icc 1 (k - 1), (partitionNumberAtMost m (k - t) : ℝ) ≤ y ^ t * Q := by
+    intro t ht
+    rw [mem_Icc] at ht
+    have h := pow_mul_partitionNumberAtMost_sub_le (m := m) (k := k) hm1 (by omega) t (by omega)
+    have h' : (m : ℝ) ^ t * (partitionNumberAtMost m (k - t) : ℝ) ≤
+        (4 * (k : ℝ) ^ 2) ^ t * Q := by
+      have := (Nat.cast_le (α := ℝ)).2 h
+      push_cast at this
+      exact this
+    have hmt : (0 : ℝ) < (m : ℝ) ^ t := by positivity
+    have e : y ^ t * Q = (4 * (k : ℝ) ^ 2) ^ t * Q / (m : ℝ) ^ t := by
+      rw [hy_def, mul_div_assoc', div_pow]; ring
+    rw [e, le_div_iff₀ hmt, mul_comm]
+    exact h'
+  have hgeom : ∑ t ∈ Icc 1 (k - 1), y ^ t ≤ 2 * y := by
+    have : Icc 1 (k - 1) = Ico 1 k := by
+      ext t
+      simp only [mem_Icc, mem_Ico]
+      omega
+    rw [this]
+    refine (geom_sum_Ico_le_of_lt_one hy0 (by linarith)).trans ?_
+    rw [pow_one, div_le_iff₀ (by linarith)]
+    nlinarith
+  calc (partitionNumberAtMost m (k - 1) : ℝ)
+      ≤ ∑ t ∈ Icc 1 (k - 1), (partitionNumberAtMost m (k - t) : ℝ) := hsum
+    _ ≤ ∑ t ∈ Icc 1 (k - 1), y ^ t * Q := sum_le_sum hterm
+    _ = (∑ t ∈ Icc 1 (k - 1), y ^ t) * Q := by rw [sum_mul]
+    _ ≤ 2 * y * Q := mul_le_mul_of_nonneg_right hgeom (Nat.cast_nonneg _)
+    _ = 8 * ((k : ℝ) ^ 2 / m) * Q := by rw [hy_def]; ring
+
 /-- **Lemma 4.4 with Lemma 4.2**: the partitions into exactly `k` parts not all distinct number at
 most `∑_{t ≥ 1} (16k³/m)^t q(m, k) ≤ 32 (k³/m) q(m, k)` when `72 k³ ≤ m`. -/
 private theorem card_repeatedParts_le_real {m k : ℕ} (hk : 1 ≤ k) (hkm : 72 * k ^ 3 ≤ m) :
@@ -207,10 +261,10 @@ private theorem card_repeatedParts_le_real {m k : ℕ} (hk : 1 ≤ k) (hkm : 72 
     _ = 32 * ((k : ℝ) ^ 3 / m) * Q := by rw [hy_def]; ring
 
 /-- **The two bounds of the proof of Theorem 4.1**: for `1 ≤ k` and `72 k³ ≤ m`, with
-`x = k³/m`, `(1 - x) C(m-1, k-1)/k! ≤ q(m, k)` and `(1 - 36x) q(m, k) ≤ C(m-1, k-1)/k!`. -/
+`x = k³/m`, `(1 - x) C(m-1, k-1)/k! ≤ q(m, k)` and `(1 - 40x) q(m, k) ≤ C(m-1, k-1)/k!`. -/
 private theorem bounds {m k : ℕ} (hk : 1 ≤ k) (hkm : 72 * k ^ 3 ≤ m) :
     ((m - 1).choose (k - 1) / (k ! : ℝ)) * (1 - (k : ℝ) ^ 3 / m) ≤ partitionNumberAtMost m k ∧
-      (partitionNumberAtMost m k : ℝ) * (1 - 36 * ((k : ℝ) ^ 3 / m)) ≤
+      (partitionNumberAtMost m k : ℝ) * (1 - 40 * ((k : ℝ) ^ 3 / m)) ≤
         (m - 1).choose (k - 1) / (k ! : ℝ) := by
   have hk3 : 1 ≤ k ^ 3 := Nat.one_le_pow 3 k hk
   have hm2 : 2 ≤ m := by omega
@@ -232,11 +286,8 @@ private theorem bounds {m k : ℕ} (hk : 1 ≤ k) (hkm : 72 * k ^ 3 ≤ m) :
   have hR : R * m ≤ (k : ℝ) ^ 3 * C := by
     rw [hR_def, hC_def]
     exact_mod_cast card_not_injective_mul_le hm2 hk
-  have hcor : (m : ℝ) * Q' ≤ 4 * (k : ℝ) ^ 2 * Q := by
-    have h := pow_mul_partitionNumberAtMost_sub_le (m := m) (k := k) (by omega) (by omega) 1 hk
-    rw [pow_one, pow_one] at h
-    rw [hQ'_def, hQ_def]
-    exact_mod_cast h
+  have hcor : Q' ≤ 8 * ((k : ℝ) ^ 2 / m) * Q :=
+    partitionNumberAtMost_sub_one_le_real hk (by omega)
   have hN : N ≤ 32 * x * Q := card_repeatedParts_le_real hk hkm
   have hD0 : 0 ≤ D := Nat.cast_nonneg _
   have hN0 : 0 ≤ N := Nat.cast_nonneg _
@@ -257,15 +308,11 @@ private theorem bounds {m k : ℕ} (hk : 1 ≤ k) (hkm : 72 * k ^ 3 ≤ m) :
       _ ≤ C - R := by linarith
       _ = k ! * D := by rw [hC]; ring
       _ ≤ Q * k ! := by rw [mul_comm]; exact mul_le_mul_of_nonneg_right hDQ hfac.le
-  · -- `Q = Q' + D + N ≤ 4 (k²/m) Q + C/k! + 32 x Q`
-    have hQ'x : Q' ≤ 4 * x * Q := by
+  · -- `Q = Q' + D + N ≤ 8 (k²/m) Q + C/k! + 32 x Q`
+    have hQ'x : Q' ≤ 8 * x * Q := by
+      refine hcor.trans (mul_le_mul_of_nonneg_right ?_ hQ0)
       rw [hx_def]
-      have : Q' ≤ 4 * (k : ℝ) ^ 2 * Q / m := by rw [le_div_iff₀ hmpos, mul_comm]; exact hcor
-      refine this.trans ?_
-      rw [div_le_iff₀ hmpos]
-      have : 4 * (k : ℝ) ^ 3 / m * Q * m = 4 * (k : ℝ) ^ 3 * Q := by field_simp
-      rw [mul_div_assoc', this]
-      nlinarith
+      exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hk2 hmpos.le) (by norm_num)
     have hDC : D ≤ C / k ! := by
       rw [le_div_iff₀ hfac, hC]
       nlinarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ R)]
@@ -285,9 +332,9 @@ bound on `n³/m` has its own `δ`. -/
 theorem erdosLehner_fewParts {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n → (n : ℝ) ^ 3 ≤ δ * m →
       |(partitionNumberAtMost m n : ℝ) / ((m - 1).choose (n - 1) / (n ! : ℝ)) - 1| ≤ ε := by
-  refine ⟨min (1 / 72) (ε / 72), by positivity, 0, fun m n _ hn hnm ↦ ?_⟩
-  have hδ1 : min (1 / 72) (ε / 72) ≤ 1 / 72 := min_le_left _ _
-  have hδ2 : min (1 / 72) (ε / 72) ≤ ε / 72 := min_le_right _ _
+  refine ⟨min (1 / 80) (ε / 80), by positivity, 0, fun m n _ hn hnm ↦ ?_⟩
+  have hδ1 : min (1 / 80) (ε / 80) ≤ 1 / 80 := min_le_left _ _
+  have hδ2 : min (1 / 80) (ε / 80) ≤ ε / 80 := min_le_right _ _
   have hn3 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := by exact_mod_cast Nat.one_le_pow 3 n hn
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have h72r : 72 * (n : ℝ) ^ 3 ≤ m := by nlinarith
@@ -306,14 +353,14 @@ theorem erdosLehner_fewParts {ε : ℝ} (hε : 0 < ε) :
     rw [hA_def]
     exact _root_.div_pos (Nat.cast_pos.2 (Nat.choose_pos hnm')) (by positivity)
   have hx0 : 0 ≤ x := by positivity
-  have hx : x ≤ min (1 / 72) (ε / 72) := by rw [hx_def, div_le_iff₀ hmpos]; exact hnm
+  have hx : x ≤ min (1 / 80) (ε / 80) := by rw [hx_def, div_le_iff₀ hmpos]; exact hnm
   have hQ0 : 0 ≤ Q := Nat.cast_nonneg _
   rw [abs_sub_le_iff]
   constructor
-  · -- `Q ≤ (1 + ε) A`, from `(1 - 36x) Q ≤ A`
+  · -- `Q ≤ (1 + ε) A`, from `(1 - 40x) Q ≤ A`
     rw [sub_le_iff_le_add, div_le_iff₀ hA]
     have hQ2 : Q ≤ 2 * A := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hQ2 (by linarith : (0 : ℝ) ≤ 36 * x)]
+    nlinarith [mul_le_mul_of_nonneg_left hQ2 (by linarith : (0 : ℝ) ≤ 40 * x)]
   · -- `(1 - ε) A ≤ Q`, from `(1 - x) A ≤ Q`
     rw [sub_le_iff_le_add, ← sub_le_iff_le_add', le_div_iff₀ hA]
     nlinarith
