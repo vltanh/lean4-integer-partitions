@@ -1,7 +1,7 @@
 # Integer partitions in Lean 4
 
-Status: every theorem below is proved, except Szekeres's formula, whose proof (by Canfield's
-argument) is in progress. The proofs use only `propext`, `Classical.choice` and `Quot.sound`.
+Status: every theorem below is proved; the proofs use only `propext`, `Classical.choice` and
+`Quot.sound`.
 
 A Lean 4 package, built on Mathlib, about the partition function `p(m)` and the number
 `q(m, n)` of partitions of `m` into at most `n` parts.
@@ -16,12 +16,17 @@ A Lean 4 package, built on Mathlib, about the partition function `p(m)` and the 
 | the real dilogarithm and Landen's identity | `Real.dilog`, `Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg` | termwise integration; substitution |
 | `q(m, n) ~ C(m - 1, n - 1)/n!` for `n = o(m^(1/3))` | `Nat.erdosLehner_fewParts` | Erdős and Lehner 1941, Sec. 4, with Canfield 1997, Comment 5, for the compositions with a repeated part |
 | the limit law of the number of parts | `Nat.tendsto_partitionNumberAtMost_div_partitionNumber` | Erdős and Lehner 1941, Secs. 1-3, with Bonferroni's inequalities |
-| Szekeres's asymptotic formula for `q(m, n)`, `n ≥ m^(1/6)` | `Nat.partitionNumberAtMost_szekeres` | Canfield 1997 (in progress) |
+| Szekeres's asymptotic formula for `q(m, n)`, `n ≥ m^(1/6)` | `Nat.partitionNumberAtMost_szekeres` | Canfield 1997, with the Reversion Theorem through Mathlib's analytic inverse function theorem |
 
 Departures from the sources, each written in the docstring of its theorem: in Erdős and Lehner's
 limit law, the sum is split at `√m log² m` rather than at `m^(3/4)`, where the error is `O(1)`, not
 `o(1)`; in their few-parts theorem, the case `s = n/2` of (4.43), which the paper omits, is bounded
-by the injection of (4.44), and Lemma 4.2 is stated with the constant its proof gives.
+by the injection of (4.44), and Lemma 4.2 is stated with the constant its proof gives. In
+Canfield's proof of Szekeres's formula: the error of the product expansion of Step 18 is `O(1/m)`,
+not the printed `O(u e^{-v}/m)`; Comment 5 is applied at `M = m + C(n+1, 2)`, which its count
+requires; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k_1)`
+makes the constants circular; and Comments 17 to 20 treat `u ≥ ε_0`, where the text prints
+`u ≤ ε_0`.
 
 ## Layout
 
