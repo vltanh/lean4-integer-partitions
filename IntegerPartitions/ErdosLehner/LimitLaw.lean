@@ -14,7 +14,7 @@ With `C = π √(2/3)` and `n = C⁻¹ √m log m + x √m`,
 
 (Erdős and Lehner, 1941, Theorem 1.1). The limit is a distribution function in `x` (Gumbel's), so
 the number of parts of a uniformly random partition of `m`, centred at `C⁻¹ √m log m` and scaled
-by `√m`, converges in law. In terms of `m`, `C⁻¹ = √6/(2π)`, `2/C = √6/π` and `C/2 = π/√6`.
+by `√m`, converges in law. Here `C⁻¹ = √6/(2π)`, `2/C = √6/π` and `C/2 = π/√6`.
 
 The number of parts `n` is an integer: the statement holds along any `n(m)` with
 `(n(m) - C⁻¹ √m log m)/√m → x` (`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`), in

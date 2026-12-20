@@ -24,15 +24,15 @@ from `0` to `∞` on `(0, ∞)`.
 
 ## Main definitions
 
-* `Nat.Partition.szekeresV`, `Nat.Partition.szekeresF`, `Nat.Partition.szekeresG`: `v`, `f`, `g`.
+* `Nat.szekeresV`, `Nat.szekeresF`, `Nat.szekeresG`: `v`, `f`, `g`.
 
 ## Main statements
 
 * `Nat.Partition.existsUnique_szekeresV`: the equation for `v` has one positive solution.
-* `Nat.Partition.szekeres`: Szekeres's formula, uniformly for `n ≥ m^(1/6)`.
-* `Nat.Partition.szekeres_of_one_le`: the same uniformly for `n ≥ 1`, with the error
+* `Nat.partitionNumberAtMost_szekeres`: Szekeres's formula, uniformly for `n ≥ m^(1/6)`.
+* `Nat.partitionNumberAtMost_szekeres_of_one_le`: the same uniformly for `n ≥ 1`, with the error
   `O(m^(-1/6+ε) + 1/n)` (Canfield's remark after the theorem).
-* `Nat.Partition.isEquivalent_szekeres`: `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` along any `n(m)` with
+* `Nat.isEquivalent_partitionNumberAtMost_szekeres`: `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` along any `n(m)` with
   `n(m) ≥ m^(1/6)`.
 
 ## References
@@ -48,7 +48,7 @@ from `0` to `∞` on `(0, ∞)`.
 
 open Filter Real Asymptotics
 
-namespace Nat.Partition
+namespace Nat
 
 open Classical in
 /-- Szekeres's `v(u)`: for `u > 0`, the positive solution `v` of `v = u √(Li₂(1 - e^{-v}))`
@@ -93,7 +93,7 @@ theorem szekeresV_eq_mul_sqrt_dilog_one_sub_exp {u : ℝ} (hu : 0 < u) :
 
 /-- **Szekeres's formula** (Canfield's Theorem): for every `ε > 0`, uniformly for `n ≥ m^(1/6)`,
 `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))` with `u = n/√m`. -/
-theorem szekeres {ε : ℝ} (hε : 0 < ε) :
+theorem partitionNumberAtMost_szekeres {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ (1 / 6 : ℝ) ≤ n →
       ∃ E : ℝ, |E| ≤ C * (m : ℝ) ^ (-1 / 6 + ε) ∧
         (partitionNumberAtMost m n : ℝ) =
@@ -102,7 +102,7 @@ theorem szekeres {ε : ℝ} (hε : 0 < ε) :
 
 /-- Szekeres's formula uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` (Canfield's
 remark after his Theorem). -/
-theorem szekeres_of_one_le {ε : ℝ} (hε : 0 < ε) :
+theorem partitionNumberAtMost_szekeres_of_one_le {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n →
       ∃ E : ℝ, |E| ≤ C * ((m : ℝ) ^ (-1 / 6 + ε) + 1 / n) ∧
         (partitionNumberAtMost m n : ℝ) =
@@ -111,9 +111,9 @@ theorem szekeres_of_one_le {ε : ℝ} (hε : 0 < ε) :
 
 /-- Szekeres's formula as an asymptotic equivalence: along any `n(m)` with `n(m) ≥ m^(1/6)`,
 `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))`, `u = n(m)/√m`. -/
-theorem isEquivalent_szekeres {k : ℕ → ℕ} (hk : ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (1 / 6 : ℝ) ≤ k m) :
+theorem isEquivalent_partitionNumberAtMost_szekeres {k : ℕ → ℕ} (hk : ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (1 / 6 : ℝ) ≤ k m) :
     (fun m : ℕ ↦ (partitionNumberAtMost m (k m) : ℝ)) ~[atTop]
       fun m : ℕ ↦ szekeresF (k m / √m) / m * Real.exp (√m * szekeresG (k m / √m)) := by
   sorry
 
-end Nat.Partition
+end Nat
