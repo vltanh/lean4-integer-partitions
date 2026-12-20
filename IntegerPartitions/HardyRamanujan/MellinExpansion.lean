@@ -852,6 +852,112 @@ theorem exists_norm_mellinRemainder_le :
   obtain ⟨C, hC⟩ := norm_logGenFun_sub_le (δ := π / 4) (by positivity)
   exact ⟨C, fun t ht h ↦ hC t ht (by linarith [abs_arg_le_pi_div_four h])⟩
 
+/-- **Flajolet and Sedgewick's (68)**: with `q = e^{-t}` and `w = 1 - q`,
+`log P(q) = L(t) = π²/(6w) + ½ log w - π²/12 - log √(2π) + O(w)` for `|Im t| ≤ Re t` and
+`|t| ≤ 1/2`. From (67) with `w = t - t²/2 + O(t³)`: `π²/(6t) - π²/(6w) + π²/12 = O(t)`,
+`log w - log t = log(w/t) = O(t)` and `|t| ≤ 2|w|`. -/
+theorem exists_norm_logGenFun_sub_le_one_sub_exp :
+    ∃ C, ∀ t : ℂ, 0 < t.re → |t.im| ≤ t.re → ‖t‖ ≤ 1 / 2 →
+      ‖logGenFun t - (π ^ 2 / (6 * (1 - cexp (-t))) + Complex.log (1 - cexp (-t)) / 2 -
+        π ^ 2 / 12 - Complex.log (2 * π) / 2)‖ ≤ C * ‖1 - cexp (-t)‖ := by
+  obtain ⟨C₀, hC₀⟩ := exists_norm_mellinRemainder_le
+  refine ⟨2 * (π ^ 2 / 3 + 1 + |C₀|), fun t ht hsec ht2 ↦ ?_⟩
+  have ht0 : t ≠ 0 := fun h ↦ by simp [h] at ht
+  have htn : 0 < ‖t‖ := norm_pos_iff.2 ht0
+  set w := 1 - cexp (-t) with hw
+  have ht1 : ‖-t‖ ≤ 1 := by rw [norm_neg]; linarith
+  -- `w = t + O(t²)` and `w = t - t²/2 + O(t³)`
+  have hF1 : ‖w - t‖ ≤ ‖t‖ ^ 2 := by
+    have := norm_exp_sub_one_sub_id_le ht1
+    rw [norm_neg] at this
+    rw [show w - t = -(cexp (-t) - 1 - -t) by rw [hw]; ring, norm_neg]
+    exact this
+  have hε := Complex.exp_bound ht1 (n := 3) (by norm_num)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, norm_neg] at hε
+  norm_num at hε
+  set ε := cexp (-t) - (1 + -t + t ^ 2 / 2) with hεdef
+  have hε' : ‖ε‖ ≤ ‖t‖ ^ 3 * (2 / 9) := hε
+  have hwε : w = t - t ^ 2 / 2 - ε := by rw [hw, hεdef]; ring
+  have hF3 : ‖t‖ / 2 ≤ ‖w‖ := by
+    have := norm_sub_norm_le t (t - w)
+    rw [sub_sub_cancel, norm_sub_rev] at this
+    nlinarith
+  have hw0 : w ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw0
+  -- the main terms
+  have hF4 : ‖π ^ 2 / (6 * t) - π ^ 2 / (6 * w) + π ^ 2 / 12‖ ≤ π ^ 2 / 3 * ‖t‖ := by
+    have e1 : π ^ 2 / (6 * t) - π ^ 2 / (6 * w) + π ^ 2 / 12 =
+        (π ^ 2 / 12 : ℂ) * ((2 * (w - t) + t * w) / (t * w)) := by
+      field_simp
+      ring
+    have e2 : 2 * (w - t) + t * w = -2 * ε - t ^ 3 / 2 - t * ε := by rw [hwε]; ring
+    have e : π ^ 2 / (6 * t) - π ^ 2 / (6 * w) + π ^ 2 / 12 =
+        (π ^ 2 / 12 : ℂ) * ((-2 * ε - t ^ 3 / 2 - t * ε) / (t * w)) := by rw [e1, e2]
+    have hnum : ‖-2 * ε - t ^ 3 / 2 - t * ε‖ ≤ 2 * ‖t‖ ^ 3 := by
+      have h1 : ‖-2 * ε - t ^ 3 / 2 - t * ε‖ ≤ ‖-2 * ε‖ + ‖t ^ 3 / 2‖ + ‖t * ε‖ :=
+        (norm_sub_le _ _).trans (add_le_add_left (norm_sub_le _ _) _)
+      have h2 : ‖-2 * ε‖ = 2 * ‖ε‖ := by rw [norm_mul, norm_neg, Complex.norm_two]
+      have h3 : ‖t ^ 3 / 2‖ = ‖t‖ ^ 3 / 2 := by rw [norm_div, norm_pow, Complex.norm_two]
+      have h4 : ‖t * ε‖ = ‖t‖ * ‖ε‖ := norm_mul _ _
+      rw [h2, h3, h4] at h1
+      refine h1.trans ?_
+      have : ‖t‖ * ‖ε‖ ≤ ‖t‖ * (‖t‖ ^ 3 * (2 / 9)) := by gcongr
+      nlinarith [pow_pos htn 3]
+    have hπ : ‖(π : ℂ) ^ 2 / 12‖ = π ^ 2 / 12 := by
+      rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]; norm_num
+    rw [e, norm_mul, hπ, norm_div, norm_mul]
+    have hden : ‖t‖ * (‖t‖ / 2) ≤ ‖t‖ * ‖w‖ := by gcongr
+    calc π ^ 2 / 12 * (‖-2 * ε - t ^ 3 / 2 - t * ε‖ / (‖t‖ * ‖w‖))
+        ≤ π ^ 2 / 12 * (2 * ‖t‖ ^ 3 / (‖t‖ * (‖t‖ / 2))) := by
+          gcongr
+      _ = π ^ 2 / 3 * ‖t‖ := by field_simp; ring
+  -- the logarithms
+  have hF5 : ‖Complex.log w - Complex.log t‖ ≤ 3 / 2 * ‖t‖ := by
+    set x := (w - t) / t with hx
+    have hx2 : ‖x‖ ≤ 1 / 2 := by
+      rw [hx, norm_div, div_le_iff₀ htn]
+      nlinarith
+    have hwt : w = t * (1 + x) := by rw [hx]; field_simp; ring
+    have harg1 := abs_arg_le_pi_div_four hsec
+    have h1x : 0 < (1 + x).re := by
+      have := abs_re_le_norm x
+      simp only [add_re, one_re]
+      linarith [abs_le.1 (this.trans hx2)]
+    have harg2 := abs_arg_lt_pi_div_two_iff.2 (Or.inl h1x)
+    have hx0 : 1 + x ≠ 0 := fun h ↦ by simp [h] at h1x
+    rw [hwt, log_mul ht0 hx0 ⟨by linarith [abs_le.1 harg1, abs_lt.1 harg2, Real.pi_pos],
+      by linarith [abs_le.1 harg1, abs_lt.1 harg2, Real.pi_pos]⟩, add_sub_cancel_left]
+    refine (norm_log_one_add_half_le_self hx2).trans ?_
+    gcongr
+    rw [hx, norm_div, div_le_iff₀ htn]
+    nlinarith
+  have hR := hC₀ t ht hsec
+  have hdiff : logGenFun t - (π ^ 2 / (6 * w) + Complex.log w / 2 - π ^ 2 / 12 -
+      Complex.log (2 * π) / 2) = (π ^ 2 / (6 * t) - π ^ 2 / (6 * w) + π ^ 2 / 12) -
+        (Complex.log w - Complex.log t) / 2 - t / 24 + mellinRemainder t := by
+    rw [mellinRemainder]; ring
+  rw [hdiff]
+  have h24 : ‖t / 24‖ = ‖t‖ / 24 := by rw [norm_div]; norm_num
+  have hR' : ‖mellinRemainder t‖ ≤ |C₀| * ‖t‖ := by
+    refine hR.trans ?_
+    have h1 : C₀ * ‖t‖ ^ 2 ≤ |C₀| * ‖t‖ ^ 2 := by gcongr; exact le_abs_self _
+    have h2 : ‖t‖ ^ 2 ≤ ‖t‖ := by nlinarith
+    exact h1.trans (mul_le_mul_of_nonneg_left h2 (abs_nonneg _))
+  set X := π ^ 2 / (6 * t) - π ^ 2 / (6 * w) + π ^ 2 / 12
+  set Y := (Complex.log w - Complex.log t) / 2
+  have hY : ‖Y‖ ≤ 3 / 2 * ‖t‖ / 2 := by
+    rw [norm_div, Complex.norm_two]; gcongr
+  calc ‖X - Y - t / 24 + mellinRemainder t‖
+      ≤ ‖X - Y - t / 24‖ + ‖mellinRemainder t‖ := norm_add_le _ _
+    _ ≤ (‖X‖ + ‖Y‖ + ‖t / 24‖) + ‖mellinRemainder t‖ := by
+        gcongr
+        exact (norm_sub_le _ _).trans (add_le_add_left (norm_sub_le _ _) _)
+    _ ≤ π ^ 2 / 3 * ‖t‖ + 3 / 2 * ‖t‖ / 2 + ‖t‖ / 24 + |C₀| * ‖t‖ := by
+        rw [h24]; gcongr
+    _ ≤ (π ^ 2 / 3 + 1 + |C₀|) * ‖t‖ := by nlinarith
+    _ ≤ (π ^ 2 / 3 + 1 + |C₀|) * (2 * ‖w‖) := by gcongr; linarith
+    _ = _ := by ring
+
 end Expansion
 
 end Nat.HardyRamanujan
