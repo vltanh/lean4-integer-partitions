@@ -6,6 +6,9 @@ public meta import Lean.Elab.Command
 --   { find IntegerPartitions -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
 -- No Challenge is imported: each holds a copy of definitions of the library.
+import all IntegerPartitions.Analysis.Gamma
+import all IntegerPartitions.Analysis.MellinBound
+import all IntegerPartitions.Analysis.Rectangle
 import all IntegerPartitions.Basic
 import all IntegerPartitions.Conjugation.Basic
 import all IntegerPartitions.Defs

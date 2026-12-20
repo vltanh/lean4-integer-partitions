@@ -1,5 +1,8 @@
 module
 
+public import IntegerPartitions.Analysis.Gamma
+public import IntegerPartitions.Analysis.MellinBound
+public import IntegerPartitions.Analysis.Rectangle
 public import IntegerPartitions.Basic
 public import IntegerPartitions.Conjugation.Basic
 public import IntegerPartitions.Defs
