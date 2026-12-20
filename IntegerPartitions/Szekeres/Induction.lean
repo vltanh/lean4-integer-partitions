@@ -410,7 +410,9 @@ lemma key_ineq {α β Kp C e0 c1 : ℝ} {m n : ℕ} (hα0 : 0 < α) (hβ0 : 0 �
 `|b(m, n)| ≤ C n^α/m^β`, for `C` large. The conditions are Canfield's: `β ≤ (1 + α) δ2`
 (here `δ2 = 1/4`) and `α > β` for Step 16, `(1 - α)/2 < 1 - β` for Step 20. The recursion of
 Step 11 and the product expansion of Steps 14 and 18 bound `|b(m, n)|` by
-`K/m + C (n^α/m^β)(1 - Δ + K/m)`, with `Δ` the crucial difference (`key_ineq`). The product
+`K/m + C (n^α/m^β)(1 - Δ + K/m)`, with `Δ` the crucial difference (`key_ineq`); the expansion is
+that of Step 14 for `u ≤ ε0` and of Step 18 for `u ≥ ε0`, at Step 15's `ε0 = √((α - β)/(4α))`
+(`T_expansion`), with `K` depending on `ε0`, and `key_ineq` splits at the same `ε0`. The product
 expansion is proved uniformly for `0 ≤ α, β ≤ 1`, hence the hypothesis `α ≤ 1`, which Canfield
 does not state; Step 22's `α = 1/3 + ε` satisfies it for `ε ≤ 2/3`. -/
 theorem inductive_step {α β : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα : β < α)
@@ -420,11 +422,11 @@ theorem inductive_step {α β : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα 
       |err V (m - n) n| ≤ C * (n : ℝ) ^ α / ((m - n : ℕ) : ℝ) ^ β →
       |err V m (n - 1)| ≤ C * ((n - 1 : ℕ) : ℝ) ^ α / (m : ℝ) ^ β →
       |err V m n| ≤ C * (n : ℝ) ^ α / (m : ℝ) ^ β := by
-  obtain ⟨K, N, hT⟩ := hV.T_expansion
   have hα0 : 0 < α := lt_of_le_of_lt hβ0 hβα
-  have hKp0 : 0 ≤ |K| := abs_nonneg K
   have ha0 : 0 < α - β := by linarith
   have he0 : 0 < (α - β) / (4 * α) := by positivity
+  obtain ⟨K, N, hT⟩ := hV.T_expansion (Real.sqrt_pos.2 he0)
+  have hKp0 : 0 ≤ |K| := abs_nonneg K
   have hc1 : 0 < (α - β) / (4 * α) / (1 + (α - β) / (4 * α)) := by positivity
   obtain ⟨M1, hM1⟩ := step20_growth (α := α) (β := β)
     (D := 2 * |K| / ((α - β) * ((α - β) / (4 * α) / (1 + (α - β) / (4 * α))))) hα0.le hα1

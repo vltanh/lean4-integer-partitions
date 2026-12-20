@@ -21,9 +21,10 @@ For a solution `V` of Canfield's (1.3), with `v = V u`, `q = e^v - 1`, `E = e^v 
   estimates of `a`, `a'`, `a''` come from the Reversion Theorem, in
   `IntegerPartitions.Szekeres.Reversion`, and those of `g''`, `g'''` are in
   `IntegerPartitions.Szekeres.Comments`);
-* Canfield's (3.7), (3.8) for large `u` (Comment 17): `g` increases to `c3 = 2π/√6`,
-  `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on `[1, ∞)` (the rest
-  of (3.8), for `g''`, `g'''` and `a''`, is in `IntegerPartitions.Szekeres.Comments`).
+* Canfield's (3.7), and (3.8) for `u ≥ 1` as the Lemma of Step 21 uses it: `g` increases to
+  `c3 = 2π/√6`, `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on
+  `[1, ∞)` ((3.8) for `u ≥ ε0`, as Comment 17 uses it, is in
+  `IntegerPartitions.Szekeres.Comments`).
 
 All bounds rest on Comment 19, `u² ≤ e^v - 1`, with `v ≤ u²`, `v ≤ q`, `v² ≤ 2q`, `v² e^v ≤ q²`,
 `q/2 ≤ E`, `u²/2 ≤ E`.
