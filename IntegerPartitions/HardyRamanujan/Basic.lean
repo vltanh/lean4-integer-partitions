@@ -1,6 +1,7 @@
 module
 
 public import IntegerPartitions.Basic
+public import IntegerPartitions.HardyRamanujan.GenFun
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -36,7 +37,9 @@ namespace Nat
 `∑ p(m) x^m = ∏_{k ≥ 1} (1 - x^k)⁻¹`. -/
 theorem hasSum_partitionNumber_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     HasSum (fun m ↦ (partitionNumber m : ℝ) * x ^ m) (∏' k : ℕ, (1 - x ^ (k + 1))⁻¹) := by
-  sorry
+  have hx : ‖x‖ < 1 := by rwa [Real.norm_of_nonneg hx0]
+  rw [(HardyRamanujan.hasProd_genFun hx).tprod_eq]
+  exact HardyRamanujan.hasSum_genFun hx
 
 /-- The generating function near `x = 1`: `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as
 `t → 0+`. -/
