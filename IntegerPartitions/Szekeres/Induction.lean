@@ -3,6 +3,8 @@ module
 public import IntegerPartitions.Szekeres.BaseCase
 public import IntegerPartitions.Szekeres.LargeParts
 import IntegerPartitions.Recurrence.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! # The induction on the relative error (Canfield's Steps 9, 10, 15, 16, 19, 20, 22)
 
@@ -483,6 +485,276 @@ theorem inductive_step {α β : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα 
     (by linarith [(abs_le.1 hαβ).2]) (mul_nonneg (by linarith [le_of_max_le_left hC])
       (by positivity)) hkey
   rwa [mul_div_assoc]
+
+end IsSolution
+
+
+/-- `(x + 1)^α - x^α ≥ α/(x + 1)` for `x ≥ 0` and `0 ≤ α ≤ 1`, by Bernoulli's inequality
+`(1 - 1/(x + 1))^α ≤ 1 - α/(x + 1)`. -/
+lemma div_add_one_le_rpow_sub {x α : ℝ} (hx : 0 ≤ x) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    α / (x + 1) ≤ (x + 1) ^ α - x ^ α := by
+  have hx1 : 0 < x + 1 := by linarith
+  have hs : -1 ≤ -(1 / (x + 1)) := by
+    rw [neg_le_neg_iff, div_le_one hx1]; linarith
+  have hb := rpow_one_add_le_one_add_mul_self hs hα0 hα1
+  have e : 1 + -(1 / (x + 1)) = x / (x + 1) := by field_simp; ring
+  rw [e, Real.div_rpow hx hx1.le] at hb
+  have hpos : 0 < (x + 1) ^ α := by positivity
+  have h1 : 1 ≤ (x + 1) ^ α := Real.one_le_rpow (by linarith) hα0
+  rw [div_le_iff₀ hpos] at hb
+  have h2 : α / (x + 1) ≤ α * (x + 1) ^ α / (x + 1) := by
+    gcongr; nlinarith
+  have e2 : (1 + α * -(1 / (x + 1))) * (x + 1) ^ α = (x + 1) ^ α - α * (x + 1) ^ α / (x + 1) := by
+    field_simp; ring
+  linarith
+
+/-- The last step of Canfield's Step 21: if `|b0| ≤ C k^α/m^β` and
+`|b - b0| ≤ K (C + |b0|)/m²⁴` with `2K ≤ α m²¹`, `k + 1 ≤ m`, then `|b| ≤ C (k + 1)^α/m^β`. -/
+lemma abs_le_tail {α β C K b0 b m k : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hβ0 : 0 ≤ β)
+    (hβ1 : β ≤ 1) (hC : 0 ≤ C) (hk : 0 ≤ k) (hkm : k + 1 ≤ m) (hK : 0 ≤ K)
+    (hmK : 2 * K ≤ α * m ^ 21) (hb0 : |b0| ≤ C * k ^ α / m ^ β)
+    (hb : |b - b0| ≤ K * (C + |b0|) / m ^ 24) : |b| ≤ C * (k + 1) ^ α / m ^ β := by
+  have hm : 1 ≤ m := by linarith
+  have hm0 : 0 < m := by linarith
+  have hmβ1 : 1 ≤ m ^ β := Real.one_le_rpow hm hβ0
+  have hmβ : m ^ β ≤ m := by
+    calc m ^ β ≤ m ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hm hβ1
+      _ = m := Real.rpow_one m
+  have hkα : k ^ α ≤ m := by
+    calc k ^ α ≤ (k + 1) ^ α := Real.rpow_le_rpow hk (by linarith) hα0
+      _ ≤ (k + 1) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hα1
+      _ = k + 1 := Real.rpow_one _
+      _ ≤ m := hkm
+  have hX : k ^ α / m ^ β ≤ m := (_root_.div_le_self (by positivity) hmβ1).trans hkα
+  have hinc := div_add_one_le_rpow_sub hk hα0 hα1
+  have hinc' : α / m ^ 2 ≤ ((k + 1) ^ α - k ^ α) / m ^ β := by
+    calc α / m ^ 2 = α / m / m := by ring
+      _ ≤ α / (k + 1) / m ^ β := by gcongr
+      _ ≤ ((k + 1) ^ α - k ^ α) / m ^ β := by gcongr
+  have h1 : |b| ≤ |b0| + K * (C + |b0|) / m ^ 24 := by
+    have := abs_sub_abs_le_abs_sub b b0; linarith
+  have h2 : K * (C + |b0|) / m ^ 24 ≤ C * (2 * K * m / m ^ 24) := by
+    have : C + |b0| ≤ C * (2 * m) := by
+      have h1 : |b0| ≤ C * m :=
+        hb0.trans (by rw [mul_div_assoc]; exact mul_le_mul_of_nonneg_left hX hC)
+      have h2 : C ≤ C * m := le_mul_of_one_le_right hC hm
+      linarith
+    calc K * (C + |b0|) / m ^ 24 ≤ K * (C * (2 * m)) / m ^ 24 := by gcongr
+      _ = C * (2 * K * m / m ^ 24) := by ring
+  have h3 : 2 * K * m / m ^ 24 ≤ α / m ^ 2 := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    calc 2 * K * m * m ^ 2 ≤ α * m ^ 21 * m * m ^ 2 := by gcongr
+      _ = α * m ^ 24 := by ring
+  have h4 : C * (2 * K * m / m ^ 24) ≤ C * (((k + 1) ^ α - k ^ α) / m ^ β) :=
+    mul_le_mul_of_nonneg_left (h3.trans hinc') hC
+  have e : C * (k + 1) ^ α / m ^ β = C * k ^ α / m ^ β + C * (((k + 1) ^ α - k ^ α) / m ^ β) := by
+    ring
+  rw [e]
+  linarith
+
+/-- `m^δ ≤ k1(m)` for `m ≥ 3` and `δ ≤ 1/2`: `k1 ≥ 25 √m log m - 1 ≥ √m`, as `log 3 > 1`. -/
+lemma rpow_le_k1 {m : ℕ} {δ : ℝ} (hm : 3 ≤ m) (hδ : δ ≤ 1 / 2) : (m : ℝ) ^ δ ≤ k1 m := by
+  have hm' : (3 : ℝ) ≤ m := by exact_mod_cast hm
+  have hsq : 1 ≤ √(m : ℝ) := Real.one_le_sqrt.2 (by linarith)
+  have hlog : 1 ≤ Real.log m := by
+    rw [Real.le_log_iff_exp_le (by linarith)]
+    have := Real.exp_one_lt_d9; linarith
+  have hfl : 25 * √(m : ℝ) * Real.log m - 1 < k1 m := by
+    have := Nat.lt_floor_add_one (25 * √(m : ℝ) * Real.log m)
+    rw [k1]; linarith
+  calc (m : ℝ) ^ δ ≤ (m : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hδ
+    _ = √(m : ℝ) := (Real.sqrt_eq_rpow _).symm
+    _ ≤ 25 * √(m : ℝ) * Real.log m - 1 := by nlinarith
+    _ ≤ k1 m := hfl.le
+
+/-- The induction on `n` inside one level `m` of Canfield's Step 22, for `m^{δ1} ≤ n ≤ k1(m)`:
+the initial segment (`hseg`, Step 10) for `n ≤ m^{1/4}`, and the inductive step (`hind`,
+Steps 16 and 20) above it, from the bound at level `m - n` (`ih`) and at `n - 1`. -/
+lemma inner_bound {V : ℝ → ℝ} {α β δ1 C C10 : ℝ} {M0 N1 m : ℕ} (hα0 : 0 ≤ α) (hδ1 : 0 < δ1)
+    (hC0 : 0 ≤ C) (hC10 : C10 ≤ C) (hM0 : M0 ≤ m) (hN1 : 2 * M0 ≤ N1) (hm200 : 200 ^ 4 ≤ m)
+    (hq : (m : ℝ) ^ δ1 + 1 ≤ (m : ℝ) ^ (1 / 4 : ℝ))
+    (hseg : ∀ n : ℕ, (m : ℝ) ^ δ1 ≤ n → (n : ℝ) ^ 4 ≤ m →
+      |err V m n| ≤ C10 * (n : ℝ) ^ α / (m : ℝ) ^ β)
+    (hind : ∀ n : ℕ, (m : ℝ) ^ (1 / 4 : ℝ) < n → (n : ℝ) ≤ 25 * √(m : ℝ) * Real.log m →
+      |err V (m - n) n| ≤ C * (n : ℝ) ^ α / ((m - n : ℕ) : ℝ) ^ β →
+      |err V m (n - 1)| ≤ C * ((n - 1 : ℕ) : ℝ) ^ α / (m : ℝ) ^ β →
+      |err V m n| ≤ C * (n : ℝ) ^ α / (m : ℝ) ^ β)
+    (ih : ∀ ν < m, 1 ≤ ν → ∀ n : ℕ, (ν : ℝ) ^ δ1 ≤ n → (M0 ≤ ν ∨ n ≤ N1) →
+      |err V ν n| ≤ C * min (n : ℝ) (k1 ν + 1) ^ α / (ν : ℝ) ^ β) :
+    ∀ n : ℕ, n ≤ k1 m → (m : ℝ) ^ δ1 ≤ n → |err V m n| ≤ C * (n : ℝ) ^ α / (m : ℝ) ^ β := by
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast (show 1 ≤ m by omega)
+  have h2k1 := two_mul_k1_le hm200
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ihn =>
+  intro hnk hnδ
+  have hmδ1 : 1 ≤ (m : ℝ) ^ δ1 := Real.one_le_rpow hm' hδ1.le
+  by_cases hsmall : (n : ℝ) ≤ (m : ℝ) ^ (1 / 4 : ℝ)
+  · have h4 : (n : ℝ) ^ 4 ≤ m := by
+      have e : ((m : ℝ) ^ (1 / 4 : ℝ)) ^ (4 : ℕ) = m := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]; norm_num
+      calc (n : ℝ) ^ 4 ≤ ((m : ℝ) ^ (1 / 4 : ℝ)) ^ 4 := pow_le_pow_left₀ (by positivity) hsmall 4
+        _ = m := e
+    refine (hseg n hnδ h4).trans ?_
+    rw [mul_div_assoc, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_right hC10 (by positivity)
+  · replace hsmall := not_le.1 hsmall
+    have hn1 : 1 ≤ n := by
+      have : (1 : ℝ) ≤ n := hmδ1.trans hnδ
+      exact_mod_cast this
+    have hnm : n < m := by omega
+    refine hind n hsmall (le_k1_iff.1 hnk) ?_ ?_
+    · have hmn1 : 1 ≤ m - n := by omega
+      have hδmn : ((m - n : ℕ) : ℝ) ^ δ1 ≤ n := by
+        have : ((m - n : ℕ) : ℝ) ≤ m := by exact_mod_cast Nat.sub_le m n
+        calc ((m - n : ℕ) : ℝ) ^ δ1 ≤ (m : ℝ) ^ δ1 := Real.rpow_le_rpow (by positivity) this hδ1.le
+          _ ≤ n := hnδ
+      have hor : M0 ≤ m - n ∨ n ≤ N1 := by
+        rcases le_or_gt M0 (m - n) with h | h
+        · exact Or.inl h
+        · right; omega
+      have h := ih (m - n) (by omega) hmn1 n hδmn hor
+      refine h.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (le_trans zero_le_one (le_min (by exact_mod_cast hn1)
+          (by linarith [(Nat.cast_nonneg (k1 (m - n)) : (0 : ℝ) ≤ _)]))) (min_le_left _ _) hα0) hC0)
+        (by positivity))
+    · have hnδ' : (m : ℝ) ^ δ1 ≤ ((n - 1 : ℕ) : ℝ) := by
+        have : ((n - 1 : ℕ) : ℝ) = n - 1 := by push_cast [hn1]; ring
+        rw [this]; linarith
+      exact ihn (n - 1) (by omega) (by omega) hnδ'
+
+namespace IsSolution
+
+variable {V : ℝ → ℝ} (hV : IsSolution V)
+include hV
+
+/-- **Canfield's Step 22** (with Comments 21-22): for `α ≤ 1`, `0 ≤ β < α`,
+`0 < δ1 < δ2 = 1/4` and Canfield's conditions `β ≤ (1 + α) δ1`, `(3 - α) δ2 ≤ 1 - β` (Step 10),
+`(1 - α)/2 < 1 - β` (Step 20), there is `C` with
+`|b(m, n)| ≤ C min(n, k1 + 1)^α/m^β` for all `n ≥ m^{δ1}` and `m` large. The proof is a strong
+induction on `m`: the levels `m < M0` are finitely many (and only `n ≤ 2M0` is used there); at a
+level `m ≥ M0`, `inner_bound` gives `n ≤ k1`, and the Lemma of Step 21
+(`abs_err_sub_err_k1_le`) with `abs_le_tail` gives `n > k1`, using the bound at
+`(m - k1, m - k1)`. -/
+theorem main_bound {α β δ1 : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα : β < α) (hδ1 : 0 < δ1)
+    (hδ14 : δ1 < 1 / 4) (h10 : β ≤ (1 + α) * δ1) (h10' : (3 - α) / 4 ≤ 1 - β)
+    (h20 : (1 - α) / 2 < 1 - β) :
+    ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ δ1 ≤ n →
+      |err V m n| ≤ C * min (n : ℝ) (k1 m + 1) ^ α / (m : ℝ) ^ β := by
+  have hα0 : 0 < α := lt_of_le_of_lt hβ0 hβα
+  have hβ1 : β ≤ 1 := by linarith
+  have h16 : β ≤ (1 + α) * (1 / 4) := h10.trans (by gcongr)
+  obtain ⟨C10, M10, hseg⟩ := hV.initial_segment (α := α) (β := β) (δ1 := δ1) hα0.le
+    (by linarith) hδ1.le h10 h10'
+  obtain ⟨C16, M16, hind⟩ := hV.inductive_step hα1 hβ0 hβα h16 h20
+  obtain ⟨K21, M21, hlem⟩ := hV.abs_err_sub_err_k1_le (γ := α - β) (by linarith) (by linarith)
+  -- `m^{1/4} ≥ m^{δ1} + 1` once `m^{1/4 - δ1} ≥ 2`
+  obtain ⟨Mq, hMq⟩ := exists_nat_ge ((2 : ℝ) ^ (1 / (1 / 4 - δ1)))
+  -- `2 |K21| ≤ α m²¹`
+  obtain ⟨MK, hMK⟩ := exists_nat_ge (2 * |K21| / α)
+  set M0 := max (max (max M10 M16) (max M21 Mq)) (max MK (200 ^ 4)) with hM0def
+  set N1 := 2 * M0
+  set C0 := ∑ ν ∈ Finset.range M0, ∑ k ∈ Finset.range (N1 + 1), |err V ν k| * (ν : ℝ) ^ β
+  have hC0 : 0 ≤ C0 := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity
+  set C := max (max C10 C16) (max C0 1)
+  have hCC10 : C10 ≤ C := (le_max_left _ _).trans (le_max_left _ _)
+  have hCC16 : C16 ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  have hCC0 : C0 ≤ C := (le_max_left _ _).trans (le_max_right _ _)
+  have hC1 : 1 ≤ C := (le_max_right _ _).trans (le_max_right _ _)
+  have claim : ∀ m : ℕ, 1 ≤ m → ∀ n : ℕ, (m : ℝ) ^ δ1 ≤ n → (M0 ≤ m ∨ n ≤ N1) →
+      |err V m n| ≤ C * min (n : ℝ) (k1 m + 1) ^ α / (m : ℝ) ^ β := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+    intro hm1 n hn hor
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+    have hmδ1 : 1 ≤ (m : ℝ) ^ δ1 := Real.one_le_rpow hm' hδ1.le
+    have hn1 : (1 : ℝ) ≤ n := hmδ1.trans hn
+    have hmin : 1 ≤ min (n : ℝ) (k1 m + 1) :=
+      le_min hn1 (by linarith [(Nat.cast_nonneg (k1 m) : (0 : ℝ) ≤ k1 m)])
+    have hminα : 1 ≤ min (n : ℝ) (k1 m + 1) ^ α := Real.one_le_rpow hmin hα0.le
+    rcases lt_or_ge m M0 with hmM | hmM
+    · -- the finitely many levels below `M0`
+      have hnN : n ≤ N1 := hor.resolve_left (by omega)
+      have hterm : |err V m n| * (m : ℝ) ^ β ≤ C0 := by
+        have h1 : |err V m n| * (m : ℝ) ^ β ≤
+            ∑ k ∈ Finset.range (N1 + 1), |err V m k| * (m : ℝ) ^ β :=
+          Finset.single_le_sum (f := fun k ↦ |err V m k| * (m : ℝ) ^ β)
+            (fun _ _ ↦ by positivity) (Finset.mem_range.2 (by omega))
+        refine h1.trans ?_
+        exact Finset.single_le_sum
+          (f := fun ν ↦ ∑ k ∈ Finset.range (N1 + 1), |err V ν k| * (ν : ℝ) ^ β)
+          (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.mem_range.2 hmM)
+      have hmβ : 0 < (m : ℝ) ^ β := by positivity
+      rw [le_div_iff₀ hmβ]
+      calc |err V m n| * (m : ℝ) ^ β ≤ C0 := hterm
+        _ ≤ C * 1 := by linarith
+        _ ≤ C * min (n : ℝ) (k1 m + 1) ^ α := by gcongr
+    · -- a level `m ≥ M0`
+      have hmM10 : M10 ≤ m := le_trans (by simp [hM0def]) hmM
+      have hmM16 : M16 ≤ m := le_trans (by simp [hM0def]) hmM
+      have hmM21 : M21 ≤ m := le_trans (by simp [hM0def]) hmM
+      have hmMq : Mq ≤ m := le_trans (by simp [hM0def]) hmM
+      have hmMK : MK ≤ m := le_trans (by simp [hM0def]) hmM
+      have hm200 : 200 ^ 4 ≤ m := le_trans (by simp [hM0def]) hmM
+      have h2k1 := two_mul_k1_le hm200
+      have hk1 := one_le_k1 (m := m) (by omega)
+      have hq : (m : ℝ) ^ δ1 + 1 ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
+        have h2 : (2 : ℝ) ≤ (m : ℝ) ^ (1 / 4 - δ1) := by
+          have := Real.rpow_le_rpow (by positivity) (hMq.trans (Nat.cast_le.2 hmMq))
+            (by linarith : (0 : ℝ) ≤ 1 / 4 - δ1)
+          have hd : (1 / 4 - δ1) ≠ 0 := (sub_pos.2 hδ14).ne'
+          rwa [← Real.rpow_mul (by norm_num), one_div_mul_cancel hd, Real.rpow_one] at this
+        have e : (m : ℝ) ^ (1 / 4 : ℝ) = (m : ℝ) ^ δ1 * (m : ℝ) ^ (1 / 4 - δ1) := by
+          rw [← Real.rpow_add (by linarith)]; ring_nf
+        rw [e]; nlinarith
+      have inner := inner_bound (V := V) hα0.le hδ1 (by linarith) hCC10 hmM le_rfl hm200 hq
+        (fun n h1 h2 ↦ hseg m n hmM10 h1 h2) (fun n h1 h2 h3 h4 ↦ hind C hCC16 m n hmM16 h1 h2 h3 h4)
+        (fun ν hν h1 n h2 h3 ↦ ih ν hν h1 n h2 h3)
+      have hk1n : n ≤ k1 m ∨ k1 m < n := le_or_gt n (k1 m)
+      rcases hk1n with hnk | hnk
+      · rw [min_eq_left (by exact_mod_cast hnk.trans (Nat.le_succ _) : (n : ℝ) ≤ k1 m + 1)]
+        exact inner n hnk hn
+      · -- the tail `n > k1`: Canfield's Step 21
+        set ν := m - k1 m with hν
+        have hν1 : 1 ≤ ν := by omega
+        have hνm : ν < m := by omega
+        have hν' : (1 : ℝ) ≤ ν := by exact_mod_cast hν1
+        have hνδ : (ν : ℝ) ^ δ1 ≤ ν := by
+          calc (ν : ℝ) ^ δ1 ≤ (ν : ℝ) ^ (1 : ℝ) :=
+                Real.rpow_le_rpow_of_exponent_le hν' (by linarith)
+            _ = ν := Real.rpow_one _
+        have hνor : M0 ≤ ν ∨ ν ≤ N1 := by
+          rcases le_or_gt M0 ν with h | h
+          · exact Or.inl h
+          · right; omega
+        have hbν := ih ν hνm hν1 ν hνδ hνor
+        have hbν' : |err V ν ν| ≤ C * (ν : ℝ) ^ (α - β) := by
+          refine hbν.trans ?_
+          rw [Real.rpow_sub (by linarith), ← mul_div_assoc]
+          refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+            (Real.rpow_le_rpow (le_trans zero_le_one (le_min hν'
+              (by linarith [(Nat.cast_nonneg (k1 ν) : (0 : ℝ) ≤ _)]))) (min_le_left _ _) hα0.le)
+            (by linarith)) (by positivity)
+        have hk1m := inner (k1 m) le_rfl (rpow_le_k1 (by omega) (by linarith))
+        have hL := hlem C hC1 m hmM21 hbν' n hnk.le
+        have hK21 : 0 ≤ |K21| := abs_nonneg _
+        have hL' : |err V m n - err V m (k1 m)| ≤ |K21| * (C + |err V m (k1 m)|) / (m : ℝ) ^ 24 :=
+          hL.trans (by gcongr; exact le_abs_self _)
+        have hmK : 2 * |K21| ≤ α * (m : ℝ) ^ 21 := by
+          have h1 : 2 * |K21| / α ≤ m := hMK.trans (by exact_mod_cast hmMK)
+          rw [div_le_iff₀ hα0] at h1
+          have : (m : ℝ) ≤ (m : ℝ) ^ 21 := by
+            calc (m : ℝ) = (m : ℝ) ^ 1 := (pow_one _).symm
+              _ ≤ (m : ℝ) ^ 21 := pow_le_pow_right₀ hm' (by norm_num)
+          nlinarith
+        have hkm : (k1 m : ℝ) + 1 ≤ m := by
+          have : k1 m + 1 ≤ m := by omega
+          exact_mod_cast this
+        rw [min_eq_right (by exact_mod_cast hnk : (k1 m : ℝ) + 1 ≤ n)]
+        exact abs_le_tail hα0.le hα1 hβ0 hβ1 (by linarith) (Nat.cast_nonneg _) hkm hK21 hmK hk1m hL'
+  have hM01 : 1 ≤ M0 := le_trans (by norm_num) (le_max_of_le_right (le_max_right MK (200 ^ 4)))
+  exact ⟨C, M0, fun m n hm hn ↦ claim m (by omega) n hn (Or.inl hm)⟩
 
 end IsSolution
 
