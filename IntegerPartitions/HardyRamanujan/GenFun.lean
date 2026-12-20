@@ -320,6 +320,15 @@ theorem continuousOn_genFun {ρ : ℝ} (hρ : ρ < 1) :
   gcongr
   simpa using hq
 
+theorem continuousOn_genFun_ball : ContinuousOn (genFun (𝕜 := 𝕜)) (Metric.ball 0 1) := by
+  intro q hq
+  rw [Metric.mem_ball, dist_zero_right] at hq
+  have hρ : (1 + ‖q‖) / 2 < 1 := by linarith
+  have hmem : Metric.closedBall (0 : 𝕜) ((1 + ‖q‖) / 2) ∈ 𝓝 q :=
+    Filter.mem_of_superset (Metric.isOpen_ball.mem_nhds (by
+      rw [Metric.mem_ball, dist_zero_right]; linarith)) Metric.ball_subset_closedBall
+  exact ((continuousOn_genFun hρ).continuousAt hmem).continuousWithinAt
+
 theorem tendsto_genFun_zero : Tendsto (genFun (𝕜 := 𝕜)) (𝓝 0) (𝓝 1) := by
   have := ((continuousOn_genFun (𝕜 := 𝕜) (ρ := 1 / 2) (by norm_num)).continuousAt
     (Metric.closedBall_mem_nhds 0 (by norm_num))).tendsto
