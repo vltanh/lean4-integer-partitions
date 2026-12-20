@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PartitionsAtMost.Challenge",
+  "solution_module": "PartitionsAtMost.Solution",
+  "theorem_names": [
+    "PartitionsAtMostChallenge.partitionNumberAtMost_eq_add",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_zero_left",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_zero_right",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_one_right",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_of_le",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_le_partitionNumber",
+    "PartitionsAtMostChallenge.card_parts_conjugate",
+    "PartitionsAtMostChallenge.conjugate_mem_restricted_le_iff",
+    "PartitionsAtMostChallenge.exists_equiv_conjugate",
+    "PartitionsAtMostChallenge.partitionNumberAtMost_eq_card_restricted"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

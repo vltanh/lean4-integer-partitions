@@ -41,7 +41,7 @@ theorem Partition.card_parts_le {m : ℕ} (p : m.Partition) : p.parts.card ≤ m
 theorem partitionNumberAtMost_of_le {m n : ℕ} (h : m ≤ n) :
     partitionNumberAtMost m n = partitionNumber m := by
   rw [partitionNumberAtMost, Partition.atMostParts,
-    filter_true_of_mem fun p _ ↦ p.card_parts_le.trans h, card_univ, partitionNumber]
+    filter_true_of_mem fun p _ ↦ p.card_parts_le.trans h, Finset.card_univ, partitionNumber]
 
 /-- `q(m, m) = p(m)`. -/
 theorem partitionNumberAtMost_self (m : ℕ) : partitionNumberAtMost m m = partitionNumber m :=
@@ -53,7 +53,7 @@ theorem partitionNumberAtMost_zero_left (n : ℕ) : partitionNumberAtMost 0 n = 
 
 /-- `q(m, 0) = 0` for `m > 0`. -/
 theorem partitionNumberAtMost_zero_right {m : ℕ} (hm : 0 < m) : partitionNumberAtMost m 0 = 0 := by
-  rw [partitionNumberAtMost, card_eq_zero, eq_empty_iff_forall_notMem]
+  rw [partitionNumberAtMost, Finset.card_eq_zero, eq_empty_iff_forall_notMem]
   intro p hp
   rw [Partition.mem_atMostParts, Nat.le_zero, Multiset.card_eq_zero] at hp
   have h := p.parts_sum

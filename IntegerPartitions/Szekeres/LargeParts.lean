@@ -18,8 +18,8 @@ bound on `b(ν, ν)`.
 Canfield states (iii) as `q(m, n)/q(m, k1) = 1 + O(C m⁻²⁴)`, dividing by
 `q(m, k1) = m⁻¹ exp(√m g(u1) + O(1))`; this needs `1 + b(m, k1)` bounded below, which the
 induction provides only for `m` beyond a bound depending on `C`. Departure from the source: (iii)
-is used in the additive form `|q(m, n) - q(m, k1)|/Φ(m, n) = O(C m⁻²⁹)`, which needs no lower bound for `q(m, k1)`, and the
-Lemma reads `|b(m, n) - b(m, k1)| ≤ K (C + |b(m, k1)|) m⁻²⁴`.
+is used in the additive form `|q(m, n) - q(m, k1)|/Φ(m, n) = O(C m⁻²⁹)`, which needs no lower
+bound for `q(m, k1)`, and the Lemma reads `|b(m, n) - b(m, k1)| ≤ K (C + |b(m, k1)|) m⁻²⁴`.
 
 ## References
 
@@ -136,7 +136,8 @@ lemma partitionNumberAtMost_sub_le {m K n : ℕ} (hK : 1 ≤ K) (hKn : K ≤ n) 
       Nat.mul_le_mul_right _ (by omega)
     have : partitionNumberAtMost m n ≤ partitionNumberAtMost m K + m * partitionNumber (m - K) := by
       omega
-    have : (partitionNumberAtMost m n : ℝ) ≤ partitionNumberAtMost m K + m * partitionNumber (m - K) := by
+    have : (partitionNumberAtMost m n : ℝ) ≤
+        partitionNumberAtMost m K + m * partitionNumber (m - K) := by
       exact_mod_cast this
     linarith
 

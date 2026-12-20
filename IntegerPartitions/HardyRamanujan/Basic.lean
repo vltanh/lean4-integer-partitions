@@ -150,7 +150,7 @@ theorem isEquivalent_partitionNumber :
     have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     have hsq : (√π : ℂ) ^ 2 = π := by exact_mod_cast Real.sq_sqrt Real.pi_pos.le
     have hMc : (M n : ℂ) ≠ 0 := by exact_mod_cast hMn.ne'
-    show _ = J n / √π + ((∫ θ in -π..-centralAngle n, F n θ) +
+    change _ = J n / √π + ((∫ θ in -π..-centralAngle n, F n θ) +
       ∫ θ in centralAngle n..π, F n θ) / (2 * π * M n)
     generalize (∫ θ in -π..-centralAngle n, F n θ) = A at hint ⊢
     generalize (∫ θ in centralAngle n..π, F n θ) = C at hint ⊢

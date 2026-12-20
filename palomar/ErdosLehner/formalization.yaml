@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The theorems of Erdős and Lehner on the number of parts of a partition, in Lean"
+  description: >-
+    Lean 4 proofs, from Mathlib alone, of Theorems 4.1 and 1.1 of Erdős and Lehner ("The
+    distribution of the number of summands in the partitions of a positive integer") on the number
+    q(m, n) of partitions of m into at most n parts. Theorem 4.1: q(m, n) ~ C(m - 1, n - 1)/n!
+    uniformly for n = o(m^(1/3)), that is, for every epsilon > 0 there are delta > 0 and M with
+    |q(m, n) / (C(m - 1, n - 1)/n!) - 1| <= epsilon for m >= M, n >= 1 and n^3 <= delta m.
+    Theorem 1.1: with C = pi (2/3)^(1/2), if (n(m) - C^(-1) m^(1/2) log m)/m^(1/2) -> x, then
+    q(m, n(m))/p(m) -> exp(-(2/C) e^(-C x/2)); so the number of parts of a uniformly random
+    partition of m, centred at C^(-1) m^(1/2) log m and scaled by m^(1/2), converges in law to a
+    Gumbel distribution.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05A17", "11P82", "05A16", "60C05", "60F05"]
+
+sources:
+  - title: "The distribution of the number of summands in the partitions of a positive integer"
+    authors:
+      - "P. Erdős"
+      - "J. Lehner"
+    id: "Duke Math. J. 8 (1941), 335-345"
+    type: "paper"
+    location: "https://doi.org/10.1215/S0012-7094-41-00826-8"
+    relationship: "formalizes"
+    note: >-
+      Theorem 1.1, by the proof of Section 2: the sieve over the distinct parts larger than n, with
+      Bonferroni's inequalities (2.1)-(2.2), and the sieve sums S_r estimated in (2.3)-(2.5) with
+      the Hardy-Ramanujan formula. Theorem 4.1, by the proof of Section 4: Lemma 4.2 and
+      Corollary 4.3 for the partitions into fewer than n parts, Lemma 4.4 for those into n parts
+      not all distinct, and Lemma 4.5 for the compositions.
+    author_endorsement: "not-contacted"
+  - title: "From recursions to asymptotics: on Szekeres' formula for the number of partitions"
+    authors:
+      - "E. R. Canfield"
+    id: "Electron. J. Combin. 4(2) (1997), R6"
+    type: "paper"
+    location: "https://doi.org/10.37236/1321"
+    relationship: "formalizes"
+    note: >-
+      Comment 5, the count of the compositions of m into n parts with a repeated part, which the
+      proof of Theorem 4.1 needs and Erdős and Lehner do not write out; by Canfield's argument.
+    author_endorsement: "not-contacted"
+  - title: "Asymptotic formulae in combinatory analysis"
+    authors:
+      - "G. H. Hardy"
+      - "S. Ramanujan"
+    id: "Proc. London Math. Soc. (2) 17 (1918), 75-115"
+    type: "paper"
+    location: "https://doi.org/10.1112/plms/s2-17.1.75"
+    relationship: "background"
+    note: >-
+      The asymptotic formula (1.41) for p(m), which the proof of Theorem 1.1 uses. It is proved in
+      the same library by the saddle point method of Flajolet and Sedgewick ("Analytic
+      Combinatorics", Section VIII.6), with the bound (4.8) of Brassesco and Meyroneinc, not by
+      Hardy and Ramanujan's proof.
+    author_endorsement: "not-contacted"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized: Theorem 4.1 of Erdős and Lehner, uniformly for n^3 <= delta m, and as an
+    asymptotic equivalence along any n(m) >= 1 with n(m) = o(m^(1/3)); Theorem 1.1, along any n(m)
+    with (n(m) - C^(-1) m^(1/2) log m)/m^(1/2) -> x, and at the integer part of
+    C^(-1) m^(1/2) log m + x m^(1/2).
+
+
+    Not formalized: the paper's other statements, and the reformulation of Theorem 1.1 in terms
+    of random partitions, which is stated only through the ratio q(m, n)/p(m).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.353 (VS Code extension, Claude Agent SDK)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.1, commit 768ec76); Claude Code sessions and sub-agents that wrote the statements and
+        the proofs of the library and compared them with the sources; the number of agents was not
+        tracked for this library alone. This entry by one agent. Lean v4.37.0-rc1, Mathlib
+        v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          about 4 hours between the library's first commit and its last one before the entries
+          (19 December 2026, git log), not continuous and with other work in parallel, and about
+          1 hour for the entries of the package together, with the changes to the library that
+          they needed; agent time not tracked
+        spend_usd: "not tracked"
+        hardware: "local machine (16 cores, 62 GB RAM) and API"
+      prompting_notes: >-
+        Instructions: state the theorems of the cited sources in their general form as far as
+        feasible, follow the sources' proofs, record every deviation, use only Mathlib.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI system wrote the code and the documents. No person has reviewed the statements or the
+    proofs; Lean has checked the proofs. An independent AI agent compared the definitions and the
+    statements of the library with the cited sources.
+
+fidelity:
+  divergences: >-
+    Statements. Theorem 4.1 is stated with the uniformity of the main text (p. 341, "for
+    k = o(n^(1/3))"), with its own delta bounding n^3/m: footnote 6 states it with the same
+    epsilon bounding both n^3/m and the distance of the ratio to 1, which, read literally, is false
+    for large epsilon (the ratio tends to e^(c/4) when n^3/m -> c). Theorem 1.1 is stated along any
+    integer sequence n(m) with (n(m) - C^(-1) m^(1/2) log m)/m^(1/2) -> x, and in particular at the
+    integer part of C^(-1) m^(1/2) log m + x m^(1/2).
+
+
+    Proofs. Those of Erdős and Lehner, with these departures and completions. Theorem 1.1: the
+    sums are split at m^(1/2) log^2 m rather than at m^(3/4), where the error of the expansion of
+    (n - k - r)^(1/2) is O(1), not o(1); the tail past the split (their Sigma_2) uses the
+    elementary bound p(j) <= e^(C j^(1/2)) with the Hardy-Ramanujan formula at m, since their (1.1)
+    does not cover small arguments; "S_nu similarly" is written out for every r; the final step
+    uses the partial sums of the exponential series instead of "S_nu -> 0" and the alternating
+    series. Bonferroni's inequalities, which they cite from Landau (not read), are proved by the
+    standard argument with alternating binomial sums; footnote 2, that the partitions of m
+    containing a given set T of distinct parts number p(m - sum T), which they state, by removing
+    the parts of T; the equality of the numbers of partitions into at most n parts and into parts
+    at most n, which they recall as easily seen (p. 335), by conjugation of Ferrers diagrams.
+    Theorem 4.1: the case s = n/2 of (4.43), which the paper omits, is bounded by the injection of
+    (4.44); Lemma 4.2 is stated with the constant its proof gives (1/4, not 1/2); the number of
+    compositions with a repeated part, which the paper does not write out, is Canfield's count
+    (Comment 5).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (an independent agent)"
+  notes: >-
+    No human review. An independent AI agent compared the definitions and the statements of the
+    library with the cited sources, adversarially, before the proofs were written: in particular
+    the exact form, the normalization and the constants of Theorems 1.1 and 4.1. The
+    statements of this entry are those of the library.
+
+alignment:
+  namespace: "ErdosLehnerChallenge"
+  statements:
+    - source: "Erdős and Lehner 1941, Theorem 4.1"
+      lean: "ErdosLehnerChallenge.erdosLehner_fewParts"
+      module: "ErdosLehner.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n) ~ C(m - 1, n - 1)/n! uniformly for n^3 <= delta m, with the uniformity of the main
+        text (p. 341) rather than the literal reading of footnote 6.
+    - source: "Erdős and Lehner 1941, Theorem 4.1, along a sequence"
+      lean: "ErdosLehnerChallenge.isEquivalent_partitionNumberAtMost_choose"
+      module: "ErdosLehner.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n(m)) ~ C(m - 1, n(m) - 1)/n(m)! along any n(m) >= 1 with n(m) = o(m^(1/3)).
+    - source: "Erdős and Lehner 1941, Theorem 1.1"
+      lean: "ErdosLehnerChallenge.tendsto_partitionNumberAtMost_div_partitionNumber"
+      module: "ErdosLehner.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n(m))/p(m) -> exp(-(2/C) e^(-C x/2)), C = pi (2/3)^(1/2), whenever
+        (n(m) - C^(-1) m^(1/2) log m)/m^(1/2) -> x.
+    - source: "Erdős and Lehner 1941, Theorem 1.1, at the integer part"
+      lean: "ErdosLehnerChallenge.tendsto_partitionNumberAtMost_floor_div_partitionNumber"
+      module: "ErdosLehner.Challenge"
+      status: "proved"
+      note: >-
+        The same at n = floor(C^(-1) m^(1/2) log m + x m^(1/2)).
+
+acknowledgements: >-
+  Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

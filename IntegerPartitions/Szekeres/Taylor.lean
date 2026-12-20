@@ -98,7 +98,8 @@ lemma taylor2_le {f f1 f2 f3 : ℝ → ℝ} {x y M : ℝ}
     exact pow_le_pow_left₀ (abs_nonneg _) (abs_sub_left_of_mem_uIcc ht) 2
   have := abs_sub_le_of_hasDerivAt hg hb
   calc |f y - f x - f1 x * (y - x) - f2 x * (y - x) ^ 2 / 2|
-      = |(f y - f1 x * y - f2 x * (y - x) ^ 2 / 2) - (f x - f1 x * x - f2 x * (x - x) ^ 2 / 2)| := by
+      = |(f y - f1 x * y - f2 x * (y - x) ^ 2 / 2) -
+          (f x - f1 x * x - f2 x * (x - x) ^ 2 / 2)| := by
         ring_nf
     _ ≤ M * |y - x| ^ 2 * |y - x| := this
     _ = M * |y - x| ^ 3 := by ring
@@ -280,7 +281,8 @@ lemma abs_Phi3_le {u ρ : ℝ} (hu : 0 < u) (hρ : 0 < ρ) : |Phi3 V u ρ| ≤ 2
 `a(w) - a(u) = (u²s/2) a'(u) + O((u² + u³ + u⁴) s²)`. -/
 lemma abs_A_sub_T1_le {u w s : ℝ} (hu : 0 < u) (hs : 0 < s) (hwu : u ≤ w)
     (hw1 : w - u ≤ u ^ 2 * s) (hw2 : |w - u - u ^ 2 * s / 2| ≤ u ^ 3 * s ^ 2) :
-    |A V w - A V u - u ^ 2 * s / 2 * ad1 V u| ≤ (306 * u ^ 4 + 310 * u ^ 2 + 2 * u ^ 3) * s ^ 2 := by
+    |A V w - A V u - u ^ 2 * s / 2 * ad1 V u| ≤
+      (306 * u ^ 4 + 310 * u ^ 2 + 2 * u ^ 3) * s ^ 2 := by
   have hbM : ∀ t ∈ uIcc u w, |ad2 V t| ≤ 306 * (1 + 1 / u ^ 2) := fun t ht ↦ by
     rw [uIcc_of_le hwu] at ht
     have ht0 : 0 < t := hu.trans_le ht.1
@@ -467,7 +469,8 @@ lemma abs_L2_sub_le {u s : ℝ} (hu : 0 < u) (hs : 0 < s) (hsu : 2 * s ≤ u) :
     simp only [L2, A2]; ring
   rw [hsplit]
   refine (abs_add_le _ _).trans ?_
-  have hb : 306 * (1 + 4 / u ^ 2) * (-s) ^ 2 + 56 / u ^ 2 * s ^ 2 ≤ 1300 * (1 + 1 / u ^ 2) * s ^ 2 := by
+  have hb : 306 * (1 + 4 / u ^ 2) * (-s) ^ 2 + 56 / u ^ 2 * s ^ 2 ≤
+      1300 * (1 + 1 / u ^ 2) * s ^ 2 := by
     have e : 306 * (1 + 4 / u ^ 2) * (-s) ^ 2 + 56 / u ^ 2 * s ^ 2 =
         (306 + 1280 * (1 / u ^ 2)) * s ^ 2 := by ring
     rw [e]
@@ -674,7 +677,8 @@ lemma T_remainder_le {C : ℝ} (hC : ∀ u, 0 < u → (1 + u) ^ 6 * Real.exp (-V
   have k2 : (1 - e) * (2 * (s * (A2 V u - α / u)) ^ 2 + 3 * (1302 * (1 + 1 / u ^ 2) * s ^ 2)) ≤
       7972 * s ^ 2 := by
     have e2 : (1 - e) * (2 * (s * (A2 V u - α / u)) ^ 2 + 3 * (1302 * (1 + 1 / u ^ 2) * s ^ 2)) =
-        s ^ 2 * (2 * ((1 - e) * (A2 V u - α / u) ^ 2) + 3906 * ((1 - e) + (1 - e) * (1 / u ^ 2))) := by
+        s ^ 2 * (2 * ((1 - e) * (A2 V u - α / u) ^ 2) +
+          3906 * ((1 - e) + (1 - e) * (1 / u ^ 2))) := by
       ring
     rw [e2]
     have : 2 * ((1 - e) * (A2 V u - α / u) ^ 2) + 3906 * ((1 - e) + (1 - e) * (1 / u ^ 2)) ≤
@@ -892,7 +896,8 @@ theorem T_expansion : ∃ K : ℝ, ∃ N : ℕ, ∀ m n : ℕ, N ≤ n →
   have hulog : u ≤ 25 * Real.log m := by
     rw [hudef, div_le_iff₀ hsm]; linarith
   have hsu6 : s * (1 + u) ^ 6 ≤ 1 / 100 := by
-    have h1 : (1 + u) ^ 6 ≤ (1 + 25 * Real.log m) ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) 6
+    have h1 : (1 + u) ^ 6 ≤ (1 + 25 * Real.log m) ^ 6 :=
+      pow_le_pow_left₀ (by positivity) (by linarith) 6
     have h2 := one_add_mul_log_pow_le (x := m) (c := 25) (k := 6) hm1 (by norm_num) (by norm_num)
     push_cast at h2
     have h3 : (m : ℝ) ^ (1 / 4 : ℝ) * (100 * B) ≤ √(m : ℝ) := by
@@ -900,8 +905,8 @@ theorem T_expansion : ∃ K : ℝ, ∃ N : ℕ, ∀ m n : ℕ, N ≤ n →
         rw [← Real.rpow_add hm', Real.sqrt_eq_rpow]; norm_num
       have h4 : 100 * B ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
         have := Real.rpow_le_rpow (by positivity) hmB (by norm_num : (0 : ℝ) ≤ 1 / 4)
-        rwa [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by
-          norm_num, Real.rpow_one] at this
+        rwa [← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+          show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num, Real.rpow_one] at this
       rw [← hq]; gcongr
     rw [hsdef, div_mul_eq_mul_div, one_mul, div_le_iff₀ hsm]
     have : (1 + u) ^ 6 ≤ B * (m : ℝ) ^ (1 / 4 : ℝ) := h1.trans h2

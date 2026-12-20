@@ -1,5 +1,6 @@
 module
 
+public import IntegerPartitions.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -13,7 +14,7 @@ import Mathlib.NumberTheory.ZetaValues
 
 /-! # The real dilogarithm
 
-`Real.dilog z = Li₂(z) = -∫₀^z log(1 - t)/t dt`.
+`Real.dilog z = Li₂(z) = -∫₀^z log(1 - t)/t dt`, defined in `IntegerPartitions/Defs.lean`.
 
 For `z ≤ 1` this is the dilogarithm, `∑_{k ≥ 1} z^k/k²` on `[-1, 1]`. For `z > 1`, Mathlib's
 `Real.log` is `log |1 - t|`, and the integral is the real part of the complex dilogarithm. The
@@ -34,10 +35,6 @@ open MeasureTheory Set Filter
 open scoped Interval
 
 namespace Real
-
-/-- The real dilogarithm `Li₂(z) = -∫₀^z log(1 - t)/t dt`. -/
-noncomputable def dilog (z : ℝ) : ℝ :=
-  -∫ t in (0 : ℝ)..z, Real.log (1 - t) / t
 
 /-- For `0 < |t| < 1`, `-log(1 - t)/t = ∑_{k ≥ 0} t^k/(k + 1)`: the series of `-log(1 - t)`
 divided by `t`. -/
@@ -105,7 +102,9 @@ is `π²/6` by `hasSum_zeta_two`. -/
 theorem dilog_one : dilog 1 = π ^ 2 / 6 := by
   have h := hasSum_dilog (z := 1) (by simp)
   have hz := (hasSum_nat_add_iff' 1).2 hasSum_zeta_two
-  simp at h hz
+  simp only [one_pow, Nat.cast_add, Nat.cast_one, one_div, Finset.range_one,
+    Finset.sum_singleton, CharP.cast_eq_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, inv_zero, sub_zero] at h hz
   exact h.unique hz
 
 /-- `Li₂(1 - e^{-v}) = ∫₀^v t/(e^t - 1) dt`, by the substitution `t ↦ 1 - e^{-t}`: it maps the

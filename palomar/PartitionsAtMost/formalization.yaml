@@ -1,0 +1,209 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Partitions into at most n parts: the recurrence and conjugation, in Lean"
+  description: >-
+    Lean 4 proofs, from Mathlib alone, of the elementary facts on the number q(m, n) of partitions
+    of m into at most n parts: the recurrence q(m, n) = q(m, n - 1) + q(m - n, n) for 1 <= n <= m
+    (Canfield, "From recursions to asymptotics: on Szekeres' formula for the number of
+    partitions", Step 1), and the boundary values q(0, n) = 1, q(m, 0) = 0 for m > 0,
+    q(m, 1) = 1 and q(m, n) = p(m) for n >= m.
+
+
+    Also conjugation of partitions: the conjugate of a partition has as many parts as its largest
+    part, so conjugation is a bijection from the partitions of m into at most n parts onto the
+    partitions of m into parts at most n, and q(m, n) counts both.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05A17", "11P81", "05A19"]
+
+sources:
+  - title: "From recursions to asymptotics: on Szekeres' formula for the number of partitions"
+    authors:
+      - "E. R. Canfield"
+    id: "Electron. J. Combin. 4(2) (1997), R6"
+    type: "paper"
+    location: "https://doi.org/10.37236/1321"
+    relationship: "formalizes"
+    note: >-
+      The recursion of Step 1, q(m, n) = q(m, n - 1) + q(m - n, n), by the argument of Comment 1:
+      a partition into at most n parts has fewer than n parts, or exactly n, and subtracting one
+      from each of n parts is a bijection onto the partitions of m - n into at most n parts.
+    author_endorsement: "not-contacted"
+  - title: "The distribution of the number of summands in the partitions of a positive integer"
+    authors:
+      - "P. Erdős"
+      - "J. Lehner"
+    id: "Duke Math. J. 8 (1941), 335-345"
+    type: "paper"
+    location: "https://doi.org/10.1215/S0012-7094-41-00826-8"
+    relationship: "background"
+    note: >-
+      Page 335 recalls, as easily seen, that the partitions of m into at most n parts are as many
+      as those into parts at most n. It is proved by the standard argument on Ferrers diagrams,
+      with Mathlib's conjugate partition (the transpose of the Young diagram).
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/AxiomMath/EnumerativeCombinatorics"
+    relationship: "independent"
+    note: >-
+      Lean 4. The recurrence for the partitions into exactly k parts, and conjugation between at
+      most k parts and parts at most k. (Search of 19 December 2026; read as text, not built. No
+      code of it is used.)
+  - id: "https://www.isa-afp.org/entries/Card_Number_Partitions.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL. The recurrence for the partitions into exactly k parts, and the count of those
+      into at most k parts. (Search of 19 December 2026; read as text, not built. No code of it is
+      used.)
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "independent"
+    note: >-
+      Lean 4. As many partitions of n have j parts as have largest part j. (Search of 19 December
+      2026; read as text, not built. No code of it is used.)
+  - id: "https://github.com/math-comp/Coq-Combi"
+    relationship: "independent"
+    note: >-
+      Rocq. Integer partitions, their conjugate, and their enumeration by length and by largest
+      part. (Search of 19 December 2026; read as text, not built. No code of it is used.)
+
+status:
+  scope: >-
+    Formalized: the recurrence of q(m, n) for 1 <= n <= m; its boundary values q(0, n) = 1,
+    q(m, 0) = 0 for m > 0, q(m, 1) = 1, q(m, n) = p(m) for n >= m, and q(m, n) <= p(m); the number
+    of parts of the conjugate partition; that conjugation maps the partitions into at most n parts
+    bijectively onto the partitions into parts at most n; the resulting equality of their numbers.
+
+
+    Not formalized: generating functions of q(m, n) and other identities for it.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.353 (VS Code extension, Claude Agent SDK)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.1, commit 768ec76); Claude Code sessions and sub-agents that wrote the statements and
+        the proofs of the library and compared them with the sources; the number of agents was not
+        tracked for this library alone. This entry by one agent. Lean v4.37.0-rc1, Mathlib
+        v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          about 4 hours between the library's first commit and its last one before the entries
+          (19 December 2026, git log), not continuous and with other work in parallel, and about
+          1 hour for the entries of the package together, with the changes to the library that
+          they needed; agent time not tracked
+        spend_usd: "not tracked"
+        hardware: "local machine (16 cores, 62 GB RAM) and API"
+      prompting_notes: >-
+        Instructions: state the theorems of the cited sources in their general form as far as
+        feasible, follow the sources' proofs, record every deviation, use only Mathlib.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI system wrote the code and the documents. No person has reviewed the statements or the
+    proofs; Lean has checked the proofs. An independent AI agent compared the definitions and the
+    statements of the library with the cited sources.
+
+fidelity:
+  divergences: >-
+    Statements. q(m, n) is defined as the number of Mathlib's partitions of m with at most n parts.
+    The recurrence is stated for 1 <= n <= m, where its truncated subtractions do not truncate.
+    The bijection is stated as the existence of an equivalence between the two finsets that maps
+    each partition to its conjugate.
+
+
+    Proofs. The recurrence by Canfield's argument (Comment 1). The boundary values directly from
+    the definition. Conjugation by the standard argument on Ferrers diagrams, which Erdős and
+    Lehner only recall: the parts of the conjugate are the column lengths of the diagram, so their
+    number is the length of its first row, the largest part.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (an independent agent)"
+  notes: >-
+    No human review. An independent AI agent compared the definitions and the statements of the
+    library with the cited sources, adversarially, before the proofs were written. The statements
+    of this entry are those of the library; exists_equiv_conjugate restates as a theorem the
+    library's equivalence Nat.Partition.atMostPartsEquivRestricted.
+
+alignment:
+  namespace: "PartitionsAtMostChallenge"
+  statements:
+    - source: "Canfield 1997, Step 1 and Comment 1"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_eq_add"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n) = q(m, n - 1) + q(m - n, n) for 1 <= n <= m.
+    - source: "boundary value"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_zero_left"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(0, n) = 1.
+    - source: "boundary value"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_zero_right"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, 0) = 0 for m > 0.
+    - source: "boundary value"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_one_right"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, 1) = 1.
+    - source: "boundary value"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_of_le"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n) = p(m) for n >= m.
+    - source: "a check of the definitions"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_le_partitionNumber"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n) <= p(m).
+    - source: "conjugation of Ferrers diagrams"
+      lean: "PartitionsAtMostChallenge.card_parts_conjugate"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        The conjugate has as many parts as the largest part of the partition.
+    - source: "conjugation of Ferrers diagrams"
+      lean: "PartitionsAtMostChallenge.conjugate_mem_restricted_le_iff"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        The conjugate has all its parts at most n if and only if the partition has at most n
+        parts.
+    - source: "conjugation of Ferrers diagrams"
+      lean: "PartitionsAtMostChallenge.exists_equiv_conjugate"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        Conjugation is a bijection from the partitions into at most n parts onto the partitions
+        into parts at most n.
+    - source: "Erdős and Lehner 1941, p. 335"
+      lean: "PartitionsAtMostChallenge.partitionNumberAtMost_eq_card_restricted"
+      module: "PartitionsAtMost.Challenge"
+      status: "proved"
+      note: >-
+        q(m, n) is also the number of partitions of m into parts at most n.
+
+acknowledgements: >-
+  Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

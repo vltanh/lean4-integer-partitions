@@ -1,6 +1,7 @@
 module
 
 public import IntegerPartitions.Basic
+public import IntegerPartitions.Defs
 public import IntegerPartitions.Dilogarithm.Basic
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -29,16 +30,17 @@ from `0` to `∞` on `(0, ∞)`.
 
 ## Main definitions
 
-* `Nat.szekeresV`, `Nat.szekeresF`, `Nat.szekeresG`: `v`, `f`, `g`.
+* `Nat.szekeresV`, `Nat.szekeresF`, `Nat.szekeresG`: `v`, `f`, `g`, defined in
+  `IntegerPartitions/Defs.lean`.
 
 ## Main statements
 
-* `Nat.Partition.existsUnique_szekeresV`: the equation for `v` has one positive solution.
+* `Nat.existsUnique_szekeresV`: the equation for `v` has one positive solution.
 * `Nat.partitionNumberAtMost_szekeres`: Szekeres's formula, uniformly for `n ≥ m^(1/6)`.
 * `Nat.partitionNumberAtMost_szekeres_of_one_le`: the same uniformly for `n ≥ 1`, with the error
   `O(m^(-1/6+ε) + 1/n)` (Canfield's remark after the theorem).
-* `Nat.isEquivalent_partitionNumberAtMost_szekeres`: `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` along any `n(m)` with
-  `n(m) ≥ m^(1/6)`.
+* `Nat.isEquivalent_partitionNumberAtMost_szekeres`: `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` along
+  any `n(m)` with `n(m) ≥ m^(1/6)`.
 
 ## References
 
@@ -54,21 +56,6 @@ from `0` to `∞` on `(0, ∞)`.
 open Filter Real Asymptotics
 
 namespace Nat
-
-open Classical in
-/-- Szekeres's `v(u)`: for `u > 0`, the positive solution `v` of `v = u √(Li₂(1 - e^{-v}))`
-(`0` when there is none). -/
-noncomputable def szekeresV (u : ℝ) : ℝ :=
-  if h : ∃ v : ℝ, 0 < v ∧ v = u * √(dilog (1 - Real.exp (-v))) then h.choose else 0
-
-/-- Szekeres's `f(u) = v / (2^(3/2) π u) ⋅ (1 - (1 + u²/2) e^{-v})^(-1/2)`, with `v = v(u)`. -/
-noncomputable def szekeresF (u : ℝ) : ℝ :=
-  szekeresV u / (2 ^ (3 / 2 : ℝ) * π * u) *
-    (1 - (1 + u ^ 2 / 2) * Real.exp (-szekeresV u)) ^ (-1 / 2 : ℝ)
-
-/-- Szekeres's `g(u) = 2v/u - u log(1 - e^{-v})`, with `v = v(u)`. -/
-noncomputable def szekeresG (u : ℝ) : ℝ :=
-  2 * szekeresV u / u - u * Real.log (1 - Real.exp (-szekeresV u))
 
 /-- `0 < t/(e^t - 1) ≤ 1` for `t > 0`, since `e^t - 1 ≥ t`. -/
 private lemma szekeres_div_exp_sub_one_pos_le {t : ℝ} (ht : 0 < t) :
@@ -249,7 +236,8 @@ theorem partitionNumberAtMost_szekeres_of_one_le {ε : ℝ} (hε : 0 < ε) :
 
 /-- Szekeres's formula as an asymptotic equivalence: along any `n(m)` with `n(m) ≥ m^(1/6)`,
 `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))`, `u = n(m)/√m`. -/
-theorem isEquivalent_partitionNumberAtMost_szekeres {k : ℕ → ℕ} (hk : ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (1 / 6 : ℝ) ≤ k m) :
+theorem isEquivalent_partitionNumberAtMost_szekeres {k : ℕ → ℕ}
+    (hk : ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (1 / 6 : ℝ) ≤ k m) :
     (fun m : ℕ ↦ (partitionNumberAtMost m (k m) : ℝ)) ~[atTop]
       fun m : ℕ ↦ szekeresF (k m / √m) / m * Real.exp (√m * szekeresG (k m / √m)) :=
   szekeres_isSolution.isEquivalent hk

@@ -70,7 +70,7 @@ theorem partitionNumber_two : partitionNumber 2 = 2 := by
       rw [hab, Multiset.insert_eq_cons, Multiset.sum_cons, Multiset.sum_singleton] at hs
       right
       ext1
-      show p.parts = {1, 1}
+      change p.parts = {1, 1}
       rw [hab, show a = 1 by omega, show b = 1 by omega]
   have hne : Partition.indiscrete 2 ≠ q := fun h ↦ by
     have h' := congrArg (fun p : Partition 2 ↦ Multiset.card p.parts) h
@@ -172,17 +172,18 @@ theorem partitionNumber_eq_sum_pentagonal {m : ℕ} (hm : 0 < m) :
 `p(m) = ∑_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero. The
 terms with `|k| > m` vanish, so this is the finite sum of `partitionNumber_eq_sum_pentagonal`. -/
 theorem hasSum_pentagonal_partitionNumber {m : ℕ} (hm : 0 < m) :
-    HasSum (fun k : {k : ℤ // k ≠ 0} ↦ ((k.1 - 1).negOnePow : ℤ) *
-      if pentagonal k.1 ≤ m then (partitionNumber (m - pentagonal k.1) : ℤ) else 0)
+    HasSum (fun k : {k : ℤ // k ≠ 0} ↦ ((k.val - 1).negOnePow : ℤ) *
+      if pentagonal k.val ≤ m then (partitionNumber (m - pentagonal k.val) : ℤ) else 0)
       (partitionNumber m) := by
   rw [partitionNumber_eq_sum_pentagonal hm]
   set f : ℤ → ℤ := fun k ↦ ((k - 1).negOnePow : ℤ) *
     if pentagonal k ≤ m then (partitionNumber (m - pentagonal k) : ℤ) else 0
   have h := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional _)
-    (s := ((Icc (-(m : ℤ)) m).erase 0).subtype (· ≠ 0)) (f := fun k : {k : ℤ // k ≠ 0} ↦ f k.1)
+    (s := ((Icc (-(m : ℤ)) m).erase 0).subtype (· ≠ 0)) (f := fun k : {k : ℤ // k ≠ 0} ↦ f k.val)
     fun k hk ↦ by
-      have hk' : k.1 ∉ Icc (-(m : ℤ)) m := fun h ↦ hk (mem_subtype.2 (mem_erase.2 ⟨k.2, h⟩))
-      have := natAbs_le_pentagonal k.1
+      have hk' : k.val ∉ Icc (-(m : ℤ)) m := fun h ↦
+        hk (mem_subtype.2 (mem_erase.2 ⟨k.property, h⟩))
+      have := natAbs_le_pentagonal k.val
       rw [mem_Icc] at hk'
       simp only [f]
       rw [ite_eq_right (by omega), mul_zero]

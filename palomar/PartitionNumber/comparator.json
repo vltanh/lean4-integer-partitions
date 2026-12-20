@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PartitionNumber.Challenge",
+  "solution_module": "PartitionNumber.Solution",
+  "theorem_names": [
+    "PartitionNumberChallenge.partitionNumber_eq_sum_pentagonal",
+    "PartitionNumberChallenge.hasSum_pentagonal_partitionNumber",
+    "PartitionNumberChallenge.not_forall_partitionNumber_eq_sum_pentagonal_pos",
+    "PartitionNumberChallenge.partitionNumber_le_exp",
+    "PartitionNumberChallenge.log_partitionNumber_le",
+    "PartitionNumberChallenge.hasSum_partitionNumber_mul_pow",
+    "PartitionNumberChallenge.isEquivalent_tsum_partitionNumber_mul_exp",
+    "PartitionNumberChallenge.isEquivalent_partitionNumber"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

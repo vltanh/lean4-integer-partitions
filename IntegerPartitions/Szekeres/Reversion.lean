@@ -385,7 +385,8 @@ theorem reversion_estimates : ∃ η > 0, ∃ K, ∀ u, 0 < u → u < η →
       have hp : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * u) u := by
         simpa using hasDerivAt_pow 2 u
       have hc := HasDerivAt.comp (h := fun s : ℝ ↦ s ^ 2) u (hH (u ^ 2) (hsq u hu hη)).2.1 hp
-      exact (hc.mul ((hasDerivAt_id' u).const_mul 2)).congr_deriv (by simp only [Function.comp]; ring)
+      exact (hc.mul ((hasDerivAt_id' u).const_mul 2)).congr_deriv
+        (by simp only [Function.comp]; ring)
     have heq : ∀ᶠ s in 𝓝 u, ad1 V s = deriv HFun (s ^ 2) * (2 * s) := by
       filter_upwards [Ioo_mem_nhds hu hη] with s hs using had1 s hs.1 hs.2
     exact h1.unique (h2.congr_of_eventuallyEq heq)

@@ -70,7 +70,7 @@ lemma mem_tuples {n S : ℕ} {d : Fin n → ℕ} : d ∈ tuples n S ↔ ∑ i, d
 
 /-- The compositions of `S + n` into `n ≥ 1` positive parts number `C(S + n - 1, n - 1)`. -/
 lemma card_tuples {n S : ℕ} (hn : 1 ≤ n) : #(tuples n S) = (S + n - 1).choose (n - 1) := by
-  rw [tuples, card_map, card_finsuppAntidiag_nat_eq_choose, card_univ, Fintype.card_fin,
+  rw [tuples, card_map, card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin,
     show n + S - 1 = (n - 1) + S by omega, ← Nat.choose_symm_add,
     show (n - 1) + S = S + n - 1 by omega]
 
@@ -147,7 +147,8 @@ lemma card_filter_eq_le (k S : ℕ) {i j : Fin (k + 2)} (hij : i ≠ j) :
     · refine (card_filter_eq_eq_le (k + 1) S h hij).trans ?_
       rw [card_tuples (by omega), show k + 1 - 1 = k by omega]
       exact Nat.choose_le_choose k (by omega)
-    · refine le_trans (le_of_eq (card_eq_zero.2 (filter_false_of_mem fun d hd ↦ ?_))) (Nat.zero_le _)
+    · refine le_trans (le_of_eq (Finset.card_eq_zero.2 (filter_false_of_mem fun d hd ↦ ?_)))
+        (Nat.zero_le _)
       rw [mem_tuples] at hd
       rintro ⟨hdi, hdj⟩
       have h1 := Fin.sum_univ_succAbove d j
@@ -191,7 +192,7 @@ lemma card_not_injective_le (n S : ℕ) :
   rcases Nat.lt_or_ge n 2 with hn | hn
   · have : (tuples n S).filter (fun d ↦ ¬ Function.Injective d) = ∅ :=
       filter_false_of_mem fun d _ ↦ not_not.2 fun a b _ ↦ by
-        have := a.2; have := b.2; exact Fin.ext (by omega)
+        have := a.isLt; have := b.isLt; exact Fin.ext (by omega)
     simp [this]
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   have hsub : (tuples (k + 2) S).filter (fun d ↦ ¬ Function.Injective d) ⊆
@@ -247,7 +248,7 @@ lemma card_injective (n S : ℕ) :
     subst hd
     have hστ : σ = τ := Equiv.ext fun t ↦ hp.2.injective (congrFun h t)
     rw [hστ]
-  rw [← himg, card_image_of_injOn hinj, card_product, card_univ, Fintype.card_perm,
+  rw [← himg, Finset.card_image_of_injOn hinj, card_product, Finset.card_univ, Fintype.card_perm,
     Fintype.card_fin]
 
 /-- A strictly increasing `d : Fin n → ℕ` grows at least as fast as the index. -/
@@ -275,7 +276,7 @@ lemma card_strictMono (n T : ℕ) :
   classical
   have hsum := sum_fin_val n
   have hle : ∀ {d : Fin n → ℕ}, StrictMono d → ∀ k : Fin n, (k : ℕ) ≤ d k := fun hd k ↦ by
-    have := strictMono_add_le hd (i := ⟨0, lt_of_le_of_lt (Nat.zero_le _) k.2⟩) (j := k)
+    have := strictMono_add_le hd (i := ⟨0, lt_of_le_of_lt (Nat.zero_le _) k.isLt⟩) (j := k)
       (Fin.mk_le_mk.2 (Nat.zero_le _))
     simp only at this; omega
   refine card_nbij' (fun d k ↦ d k - k) (fun x k ↦ x k + k) ?_ ?_ ?_ ?_
@@ -396,10 +397,11 @@ lemma card_monotone (n T : ℕ) :
       rw [Multiset.sum_add, h2, add_zero, ← sum_eq_multiset_sum, hx.1] at h3
       exact h3
     refine ⟨⟨(univ.val.map x).filter (· ≠ 0),
-      fun {i} hi ↦ Nat.pos_of_ne_zero (Multiset.of_mem_filter (p := fun x ↦ x ≠ 0) hi), hsum⟩, ?_, ?_⟩
+      fun {i} hi ↦ Nat.pos_of_ne_zero (Multiset.of_mem_filter (p := fun x ↦ x ≠ 0) hi), hsum⟩,
+      ?_, ?_⟩
     · rw [Partition.mem_atMostParts]
       have hc : Multiset.card ((univ : Finset (Fin n)).val.map x) = n := by
-        rw [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin]
+        rw [Multiset.card_map, Finset.card_val, Finset.card_univ, Fintype.card_fin]
       exact (Multiset.card_le_card (Multiset.filter_le _ _)).trans hc.le
     · exact sortedTuple_eq hx.2
 
@@ -432,7 +434,8 @@ theorem partitionNumberAtMost_bounds (m n : ℕ) (hn : 1 ≤ n) :
     have h1 : n = 1 := by omega
     subst h1
     have : #((tuples 1 S).filter (fun d ↦ ¬ Function.Injective d)) = 0 :=
-      card_eq_zero.2 (filter_false_of_mem fun d _ ↦ not_not.2 (Function.injective_of_subsingleton d))
+      Finset.card_eq_zero.2 (filter_false_of_mem fun d _ ↦
+        not_not.2 (Function.injective_of_subsingleton d))
     have heq : (1 ! * partitionNumberAtMost m 1 : ℝ) = (S + 1 - 1).choose (1 - 1) := by
       exact_mod_cast (show 1 ! * partitionNumberAtMost m 1 = (S + 1 - 1).choose (1 - 1) by omega)
     have hx : (0 : ℝ) ≤ ((1 : ℕ) : ℝ) ^ 3 / ((S : ℝ) + ((1 : ℕ) : ℝ) - 1) := by
@@ -445,7 +448,8 @@ theorem partitionNumberAtMost_bounds (m n : ℕ) (hn : 1 ≤ n) :
     rw [card_tuples (by omega : 1 ≤ n - 1), show S + (n - 1) - 1 = S + n - 2 by omega,
       show n - 1 - 1 = n - 2 by omega] at hrep
     have hc2 : n.choose 2 ≤ n * n := by
-      rw [Nat.choose_two_right]; exact (Nat.div_le_self _ _).trans (Nat.mul_le_mul_left _ (by omega))
+      rw [Nat.choose_two_right]
+      exact (Nat.div_le_self _ _).trans (Nat.mul_le_mul_left _ (by omega))
     have hrep' : #((tuples n S).filter (fun d ↦ ¬ Function.Injective d)) ≤
         n * n * (S + n - 2).choose (n - 2) := hrep.trans (Nat.mul_le_mul_right _ hc2)
     have hid := Nat.add_one_mul_choose_eq (S + n - 2) (n - 2)

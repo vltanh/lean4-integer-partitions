@@ -67,8 +67,8 @@ theorem conjugate_mem_restricted_le_iff {m n : ℕ} {p : m.Partition} :
 /-- Conjugation, as a bijection from the partitions of `m` into at most `n` parts onto the
 partitions of `m` whose parts are all at most `n`. -/
 def atMostPartsEquivRestricted (m n : ℕ) : atMostParts m n ≃ restricted m (· ≤ n) where
-  toFun p := ⟨p.1.conjugate, conjugate_mem_restricted_le_iff.2 p.2⟩
-  invFun p := ⟨p.1.conjugate, conjugate_mem_restricted_le_iff.1 (by simp [p.2])⟩
+  toFun p := ⟨p.val.conjugate, conjugate_mem_restricted_le_iff.2 p.property⟩
+  invFun p := ⟨p.val.conjugate, conjugate_mem_restricted_le_iff.1 (by simp [p.property])⟩
   left_inv p := by simp
   right_inv p := by simp
 

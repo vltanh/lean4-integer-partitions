@@ -164,7 +164,8 @@ lemma step20_growth {α β D : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     _ = m := by rw [← Real.rpow_add hm0]; norm_num
 
 /-- `m^{1/4} ≥ R` once `m ≥ R⁴`. -/
-lemma le_rpow_quarter {R : ℝ} {m : ℕ} (hR : 0 ≤ R) (hm : R ^ 4 ≤ m) : R ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
+lemma le_rpow_quarter {R : ℝ} {m : ℕ} (hR : 0 ≤ R) (hm : R ^ 4 ≤ m) :
+    R ≤ (m : ℝ) ^ (1 / 4 : ℝ) := by
   have := Real.rpow_le_rpow (by positivity) hm (by norm_num : (0 : ℝ) ≤ 1 / 4)
   rwa [← Real.rpow_natCast, ← Real.rpow_mul hR, show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num,
     Real.rpow_one] at this
@@ -703,7 +704,8 @@ theorem main_bound {α β δ1 : ℝ} (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβα 
           rw [← Real.rpow_add (by linarith)]; ring_nf
         rw [e]; nlinarith
       have inner := inner_bound (V := V) hα0.le hδ1 (by linarith) hCC10 hmM le_rfl hm200 hq
-        (fun n h1 h2 ↦ hseg m n hmM10 h1 h2) (fun n h1 h2 h3 h4 ↦ hind C hCC16 m n hmM16 h1 h2 h3 h4)
+        (fun n h1 h2 ↦ hseg m n hmM10 h1 h2)
+        (fun n h1 h2 h3 h4 ↦ hind C hCC16 m n hmM16 h1 h2 h3 h4)
         (fun ν hν h1 n h2 h3 ↦ ih ν hν h1 n h2 h3)
       have hk1n : n ≤ k1 m ∨ k1 m < n := le_or_gt n (k1 m)
       rcases hk1n with hnk | hnk

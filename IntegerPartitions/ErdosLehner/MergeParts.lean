@@ -139,8 +139,8 @@ theorem card_codes_le (t : ℕ) (A : Finset ℕ) : #(codes t A) ≤ 4 ^ t * #A ^
       ≤ ∑ j ∈ Icc 1 (2 * t), ∑ c ∈ ({c : Composition j | ∀ b ∈ c.blocks, 2 ≤ b} :
           Finset (Composition j)), #A ^ c.length := by
         refine card_biUnion_le.trans (sum_le_sum fun j _ ↦ card_biUnion_le.trans
-          (sum_le_sum fun c _ ↦ card_image_le.trans ?_))
-        rw [Fintype.card_piFinset, prod_const, card_univ, Fintype.card_fin]
+          (sum_le_sum fun c _ ↦ Finset.card_image_le.trans ?_))
+        rw [Fintype.card_piFinset, prod_const, Finset.card_univ, Fintype.card_fin]
     _ ≤ ∑ j ∈ Icc 1 (2 * t), ∑ _c ∈ ({c : Composition j | ∀ b ∈ c.blocks, 2 ≤ b} :
           Finset (Composition j)), #A ^ t := by
         refine sum_le_sum fun j hj ↦ sum_le_sum fun c hc ↦ ?_
@@ -155,7 +155,7 @@ theorem card_codes_le (t : ℕ) (A : Finset ℕ) : #(codes t A) ≤ 4 ^ t * #A ^
         refine sum_le_sum fun j _ ↦ ?_
         rw [sum_const, smul_eq_mul]
         refine Nat.mul_le_mul_right _ ((card_filter_le _ _).trans ?_)
-        rw [card_univ, composition_card]
+        rw [Finset.card_univ, composition_card]
     _ ≤ 4 ^ t * #A ^ t := by
         rw [← sum_mul]
         refine Nat.mul_le_mul_right _ ((sum_Icc_two_pow_lt (2 * t)).le.trans ?_)
@@ -215,7 +215,7 @@ theorem card_repeatedParts_le (m k : ℕ) :
       exact Multiset.nodup_dedup _
     have hpos : 1 ≤ #p.parts.toFinset := by
       by_contra h0
-      have h0' : p.parts.toFinset = ∅ := card_eq_zero.1 (by omega)
+      have h0' : p.parts.toFinset = ∅ := Finset.card_eq_zero.1 (by omega)
       rw [Multiset.toFinset_eq_empty] at h0'
       exact hp'.2 (h0' ▸ Multiset.nodup_zero)
     rw [mem_biUnion]
@@ -266,8 +266,8 @@ theorem card_repeatedParts_le (m k : ℕ) :
             mem_image, Fintype.mem_piFinset]
           refine ⟨(L.map Prod.snd).sum, ⟨by omega, by omega⟩, c, hw,
             fun i ↦ (L.map Prod.fst).getD i 0, fun i ↦ hc _ ?_, ?_⟩
-          · show (L.map Prod.fst).getD i 0 ∈ L.map Prod.fst
-            rw [List.getD_eq_getElem _ _ (by have := i.2; omega)]
+          · change (L.map Prod.fst).getD i 0 ∈ L.map Prod.fst
+            rw [List.getD_eq_getElem _ _ (by have := i.isLt; omega)]
             exact List.getElem_mem _
           · rw [ofFn_getD hlen]
         · rw [coe_filter, Set.mem_ofPred_eq, mem_filter] at hp hp'

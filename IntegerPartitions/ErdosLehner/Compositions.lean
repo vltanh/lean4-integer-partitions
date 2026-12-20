@@ -72,7 +72,7 @@ points of `S`. -/
 private theorem card_boundaries_symm {m : ℕ} (hm : 1 ≤ m) (S : Finset (Fin (m - 1))) :
     ((compositionAsSetEquiv m).symm S).boundaries.card = S.card + 2 := by
   let f : Fin (m - 1) ↪ Fin (m + 1) :=
-    ⟨fun j ↦ ⟨j + 1, by have := j.2; omega⟩, fun a b h ↦ by
+    ⟨fun j ↦ ⟨j + 1, by have := j.isLt; omega⟩, fun a b h ↦ by
       simp only [Fin.mk.injEq, Nat.add_right_cancel_iff] at h; exact Fin.ext h⟩
   have e : ((compositionAsSetEquiv m).symm S).boundaries =
       insert 0 (insert (Fin.last m) (S.map f)) := by
@@ -92,7 +92,7 @@ private theorem card_boundaries_symm {m : ℕ} (hm : 1 ≤ m) (S : Finset (Fin (
   · intro h
     obtain ⟨j, -, hj⟩ := mem_map.1 h
     have h1 : (j : ℕ) + 1 = m := congrArg Fin.val hj
-    have := j.2
+    have := j.isLt
     omega
   · intro h
     rcases mem_insert.1 h with h | h
@@ -114,7 +114,7 @@ private theorem card_composition_length {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k
     rw [CompositionAsSet.length, h]
     omega
   have hu : (m - 1).choose (k - 1) = #(powersetCard (k - 1) (univ : Finset (Fin (m - 1)))) := by
-    rw [card_powersetCard, card_univ, Fintype.card_fin]
+    rw [card_powersetCard, Finset.card_univ, Fintype.card_fin]
   rw [hu]
   refine card_equiv ((compositionEquiv m).trans (compositionAsSetEquiv m)) fun c ↦ ?_
   simp only [mem_filter, mem_univ, true_and, mem_powersetCard, subset_univ, Equiv.trans_apply]
@@ -269,11 +269,11 @@ are at most as many as the compositions of `m - 2h` indexed by the other `k - 2`
 private theorem card_const_on_pair_le {m k h : ℕ} {S : Finset (Fin k)} (hS : S.card = 2) :
     #{c ∈ compositions (Fin k) m | ∀ i ∈ S, c i = h} ≤
       #(compositions {i : Fin k // i ∉ S} (m - 2 * h)) := by
-  refine card_le_card_of_injOn (fun c i ↦ c i.1) ?_ ?_
+  refine card_le_card_of_injOn (fun c i ↦ c i.val) ?_ ?_
   · intro c hc
     simp only [coe_filter, Set.mem_ofPred_eq] at hc
     simp only [mem_coe, mem_compositions]
-    refine ⟨fun i ↦ (mem_compositions.1 hc.1).1 i.1, ?_⟩
+    refine ⟨fun i ↦ (mem_compositions.1 hc.1).1 i.val, ?_⟩
     have h1 : ∑ i : {i : Fin k // i ∉ S}, c i = ∑ i ∈ Sᶜ, c i :=
       (Finset.sum_subtype Sᶜ (fun i ↦ by simp) c).symm
     have h2 := Finset.sum_add_sum_compl S c
@@ -362,7 +362,8 @@ theorem card_not_injective_compositions_le {m k : ℕ} (hk : 2 ≤ k) :
           ∑ h ∈ Icc 1 m, if h ≤ m - 2 then (m - 2 - h).choose (k - 3) else 0 :=
         sum_le_sum fun S hS ↦ sum_le_sum fun h hh ↦ hterm S hS h hh
     _ = k.choose 2 * (m - 2).choose (k - 2) := by
-        rw [sum_const, card_powersetCard, card_univ, Fintype.card_fin, smul_eq_mul, ← sum_filter]
+        rw [sum_const, card_powersetCard, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
+          ← sum_filter]
         have : {h ∈ Icc 1 m | h ≤ m - 2} = Icc 1 (m - 2) := by
           ext h; simp only [mem_filter, mem_Icc]; omega
         rw [this, sum_Icc_choose_sub, show k - 3 + 1 = k - 2 by omega]

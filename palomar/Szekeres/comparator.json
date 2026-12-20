@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Szekeres.Challenge",
+  "solution_module": "Szekeres.Solution",
+  "theorem_names": [
+    "SzekeresChallenge.hasSum_dilog",
+    "SzekeresChallenge.dilog_one",
+    "SzekeresChallenge.dilog_one_sub_exp_neg",
+    "SzekeresChallenge.dilog_one_sub_exp_add_dilog_one_sub_exp_neg",
+    "SzekeresChallenge.existsUnique_szekeresV",
+    "SzekeresChallenge.szekeresV_pos",
+    "SzekeresChallenge.szekeresV_eq",
+    "SzekeresChallenge.sq_mul_integral_szekeresV",
+    "SzekeresChallenge.szekeresV_eq_mul_sqrt_dilog_one_sub_exp",
+    "SzekeresChallenge.partitionNumberAtMost_szekeres",
+    "SzekeresChallenge.partitionNumberAtMost_szekeres_of_one_le",
+    "SzekeresChallenge.isEquivalent_partitionNumberAtMost_szekeres"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -304,7 +304,7 @@ lemma hasDerivAt (hu : 0 < u) :
   have hinv := HasDerivAt.of_local_left_inverse (hV.continuousAt hu) hF hne
     (by
       filter_upwards [Ioi_mem_nhds hu] with y hy
-      show V y / √(primitive (V y)) = y
+      change V y / √(primitive (V y)) = y
       rw [hsq y hy]
       field_simp [(hV.pos hy).ne'])
   rwa [inv_div] at hinv

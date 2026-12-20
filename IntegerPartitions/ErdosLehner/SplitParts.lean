@@ -77,7 +77,7 @@ theorem sum_sum_div_two_add_one_le (m k : ℕ) :
   set S := (Partition.atMostParts m k).sigma fun p ↦
     p.parts.toFinset.sigma fun a ↦ range (a / 2 + 1) with hS_def
   have hS : #S = ∑ p ∈ Partition.atMostParts m k, ∑ a ∈ p.parts.toFinset, (a / 2 + 1) := by
-    simp [S, card_sigma]
+    simp [S, Finset.card_sigma]
   have hmem : ∀ {p : m.Partition} {a x : ℕ}, (⟨p, a, x⟩ : Σ _ : m.Partition, Σ _ : ℕ, ℕ) ∈ S →
       p ∈ Partition.atMostParts m k ∧ a ∈ p.parts ∧ x ≤ a / 2 := by
     intro p a x hs
@@ -110,7 +110,7 @@ theorem sum_sum_div_two_add_one_le (m k : ℕ) :
             simp only at hqs
             rw [mem_coe, Multiset.mem_toFinset, Multiset.mem_powersetCard]
             refine ⟨?_, Multiset.card_pair _ _⟩
-            show ({x, a - x} : Multiset ℕ) ≤ q'
+            change ({x, a - x} : Multiset ℕ) ≤ q'
             by_cases hx0 : x = 0
             · subst hx0
               have hqp : q.parts = p.parts := by rw [← hqs, parts_split_zero ha]
@@ -430,7 +430,7 @@ theorem mul_partitionNumberAtMost_le_four_mul_sum {m k : ℕ} (hk : 1 ≤ k) (hk
     · have : r s u = 0 := by
         rw [hr]
         simp only
-        rw [card_eq_zero, filter_eq_empty_iff]
+        rw [Finset.card_eq_zero, filter_eq_empty_iff]
         intro p _ hle
         exact hum (mul_le_of_replicate_le_parts hle)
       rw [this]
@@ -474,7 +474,7 @@ theorem mul_partitionNumberAtMost_le_four_mul_sum {m k : ℕ} (hk : 1 ≤ k) (hk
               have hzero : r s u = 0 := by
                 rw [hr]
                 simp only
-                rw [card_eq_zero, filter_eq_empty_iff]
+                rw [Finset.card_eq_zero, filter_eq_empty_iff]
                 intro p _ hle
                 have := mul_le_of_replicate_le_parts hle
                 have : 3 * s ≤ u * s := Nat.mul_le_mul_right _ (by omega)

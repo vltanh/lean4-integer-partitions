@@ -1,0 +1,27 @@
+name: Palomar preflight (ErdosLehner)
+
+# Runs Palomar's complete mechanical verification on this commit, as the registry does after a
+# submission, and publishes its report as an artifact. The verifier fetches the repository
+# anonymously, so the repository must be public. A run can take hours, so it only runs on demand.
+# Pin `uses` and `pipeline_commit` to the same full PalomarSubmission commit:
+#   git ls-remote https://github.com/PalomarRegistry/PalomarSubmission.git HEAD
+# `request_id` must be exactly 12 lowercase letters or digits. Each entry of `palomar/` is its own
+# submission: this workflow is that of the entry ErdosLehner, and its options name the entry's
+# Comparator configuration and metadata.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c18d9ea8e9c24a9e334bc0e6c0900b241162ea92
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: c18d9ea8e9c24a9e334bc0e6c0900b241162ea92
+      request_id: erdlehpf0001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"palomar/ErdosLehner/comparator.json","formalization_metadata_path":"palomar/ErdosLehner/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

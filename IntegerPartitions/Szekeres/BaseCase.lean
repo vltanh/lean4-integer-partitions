@@ -104,7 +104,8 @@ lemma abs_log_factorial_mul_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (h3
   have hfac : (n ! : ℝ) = n * ((n - 1) ! : ℝ) := by
     rw [← Nat.mul_factorial_pred (by omega : n ≠ 0)]; push_cast; ring
   have hf0 : (0 : ℝ) < ((n - 1) ! : ℝ) := by exact_mod_cast Nat.factorial_pos _
-  have hS1 : (m : ℝ) ≤ ((S + 1 : ℕ) : ℝ) := by push_cast [hS]; linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ (n.choose 2 : ℕ))]
+  have hS1 : (m : ℝ) ≤ ((S + 1 : ℕ) : ℝ) := by
+    push_cast [hS]; linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ (n.choose 2 : ℕ))]
   have hS2 : ((S + n - 1 : ℕ) : ℝ) ≤ m + n ^ 2 := by
     have hc2 : n.choose 2 + n - 1 ≤ n ^ 2 := by
       have h1 : n.choose 2 ≤ n * (n - 1) := by rw [Nat.choose_two_right]; exact Nat.div_le_self _ _
@@ -201,14 +202,16 @@ lemma abs_log_approx_sub_le {m n : ℕ} {K : ℝ} (hn : 1 ≤ n) (hm : 1 ≤ m)
       Real.sq_sqrt hm0.le]
     field_simp
   have hu2 : u ^ 2 = n ^ 2 / m := by rw [hudef, div_pow, Real.sq_sqrt hm0.le]
-  have hmain : √(m : ℝ) * (2 * u - 2 * u * Real.log u) = 2 * n - 2 * n * Real.log n + n * Real.log m := by
+  have hmain :
+      √(m : ℝ) * (2 * u - 2 * u * Real.log u) = 2 * n - 2 * n * Real.log n + n * Real.log m := by
     rw [hlogu, show √(m : ℝ) * (2 * u - 2 * u * (Real.log n - Real.log m / 2)) =
       (√(m : ℝ) * u) * (2 - 2 * Real.log n + Real.log m) by ring, hsu]
     ring
   have h1 : |√(m : ℝ) * G V u - (2 * n - 2 * n * Real.log n + n * Real.log m)| ≤ 5 * n ^ 3 / m := by
     rw [← hmain, ← mul_sub, abs_mul, abs_of_pos hsm]
     calc √(m : ℝ) * |G V u - (2 * u - 2 * u * Real.log u)| ≤ √(m : ℝ) * (5 * u ^ 3) := by gcongr
-      _ = 5 * n ^ 3 / m := by rw [show √(m : ℝ) * (5 * u ^ 3) = 5 * (√(m : ℝ) * u ^ 3) by ring, hu3]; ring
+      _ = 5 * n ^ 3 / m := by
+        rw [show √(m : ℝ) * (5 * u ^ 3) = 5 * (√(m : ℝ) * u ^ 3) by ring, hu3]; ring
   have h2 : K * u ^ 4 ≤ K * n ^ 3 / m := by
     have hnm : (n : ℝ) ≤ m := (le_self_pow₀ hn' (by norm_num : 4 ≠ 0)).trans h4
     rw [show u ^ 4 = (u ^ 2) ^ 2 by ring, hu2, mul_div_assoc]

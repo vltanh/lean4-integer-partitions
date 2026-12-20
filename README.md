@@ -1,54 +1,365 @@
-# Integer partitions in Lean 4
+# IntegerPartitions
 
-Status: every theorem below is proved; the proofs use only `propext`, `Classical.choice` and
-`Quot.sound`.
+[![Lean Action CI](https://github.com/vltanh/lean4-integer-partitions/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/vltanh/lean4-integer-partitions/actions/workflows/lean_action_ci.yml)
 
-A Lean 4 package, built on Mathlib, about the partition function `p(m)` and the number
-`q(m, n)` of partitions of `m` into at most `n` parts.
+A Lean 4 library of integer partitions:
 
-| Theorem | Lean | Argument |
+- the number `q(m, n)` of partitions of `m` into at most `n` parts:
+  - its recurrence and its boundary values;
+  - conjugation, between at most `n` parts and parts at most `n`;
+- the partition function `p(m)`:
+  - Euler's pentagonal recurrence;
+  - the elementary bound `log p(m) ≤ π √(2m/3)`;
+  - the Hardy–Ramanujan formula `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`;
+- the real dilogarithm: its series, `Li₂(1) = π²/6`, and Landen's identity;
+- the theorems of Erdős and Lehner:
+  - partitions into few parts, `q(m, n) ~ C(m - 1, n - 1)/n!` for `n = o(m^(1/3))`;
+  - the limit law of the number of parts of a random partition;
+- Szekeres's asymptotic formula for `q(m, n)`, by Canfield's proof.
+
+**Status.** Every result below is proved, and no theorem takes an unproved result as a hypothesis.
+The library builds with no `sorry` and no axiom beyond Lean's standard [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice)
+and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound); [`scripts/Audit.lean`](scripts/Audit.lean) checks this for every declaration and fails otherwise.
+
+**Not formalized.**
+
+- Rademacher's convergent series for `p(m)`, and the terms of the Hardy–Ramanujan expansion beyond
+  the first;
+- Szekeres's own proofs (1951, 1953) of his formula;
+- the complex dilogarithm.
+
+## Results
+
+Notation:
+
+- `p(m)` is [`Nat.partitionNumber`](IntegerPartitions/Defs.lean#L50), the number of partitions of `m`;
+- `q(m, n)` is [`Nat.partitionNumberAtMost`](IntegerPartitions/Defs.lean#L54), the number of partitions of `m` into at most `n` parts;
+- `Li₂(z) = -∫₀^z log(1 - t)/t dt` is [`Real.dilog`](IntegerPartitions/Defs.lean#L69);
+- `C = π √(2/3)`;
+- for `u > 0`, `v = v(u) > 0` solves `v = u √(Li₂(1 - e^(-v)))`, and
+  `f(u) = v / (2^(3/2) π u) ⋅ (1 - (1 + u²/2) e^(-v))^(-1/2)`,
+  `g(u) = 2v/u - u log(1 - e^(-v))` ([`Nat.szekeresV`](IntegerPartitions/Defs.lean#L85), [`Nat.szekeresF`](IntegerPartitions/Defs.lean#L89), [`Nat.szekeresG`](IntegerPartitions/Defs.lean#L94)).
+
+All declarations are in Mathlib's namespaces `Nat`, `Nat.Partition` and `Real`; modules are relative
+to [`IntegerPartitions/`](IntegerPartitions). The full references are in
+[docs/REFERENCES.md](docs/REFERENCES.md).
+
+### Partitions into at most `n` parts
+
+| Theorem | Lean | Source | Module |
+| --- | --- | --- | --- |
+| `q(m, n) = q(m, n - 1) + q(m - n, n)` for `1 ≤ n ≤ m` | [`Nat.partitionNumberAtMost_eq_add`](IntegerPartitions/Recurrence/Basic.lean#L177) | Canfield (1997), Step 1, with the proof of Comment 1 | [`Recurrence/Basic`](IntegerPartitions/Recurrence/Basic.lean) |
+| `q(0, n) = 1`, `q(m, 0) = 0` for `m > 0`, `q(m, 1) = 1`, `q(m, n) = p(m)` for `n ≥ m`, `q(m, n) ≤ p(m)` | [`Nat.partitionNumberAtMost_zero_left`](IntegerPartitions/Recurrence/Basic.lean#L51), [`Nat.partitionNumberAtMost_zero_right`](IntegerPartitions/Recurrence/Basic.lean#L55), [`Nat.partitionNumberAtMost_one_right`](IntegerPartitions/Recurrence/Basic.lean#L65), [`Nat.partitionNumberAtMost_of_le`](IntegerPartitions/Recurrence/Basic.lean#L41), [`Nat.partitionNumberAtMost_le_partitionNumber`](IntegerPartitions/Recurrence/Basic.lean#L31) | standard | [`Recurrence/Basic`](IntegerPartitions/Recurrence/Basic.lean) |
+| conjugation is a bijection from the partitions of `m` into at most `n` parts onto those with parts at most `n` | [`Nat.Partition.atMostPartsEquivRestricted`](IntegerPartitions/Conjugation/Basic.lean#L69), [`Nat.partitionNumberAtMost_eq_card_restricted`](IntegerPartitions/Conjugation/Basic.lean#L86) | standard (the transpose of the Young diagram) | [`Conjugation/Basic`](IntegerPartitions/Conjugation/Basic.lean) |
+
+### The partition function
+
+| Theorem | Lean | Source | Module |
+| --- | --- | --- | --- |
+| Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L154); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L174) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
+| `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L153), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L202) | the generating-function bound | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
+| the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L115) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6, with Brassesco and Meyroneinc (2020), (4.8) | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+| `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L67) | the modular transformation of Dedekind's eta function | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+
+### The dilogarithm
+
+| Theorem | Lean | Source | Module |
+| --- | --- | --- | --- |
+| `Li₂(z) = Σ_{k ≥ 1} z^k/k²` for `z ∈ [-1, 1]` | [`Real.hasSum_dilog`](IntegerPartitions/Dilogarithm/Basic.lean#L55) | termwise integration | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1) = π²/6` | [`Real.dilog_one`](IntegerPartitions/Dilogarithm/Basic.lean#L102) | the series and Mathlib's `Σ 1/k² = π²/6` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1 - e^(-v)) = ∫₀^v t/(e^t - 1) dt` | [`Real.dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L113) | substitution | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| Landen's identity, `Li₂(1 - e^v) + Li₂(1 - e^(-v)) = -v²/2` | [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L202) | the two integrands add up to `-s` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+
+### Erdős and Lehner
+
+| Theorem | Lean | Source | Module |
+| --- | --- | --- | --- |
+| partitions into few parts: for every `ε > 0` there are `δ > 0` and `M` with `\|q(m, n) / (C(m - 1, n - 1)/n!) - 1\| ≤ ε` for `m ≥ M`, `1 ≤ n`, `n³ ≤ δ m` | [`Nat.erdosLehner_fewParts`](IntegerPartitions/ErdosLehner/FewParts.lean#L291) | Erdős and Lehner (1941), Theorem 4.1; Canfield (1997), Comment 5 | [`ErdosLehner/FewParts`](IntegerPartitions/ErdosLehner/FewParts.lean) |
+| the limit law: if `(n(m) - C⁻¹ √m log m)/√m → x` then `q(m, n(m))/p(m) → exp(-(2/C) e^(-Cx/2))` | [`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L88); at `n = ⌊C⁻¹ √m log m + x √m⌋`: [`Nat.tendsto_partitionNumberAtMost_floor_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L122) | Erdős and Lehner (1941), Theorem 1.1 | [`ErdosLehner/LimitLaw`](IntegerPartitions/ErdosLehner/LimitLaw.lean) |
+
+### Szekeres's formula
+
+| Theorem | Lean | Source | Module |
+| --- | --- | --- | --- |
+| the equation for `v` has exactly one positive solution for each `u > 0` | [`Nat.existsUnique_szekeresV`](IntegerPartitions/Szekeres/Basic.lean#L146) | Canfield (1997), Comment 19 | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| for every `ε > 0`, uniformly for `n ≥ m^(1/6)`, `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))`, `u = n/√m` | [`Nat.partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L221) | Szekeres (1951, 1953); Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| the same uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` | [`Nat.partitionNumberAtMost_szekeres_of_one_le`](IntegerPartitions/Szekeres/Basic.lean#L230) | Canfield (1997), the remark after the Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+| along any `n(m) ≥ m^(1/6)`, `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))` | [`Nat.isEquivalent_partitionNumberAtMost_szekeres`](IntegerPartitions/Szekeres/Basic.lean#L239) | Canfield (1997), Theorem | [`Szekeres/Basic`](IntegerPartitions/Szekeres/Basic.lean) |
+
+## Palomar
+
+The headline theorems are packaged for the [Palomar registry](https://palomar-registry.org) as
+entries, not submitted yet. An entry is a directory `palomar/<Entry>/`:
+
+- `Challenge.lean` states the theorems, with `sorry` proofs and the definitions they need, importing
+  only Mathlib;
+- `Solution.lean` proves the same statements from the library;
+- `comparator.json` configures Comparator, which checks that the Solution proves the Challenge;
+- `formalization.yaml` is the metadata (sources, scope, differences from the sources).
+
+| Entry | Theorems | Sources | Files |
+| --- | --- | --- | --- |
+| [`palomar/PartitionsAtMost`](palomar/PartitionsAtMost) | the recurrence of `q(m, n)` and its boundary values, conjugation between at most `n` parts and parts at most `n` | Canfield (1997), Erdős and Lehner (1941) | [`Challenge.lean`](palomar/PartitionsAtMost/Challenge.lean), [`Solution.lean`](palomar/PartitionsAtMost/Solution.lean), [`comparator.json`](palomar/PartitionsAtMost/comparator.json), [`formalization.yaml`](palomar/PartitionsAtMost/formalization.yaml) |
+| [`palomar/PartitionNumber`](palomar/PartitionNumber) | Euler's recurrence, the elementary bound, the generating function and its behaviour at `x = e^(-t)`, the Hardy–Ramanujan formula | Flajolet and Sedgewick (2009), Brassesco and Meyroneinc (2020), Hardy and Ramanujan (1918) | [`Challenge.lean`](palomar/PartitionNumber/Challenge.lean), [`Solution.lean`](palomar/PartitionNumber/Solution.lean), [`comparator.json`](palomar/PartitionNumber/comparator.json), [`formalization.yaml`](palomar/PartitionNumber/formalization.yaml) |
+| [`palomar/ErdosLehner`](palomar/ErdosLehner) | partitions into few parts, the limit law of the number of parts | Erdős and Lehner (1941), Canfield (1997), Hardy and Ramanujan (1918) | [`Challenge.lean`](palomar/ErdosLehner/Challenge.lean), [`Solution.lean`](palomar/ErdosLehner/Solution.lean), [`comparator.json`](palomar/ErdosLehner/comparator.json), [`formalization.yaml`](palomar/ErdosLehner/formalization.yaml) |
+| [`palomar/Szekeres`](palomar/Szekeres) | the dilogarithm facts the formula needs, the equation for `v`, Szekeres's formula and its asymptotic form | Canfield (1997), Szekeres (1951, 1953), Erdős and Lehner (1941) | [`Challenge.lean`](palomar/Szekeres/Challenge.lean), [`Solution.lean`](palomar/Szekeres/Solution.lean), [`comparator.json`](palomar/Szekeres/comparator.json), [`formalization.yaml`](palomar/Szekeres/formalization.yaml) |
+
+The definitions in the Challenges are copies of marked blocks of
+[`IntegerPartitions/Defs.lean`](IntegerPartitions/Defs.lean), made by
+[`scripts/sync_challenge_defs.py`](scripts/sync_challenge_defs.py).
+
+## Method
+
+The module docstrings describe each argument, name its source and record where it departs from or
+completes that source.
+
+- **The recurrence of `q(m, n)`.** A partition into at most `n` parts has at most `n - 1` parts, or
+  exactly `n`, and subtracting one from each of `n` parts is a bijection onto the partitions of
+  `m - n` into at most `n` parts.
+- **Euler's recurrence.** The coefficient of `X^m` in `(Σ p(n) X^n) ⋅ ∏ (1 - X^k) = 1`, the product
+  being Mathlib's pentagonal number theorem and the series Mathlib's generating function of
+  partitions with restricted parts, every part allowed.
+- **The elementary bound.** At `x = e^(-t)`, `p(m) x^m ≤ ∏ (1 - x^k)⁻¹` and
+  `log ∏ (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x) ≤ π²/(6t)`; then `t = π/√(6m)`.
+- **Hardy–Ramanujan.** The saddle point method of Flajolet and Sedgewick, Example VIII.8: Cauchy's
+  formula on the circle `|q| = e^(-t)`, `t = π/√(6n)`; on the central arc, the modular
+  transformation of the generating function (Mathlib's transformation of Dedekind's eta function)
+  and dominated convergence to a Gaussian integral; off the arc, the bound (4.8) of Brassesco and
+  Meyroneinc.
+- **Erdős and Lehner.** Their proofs. Few parts: their Lemmas 4.2 to 4.5, with Canfield's count of
+  the compositions with a repeated part. The limit law: the sieve over the distinct parts larger
+  than `n`, with Bonferroni's inequalities, the sieve sums estimated by the Hardy–Ramanujan formula,
+  and the partial sums of the exponential series.
+- **Szekeres's formula.** Canfield's proof: from the recurrence of `q(m, n)`, an induction on `m`
+  that controls the error of the formula, with the expansions of Comment 7 from Mathlib's analytic
+  inverse function theorem.
+
+### Sources
+
+These were read, and the results taken from them follow their proofs, except where the last column
+says otherwise.
+
+| Source | Used for | Departures and completions |
 | --- | --- | --- |
-| `q(m, n) = q(m, n - 1) + q(m - n, n)` for `1 ≤ n ≤ m`, with the boundary values | `Nat.partitionNumberAtMost_eq_add` | Canfield 1997, Step 1 and Comment 1 |
-| partitions into at most `n` parts and into parts at most `n` are in bijection | `Nat.Partition.atMostPartsEquivRestricted` | conjugation of Ferrers diagrams |
-| `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)` | `Nat.partitionNumber_eq_sum_pentagonal` | Mathlib's pentagonal number theorem and partition generating function |
-| `log p(m) ≤ π √(2m/3)` | `Nat.partitionNumber_le_exp` | the generating-function bound |
-| `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` (Hardy-Ramanujan) | `Nat.isEquivalent_partitionNumber` | saddle point, Flajolet and Sedgewick 2009, Sec. VIII.6, with Mathlib's transformation of Dedekind's eta function; the bound off the central arc, which Flajolet and Sedgewick only sketch, is that of Brassesco and Meyroneinc 2020, (4.8) |
-| the real dilogarithm and Landen's identity | `Real.dilog`, `Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg` | termwise integration; substitution |
-| `q(m, n) ~ C(m - 1, n - 1)/n!` for `n = o(m^(1/3))` | `Nat.erdosLehner_fewParts` | Erdős and Lehner 1941, Sec. 4, with Canfield 1997, Comment 5, for the compositions with a repeated part |
-| the limit law of the number of parts | `Nat.tendsto_partitionNumberAtMost_div_partitionNumber` | Erdős and Lehner 1941, Secs. 1-3, with Bonferroni's inequalities |
-| Szekeres's asymptotic formula for `q(m, n)`, `n ≥ m^(1/6)` | `Nat.partitionNumberAtMost_szekeres` | Canfield 1997, with the Reversion Theorem through Mathlib's analytic inverse function theorem |
+| Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
+| Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error is `O(1)`, not `o(1)`; the tail past the split uses `p(j) ≤ e^(C√j)`, since their (1.1) does not cover small arguments; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 is stated with the constant its proof gives (`1/4`, not `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
+| Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6 | the circle has radius `e^(-π/√(6n))`, the saddle point of the main part of (67), instead of `1 - π/√(6n)`; the bound off the central arc, which they only sketch, is that of Brassesco and Meyroneinc |
+| Brassesco and Meyroneinc (2020) | the bound (4.8) off the central arc | none |
+| Hardy and Ramanujan (1918) | the statement (1.41) | their proof, by the Farey dissection, which needs the multiplier system of the eta function on all of `SL₂(ℤ)`, is not followed |
 
-Departures from the sources, each written in the docstring of its theorem: in Erdős and Lehner's
-limit law, the sum is split at `√m log² m` rather than at `m^(3/4)`, where the error is `O(1)`, not
-`o(1)`; in their few-parts theorem, the case `s = n/2` of (4.43), which the paper omits, is bounded
-by the injection of (4.44), and Lemma 4.2 is stated with the constant its proof gives. In
-Canfield's proof of Szekeres's formula: the error of the product expansion of Step 18 is `O(1/m)`,
-not the printed `O(u e^{-v}/m)`; Comment 5 is applied at `M = m + C(n+1, 2)`, which its count
-requires; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k_1)`
-makes the constants circular; and Comments 17 to 20 treat `u ≥ ε_0`, where the text prints
-`u ≤ ε_0`.
+### Facts the sources do not prove
 
-## Layout
+Each fact that a source only recalls, states without proof, or takes from a work not read here, and
+the argument used instead.
 
-- `IntegerPartitions/Basic.lean`: `p(m)` (`Nat.partitionNumber`) and `q(m, n)`
-  (`Nat.partitionNumberAtMost`).
-- `IntegerPartitions/Recurrence/`: the recurrence of `q(m, n)` and its boundary values.
-- `IntegerPartitions/Conjugation/`: the conjugation bijection.
-- `IntegerPartitions/EulerRecurrence/`: Euler's recurrence for `p(m)`.
-- `IntegerPartitions/UpperBound/`: the elementary bound.
-- `IntegerPartitions/HardyRamanujan/`: the Hardy-Ramanujan formula.
-- `IntegerPartitions/Dilogarithm/`: the real dilogarithm `Real.dilog`.
-- `IntegerPartitions/Szekeres/`: Szekeres's formula.
-- `IntegerPartitions/ErdosLehner/`: the theorems of Erdős and Lehner.
+- Canfield, Comment 19: `t/(e^t - 1)` decreases on `(0, ∞)` (stated); by the convexity of `exp`.
+- Canfield, Comment 19: `v²/∫₀^v t/(e^t - 1) dt` increases (asserted); the mean of a decreasing
+  function over `[0, v]` does not increase, so this is `v` times a nondecreasing positive function.
+- Canfield, Comment 7: the expansions of `a`, `a'` and `a''` "by the Reversion Theorem" (cited, not
+  proved); by Mathlib's analytic inverse function theorem applied to `u² = φ(v)`.
+- Canfield, Step 8: Stirling's formula with Robbins's bound (cited);
+  [`Nat.Szekeres.log_factorial_le`](IntegerPartitions/Szekeres/BaseCase.lean#L33), `log n! ≤ n log n - n + ½ log(2πn) + 1/(12n)`, by summing
+  Mathlib's bound on the steps of the Stirling sequence and its limit `√π`.
+- Erdős and Lehner: Bonferroni's inequalities, cited from Landau (not read); by the standard
+  alternating binomial sums.
+- Erdős and Lehner, footnote 2: the partitions of `m` containing a given set `T` of distinct parts
+  number `p(m - ΣT)` (stated); by removing the parts of `T`.
+- Erdős and Lehner, the few-parts theorem: the number of compositions with a repeated part is not
+  written out; by Canfield's Comment 5.
+- Flajolet and Sedgewick, (70): the modular transformation of the generating function; by
+  Mathlib's transformation of Dedekind's eta function at `τ = iz/(2π)`.
+- The elementary bound: none of the sources read states it in this form (Apostol, Theorem 14.5, the
+  usual reference, was not read); by the generating-function argument above.
+- Works cited but not read: Newman (1962), Szekeres (1951, 1953), Báez-Duarte (1997), Landau,
+  Apostol.
 
-## Build
+## Literature
 
+Reviewed on 2026-12-19 in zbMATH Open, Crossref, the Euler Archive and the publishers' pages. Each
+work is listed with its link in [docs/REFERENCES.md](docs/REFERENCES.md).
+
+| Result | Origin | Later developments |
+| --- | --- | --- |
+| recurrence of `q(m, n)`, conjugation | classical (Stanley 2012, Secs. 1.7, 1.8) | the starting point of Canfield's proof of Szekeres's formula |
+| Euler's recurrence | Euler's pentagonal number theorem (1760, 1783) | Franklin 1881 |
+| `log p(m) ≤ π √(2m/3)` | the generating-function bound (Apostol 1976, Thm 14.5) | the exact order by elementary means: Erdős 1942, Newman 1951 |
+| Hardy–Ramanujan formula | Hardy–Ramanujan 1918 | Lehmer 1937, Rademacher 1937; Newman 1962; Báez-Duarte 1997, Flajolet–Sedgewick 2009, Brassesco–Meyroneinc 2020 |
+| dilogarithm, Landen's identity | classical (survey: Zagier 2007) | the functional equations surveyed by Zagier |
+| Erdős–Lehner theorems | Erdős–Lehner 1941 | Fristedt 1993, Hwang 2001 |
+| Szekeres's formula | Szekeres 1951, 1953 | Canfield 1997, 2005; Romik 2005 |
+
+The recurrence `q(m, n) = q(m, n - 1) + q(m - n, n)` and the conjugation of Ferrers diagrams are
+classical. Stanley's textbook proves the recurrence for partitions into exactly `n` parts and the
+exchange of the number of parts with the largest part
+([Stanley 2012](https://doi.org/10.1017/CBO9781139058520), Secs. 1.7 and 1.8).
+
+Euler proved the pentagonal number theorem
+`∏_{k ≥ 1} (1 - x^k) = ∑_{k ∈ ℤ} (-1)^k x^{k(3k-1)/2}` in
+[E244](https://scholarlycommons.pacific.edu/euler-works/244/) (1760) and expanded the product again
+in [E541](https://scholarlycommons.pacific.edu/euler-works/541/) (1783); multiplying by
+`∑ p(m) x^m = ∏ (1 - x^k)⁻¹` gives the recurrence for `p(m)`.
+[Franklin (1881)](https://zbmath.org/?q=an:13.0188.01) proved the theorem by comparing the partitions
+into an even and into an odd number of distinct parts.
+
+The bound `p(m) ≤ exp(π √(2m/3))` needs only the generating function, and
+[Apostol (1976)](https://doi.org/10.1007/978-1-4757-5579-4) proves an upper bound of this order in
+this way (Theorem 14.5). [Erdős (1942)](https://doi.org/10.2307/1968802) found the exact order by
+elementary means: from the recursion `m p(m) = ∑_{μ, ν} ν p(m - μν)` he proved that
+`m p(m) exp(-π √(2m/3))` tends to a positive limit, and
+[Newman (1951)](https://doi.org/10.2307/2372311) determined the limit, `1/(4√3)`, also elementarily.
+
+[Hardy and Ramanujan (1918)](https://doi.org/10.1112/plms/s2-17.1.75) wrote `p(m)` as a finite sum
+plus `O(m^{-1/4})`, from the linear transformations of elliptic functions; its first term is the
+asymptotic formula. [Lehmer (1937)](https://doi.org/10.1112/jlms/s1-12.2.171) proved that their sum
+diverges when continued to infinity, and [Rademacher (1937)](https://doi.org/10.1112/plms/s2-43.4.241)
+replaced it with an exact convergent series. [Newman (1962)](https://doi.org/10.1307/mmj/1028998729)
+gave a short proof of the formula by the circle method with one major and one minor arc.
+[Báez-Duarte (1997)](https://doi.org/10.1006/aima.1997.1599) derived it from the central limit
+theorem, and [Brassesco and Meyroneinc (2020)](https://doi.org/10.1007/s11139-019-00163-y), with the
+random integer of law proportional to `p(m) x^m`, extended his approach to a full asymptotic
+expansion. [Flajolet and Sedgewick (2009)](https://doi.org/10.1017/CBO9780511801655),
+Sec. VIII.6, present the saddle-point proof followed here.
+
+Landen's identity relates `Li₂(z)` and `Li₂(z/(z - 1))`; it is one of the classical functional
+equations of the dilogarithm ([Zagier 2007](https://doi.org/10.1007/978-3-540-30308-4_1), Ch. I,
+Sec. 2). On the real line it turns Szekeres's equation for `v`, which involves
+`Li₂(1 - e^{-v}) = ∫₀^v t/(e^t - 1) dt`, into its form with `Li₂(1 - e^v)`.
+
+[Erdős and Lehner (1941)](https://doi.org/10.1215/S0012-7094-41-00826-8) proved that the number of
+parts of a uniformly random partition of `m`, centred at `√(6m) log m/(2π)` and scaled by `√m`,
+converges in law to a Gumbel distribution; they proved an analogous result for partitions into
+distinct parts, and showed by elementary means that `q(m, n) ~ C(m - 1, n - 1)/n!` uniformly for
+`n = o(m^{1/3})`. [Fristedt (1993)](https://doi.org/10.1090/S0002-9947-1993-1094553-1) proved limit
+theorems for the numbers of parts of each size in a random partition, and
+[Hwang (2001)](https://doi.org/10.1006/jcta.2000.3170) global and local central limit theorems for
+the number of parts of partitions into distinct parts taken from general sequences.
+
+[Szekeres (1951](https://doi.org/10.1093/qmath/2.1.85), [1953)](https://doi.org/10.1093/qmath/4.1.96)
+proved asymptotic formulas for `q(m, n)` by complex analysis, with substantially different methods
+on two slightly overlapping ranges of `n`; his analysis also shows that the number of partitions of
+`m` into exactly `n` parts is unimodal in `n` for large `m`
+([Canfield 1997](https://doi.org/10.37236/1321), Sec. 1). Canfield reproved the formula from the
+recurrence of `q(m, n)` and Taylor's formula, without complex variables, as one formula uniform in
+`n ≥ m^{1/6}` with relative error `O(m^{-1/6+ε})`, and recovered the Hardy–Ramanujan formula as a
+corollary; [Canfield (2005)](https://doi.org/10.1016/j.aam.2004.08.008) applied the method to other
+arrays of partitions counted by a second parameter. [Romik (2005)](https://doi.org/10.1016/j.ejc.2004.02.005)
+gave a probabilistic proof for `n` at least a constant times `√m`, from a central limit theorem of
+Fristedt.
+
+### Related formalizations
+
+Searched on 2026-12-19:
+
+- GitHub repository and code search (Lean, Isabelle and Coq files);
+- the Mathlib source and its open pull requests;
+- the Archive of Formal Proofs, through its site and its Git mirror;
+- the HOL Light and HOL4 sources;
+- Metamath (`set.mm`), the Mizar library and ACL2, through Freek Wiedijk's
+  [list of 100 theorems](https://www.cs.ru.nl/~freek/100/);
+- the Palomar registry.
+
+Third-party code was read as text; none of it was built or audited. The projects are in Lean unless
+said otherwise.
+
+| Project | Overlap | Not seen there |
+| --- | --- | --- |
+| [Mathlib](https://github.com/leanprover-community/mathlib4) | partitions and their conjugate, product formulas, Glaisher's and Euler's partition theorems, the pentagonal number theorem, Dedekind's eta function (below) | `q(m, n)`, Euler's recurrence for `p(m)`, any bound or asymptotic of `p(m)`, the dilogarithm |
+| [bjbraams/lean-COMB](https://github.com/bjbraams/lean-COMB) | the Hardy–Ramanujan formula, `COMB.isEquivalent_card_partition`, by the saddle point of Flajolet and Sedgewick with the eta transformation and the major arc `\|θ\| ≤ t`; the divisor-sum recurrence `n p(n) = ∑ σ(k) p(n - k)` | `q(m, n)` asymptotics, the dilogarithm |
+| [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | the Hardy–Ramanujan formula, by Ingham's Tauberian theorem and by the circle method with relative error `O(n^{-1/2})` (below) | `q(m, n)`, Szekeres, Erdős–Lehner |
+| [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) | Wright's circle method for `r`-coloured partitions, `r ≥ 1`, so for `p(n)` at `r = 1`: an asymptotic for their number with relative error `O(e^{-c√n})` (`MetaMathlibExt.ColoredPartitionsJensen.coef_re_asymp`), and the hyperbolicity of their Jensen polynomials | `q(m, n)` |
+| [TauCetiProject/TauCeti](https://github.com/TauCetiProject/TauCeti) | the elementary bound, conjugation, the polylogarithm with Landen's identity (below) | asymptotics of `p(n)` or `q(m, n)` |
+| [anthropics/formal-math](https://github.com/anthropics/formal-math), folder [`eth`](https://github.com/anthropics/formal-math/tree/main/eth) | `p(E) ≤ exp(π √(2E/3))` by Erdős's induction (`ClauseBound.Part.Upper.p_le_exp`), and a lower bound `H exp(π √(2E/3))/E^3890` | the asymptotic |
+| [AxiomMath/EnumerativeCombinatorics](https://github.com/AxiomMath/EnumerativeCombinatorics) (Stanley's *Enumerative Combinatorics*) | the recurrence for partitions into `k` parts, conjugation, Euler's recurrence (below) | asymptotics |
+| [viazovska/PentagonalNumberTheorem](https://github.com/viazovska/PentagonalNumberTheorem), also in [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) | the pentagonal number theorem by Franklin's involution and by the Jacobi triple product | Euler's recurrence |
+| [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool), `PolylogIntegrals` | the real dilogarithm, `Li₂(1) = π²/6`, Euler's reflection, Landen's identity `Li₂(-y) + Li₂(y/(1+y)) = -½ log²(1+y)` for `0 ≤ y ≤ 1` (`LeanPolyLog.Dilog.Lir_two_neg_add_Lir_two_div`) | Landen's identity outside `-1 ≤ z ≤ 0` |
+| [Rademacher_Series](https://www.isa-afp.org/entries/Rademacher_Series.html) (Isabelle, AFP) | Rademacher's series (`Rademacher_series`), with remainder bounds, and the Hardy–Ramanujan formula as a corollary (`Partition'_asymp_equiv`) | `q(m, n)` |
+| [Pentagonal_Number_Theorem](https://www.isa-afp.org/entries/Pentagonal_Number_Theorem.html) (Isabelle, AFP) | the pentagonal number theorem, Euler's recurrence (`Partition'_recurrence`), `p(n) ≤ π exp(π √(2n/3))/√(6(n - 1))` (`Partition'_le`) | `q(m, n)` |
+| [Card_Number_Partitions](https://www.isa-afp.org/entries/Card_Number_Partitions.html) (Isabelle, AFP) | the recurrence for partitions into exactly `k` parts (`card_partitions_k_parts`), and the count of those into at most `k` parts | conjugation |
+| [Theta_Functions](https://www.isa-afp.org/entries/Theta_Functions.html), [Elliptic_Functions](https://www.isa-afp.org/entries/Elliptic_Functions.html), [Polylog](https://www.isa-afp.org/entries/Polylog.html) (Isabelle, AFP) | the Jacobi triple product and the pentagonal number theorem; Dedekind's eta function and its functional equations under the modular group; the polylogarithm | Landen's identity |
+| [Coq-Combi](https://github.com/math-comp/Coq-Combi) (Rocq) | integer partitions, their conjugate, and their enumeration by length and largest part ([`partition.v`](https://github.com/math-comp/Coq-Combi/blob/master/theories/Combi/partition.v)) | asymptotics |
+| [Euler_Partition](https://www.isa-afp.org/entries/Euler_Partition.html) (Isabelle), [HOL Light](https://github.com/jrh13/hol-light/blob/master/100/euler.ml), [Metamath](https://us.metamath.org/mpeuni/eulerpart.html), [Mizar](https://mizar.uwb.edu.pl/version/current/html/eulrpart.html), ACL2 | Euler's partition theorem (odd parts against distinct parts) | none of the results of this package |
+
+Mathlib, overlap:
+
+- `Nat.Partition`, its conjugate `Nat.Partition.conjugate`, and the product formulas
+  `Nat.Partition.hasProd_genFun`, `Nat.Partition.hasProd_powerSeriesMk_card_restricted`;
+- Glaisher's theorem `Nat.Partition.card_restricted_eq_card_countRestricted` and Euler's partition
+  theorem `Nat.Partition.card_odds_eq_card_distincts`;
+- the pentagonal number theorem for power series and on the unit disc
+  (`PowerSeries.WithPiTopology.tprod_one_sub_X_pow`, `eulerFunction_eq_tsum_pentagonal`);
+- `ModularForm.eta` and the transformation `ModularForm.eta_comp_eq_csqrt_I_inv` under
+  `τ ↦ -1/τ`.
+
+google-deepmind/formal-papers, overlap:
+
+- `Nat.Partition.card_isEquivalent_hardyRamanujan`, from Ingham's Tauberian theorem and the
+  transformation of `η⁻¹` under `SL₂(ℤ)`;
+- `PaperLib.Nat.Partition.isBigO_card_partition_div_sub_one`, relative error `O(n^{-1/2})`, by the
+  circle method and the eta transformation;
+- the library states some cited theorems as axioms ("megatheorems"); no such tag appears in these
+  files.
+
+TauCetiProject/TauCeti, overlap:
+
+- `TauCeti.card_partition_le_exp`: `p(n) ≤ exp(π √(2n/3))`, by the generating function;
+- `Nat.Partition.card_filter_card_parts_eq_card_filter_sup_eq`: as many partitions of `n` have `j`
+  parts as have largest part `j`;
+- `TauCeti.Polylog.polylog_two_add_polylog_two_div_sub_one`: Landen's identity for the complex
+  dilogarithm off the cut `[1, ∞)`.
+
+AxiomMath/EnumerativeCombinatorics, overlap:
+
+- `EnumerativeCombinatorics.numPartitionsParts_succ_succ`: `p_k(n) = p_{k-1}(n-1) + p_k(n-k)`;
+- `EnumerativeCombinatorics.card_parts_le_iff_partitionConjugate`: at most `k` parts if and only
+  if the conjugate has parts at most `k`;
+- `EnumerativeCombinatorics.numPartitions_eq_sum_pentagonal`: Euler's recurrence.
+
+No formalization of Szekeres's formula, or of the theorems of Erdős and Lehner (the limit law of the
+number of parts and the asymptotic for few parts), was found in any of the systems searched.
+
+## Shorter proofs
+
+Arguments shorter or simpler than those of the sources, noticed while following them, are listed in
+[docs/SHORTER_PROOFS.md](docs/SHORTER_PROOFS.md), each with its scope and whether it is in the
+library or only sketched.
+
+## Using the library
+
+Lean `v4.37.0-rc1`, Mathlib `v4.37.0-rc1`, the module system. In a [`lakefile.toml`](lakefile.toml),
+with `<commit>` replaced by the full hash of the commit to use:
+
+```toml
+[[require]]
+name = "IntegerPartitions"
+git = "https://github.com/vltanh/lean4-integer-partitions"
+rev = "<commit>"
 ```
-lake build
-```
 
-The Lean toolchain is pinned in `lean-toolchain` and Mathlib in `lakefile.toml`.
+Build with `lake build`; audit the axioms with `lake env lean scripts/Audit.lean` (it fails if a
+declaration of the library depends on `sorry` or on any axiom beyond [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice)
+and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound)).
 
-## License
+| Directory | Contents |
+| --- | --- |
+| [`Defs.lean`](IntegerPartitions/Defs.lean) | the definitions of the main statements: `p(m)`, `q(m, n)`, the partitions into at most `n` parts, `Li₂`, Szekeres's `v`, `f` and `g` |
+| [`Basic.lean`](IntegerPartitions/Basic.lean) | the partitions into at most `n` parts |
+| [`Recurrence/`](IntegerPartitions/Recurrence) | the recurrence of `q(m, n)` and its boundary values |
+| [`Conjugation/`](IntegerPartitions/Conjugation) | the conjugation bijection |
+| [`EulerRecurrence/`](IntegerPartitions/EulerRecurrence) | Euler's recurrence |
+| [`UpperBound/`](IntegerPartitions/UpperBound) | the elementary bound |
+| [`HardyRamanujan/`](IntegerPartitions/HardyRamanujan) | the generating function, its modular transformation, Cauchy's formula, the central arc and the tails |
+| [`Dilogarithm/`](IntegerPartitions/Dilogarithm) | the real dilogarithm |
+| [`ErdosLehner/`](IntegerPartitions/ErdosLehner) | compositions, Bonferroni's inequalities, the sieve, partitions into few parts, the limit law |
+| [`Szekeres/`](IntegerPartitions/Szekeres) | Canfield's proof of Szekeres's formula: the equation for `v`, the base case, the estimates, the induction |
+| [`palomar/`](palomar) | the Palomar entries |
 
-Apache 2.0, see `LICENSE`.
+## Credits
+
+- Maintained by The-Anh Vu-Le.
+- Written by Claude (Opus 5.5, model `claude-opus-5-5`) in Claude Code.
+- No person has reviewed the proofs; Lean has checked them. An independent Claude agent reviewed
+  the statements against Canfield (1997), Erdős and Lehner (1941) and Hardy and Ramanujan (1918).
+
+## Licence
+
+Apache 2.0 ([`LICENSE`](LICENSE)).

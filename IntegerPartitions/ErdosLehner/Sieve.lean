@@ -98,12 +98,12 @@ theorem sieveCount_eq {m : ℕ} {T : Finset ℕ} (hT : ∀ t ∈ T, 0 < t) (h : 
       · exact Partition.ext (tsub_add_cancel_of_le hle)
     · rintro ⟨σ, -, rfl⟩ t ht
       exact Multiset.mem_toFinset.2 (Multiset.mem_add.2 (Or.inr ht))
-  rw [sieveCount, himage, card_image_of_injective _ hinj, card_univ]
+  rw [sieveCount, himage, Finset.card_image_of_injective _ hinj, Finset.card_univ]
   rfl
 
 /-- No partition of `m` contains distinct parts of sum larger than `m`. -/
 theorem sieveCount_eq_zero {m : ℕ} {T : Finset ℕ} (h : m < ∑ t ∈ T, t) : sieveCount m T = 0 := by
-  rw [sieveCount, card_eq_zero, filter_eq_empty_iff]
+  rw [sieveCount, Finset.card_eq_zero, filter_eq_empty_iff]
   intro π _ hπ
   obtain ⟨u, hu⟩ := Multiset.le_iff_exists_add.1 (val_le_parts hπ)
   have h1 := congrArg Multiset.sum hu
@@ -177,9 +177,9 @@ theorem card_filter_injective_piFinset (T : Finset β) :
     #{f ∈ Fintype.piFinset fun _ : Fin #T ↦ T | Injective f} = (#T)! := by
   have e : {f // f ∈ ({f ∈ Fintype.piFinset fun _ : Fin #T ↦ T | Injective f} :
       Finset (Fin #T → β))} ≃ (Fin #T ↪ T) :=
-    { toFun f := ⟨fun i ↦ ⟨f.1 i, Fintype.mem_piFinset.1 (mem_filter.1 f.2).1 i⟩,
-        fun i j hij ↦ (mem_filter.1 f.2).2 (congrArg Subtype.val hij)⟩
-      invFun e := ⟨fun i ↦ e i, mem_filter.2 ⟨Fintype.mem_piFinset.2 fun i ↦ (e i).2,
+    { toFun f := ⟨fun i ↦ ⟨f.val i, Fintype.mem_piFinset.1 (mem_filter.1 f.property).1 i⟩,
+        fun i j hij ↦ (mem_filter.1 f.property).2 (congrArg Subtype.val hij)⟩
+      invFun e := ⟨fun i ↦ e i, mem_filter.2 ⟨Fintype.mem_piFinset.2 fun i ↦ (e i).property,
         fun i j hij ↦ e.injective (Subtype.ext hij)⟩⟩
       left_inv f := rfl
       right_inv e := rfl }
@@ -196,7 +196,8 @@ theorem sum_injective_eq_factorial_smul {M : Type*} [AddCommMonoid M] (X : Finse
       univ.image f ∈ X.powersetCard r := by
     intro f hf
     obtain ⟨hf, hinj⟩ := mem_filter.1 hf
-    refine mem_powersetCard.2 ⟨fun b hb ↦ ?_, by rw [card_image_of_injective _ hinj, card_fin]⟩
+    refine mem_powersetCard.2
+      ⟨fun b hb ↦ ?_, by rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]⟩
     obtain ⟨i, -, rfl⟩ := mem_image.1 hb
     exact Fintype.mem_piFinset.1 hf i
   rw [← sum_fiberwise_of_maps_to' hmaps, ← sum_nsmul]
@@ -217,7 +218,7 @@ theorem sum_injective_eq_factorial_smul {M : Type*} [AddCommMonoid M] (X : Finse
     · intro b hb
       obtain ⟨i, -, rfl⟩ := mem_image.1 hb
       exact hf i
-    · rw [card_image_of_injective _ hinj, card_fin]
+    · rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
 
 /-- The tuples with two given distinct coordinates equal: their weight is at most the largest
 weight times the total weight of the tuples with one coordinate fewer. -/

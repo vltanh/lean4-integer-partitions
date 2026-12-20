@@ -1,0 +1,241 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The partition function: Euler's recurrence and the Hardy-Ramanujan formula, in Lean"
+  description: >-
+    Lean 4 proofs, from Mathlib alone, of results on the partition function p(m): Euler's
+    recurrence p(m) = sum over the nonzero integers k of (-1)^(k-1) p(m - k(3k-1)/2), for m >= 1;
+    the elementary bound log p(m) <= pi (2m/3)^(1/2) for every m; Euler's generating function
+    sum p(m) x^m = prod over k >= 1 of (1 - x^k)^(-1) on [0, 1), and its behaviour at x = e^(-t),
+    sum p(m) e^(-mt) ~ (t/(2 pi))^(1/2) exp(pi^2/(6t)) as t -> 0+; and the Hardy-Ramanujan
+    asymptotic formula p(m) ~ exp(pi (2m/3)^(1/2)) / (4 3^(1/2) m) (Hardy and Ramanujan, (1.41)).
+
+
+    The asymptotic formula is proved by the saddle point method of Flajolet and Sedgewick
+    ("Analytic Combinatorics", Section VIII.6), with Mathlib's transformation of Dedekind's eta
+    function on the central arc and the bound (4.8) of Brassesco and Meyroneinc off it.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11P82", "05A17", "05A16", "05A15"]
+
+sources:
+  - title: "Analytic Combinatorics"
+    authors:
+      - "P. Flajolet"
+      - "R. Sedgewick"
+    id: "Cambridge University Press (2009)"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511801655"
+    relationship: "formalizes"
+    note: >-
+      Section VIII.6, Example VIII.8 and Proposition VIII.6: the saddle point proof of the
+      Hardy-Ramanujan formula, with Euler's product (61), the approximate saddle point of (65),
+      the expansion (67) at the leading order and the modular transformation (70), which is
+      taken from Mathlib's transformation of Dedekind's eta function. The bound off the central
+      arc, which the book only sketches, is taken from Brassesco and Meyroneinc.
+    author_endorsement: "not-contacted"
+  - title: "An expansion for the number of partitions of an integer"
+    authors:
+      - "S. Brassesco"
+      - "A. Meyroneinc"
+    id: "Ramanujan J. 51 (2020), 563-592"
+    type: "paper"
+    location: "https://doi.org/10.1007/s11139-019-00163-y"
+    relationship: "formalizes"
+    note: >-
+      The bound (4.8) on the generating function off the central arc, by its argument: in the
+      exp-log form of the generating function, each term has real part at most its value at |z|.
+    author_endorsement: "not-contacted"
+  - title: "Asymptotic formulae in combinatory analysis"
+    authors:
+      - "G. H. Hardy"
+      - "S. Ramanujan"
+    id: "Proc. London Math. Soc. (2) 17 (1918), 75-115"
+    type: "paper"
+    location: "https://doi.org/10.1112/plms/s2-17.1.75"
+    relationship: "background"
+    note: >-
+      The formula (1.41), which isEquivalent_partitionNumber states. Their proof, by the Farey
+      dissection, needs the multiplier system of the eta function on all of SL_2(Z) and is not
+      followed; the proof is that of Flajolet and Sedgewick.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/bjbraams/lean-COMB"
+    relationship: "independent"
+    note: >-
+      Lean 4. The Hardy-Ramanujan formula (COMB.isEquivalent_card_partition), by the saddle point
+      method of Flajolet and Sedgewick with the central arc |theta| <= t. (Search of 19 December
+      2026; read as text, not built. No code of it is used.)
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4. The Hardy-Ramanujan formula, by Ingham's Tauberian theorem and by the circle method
+      with relative error O(n^(-1/2)). (Search of 19 December 2026; read as text, not built. No code
+      of it is used.)
+  - id: "https://www.isa-afp.org/entries/Rademacher_Series.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL. Rademacher's series for p(n), and the Hardy-Ramanujan formula as a corollary.
+      (Search of 19 December 2026; read as text, not built. No code of it is used.)
+  - id: "https://www.isa-afp.org/entries/Pentagonal_Number_Theorem.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL. The pentagonal number theorem, Euler's recurrence for p(n), and an upper bound
+      for p(n) of the same exponential order. (Search of 19 December 2026; read as text, not built.
+      No code of it is used.)
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "independent"
+    note: >-
+      Lean 4. The bound p(n) <= exp(pi (2n/3)^(1/2)) by the generating function
+      (TauCeti.card_partition_le_exp). (Search of 19 December 2026; read as text, not built. No code
+      of it is used.)
+  - id: "https://github.com/AxiomMath/EnumerativeCombinatorics"
+    relationship: "independent"
+    note: >-
+      Lean 4. Euler's recurrence for p(n)
+      (EnumerativeCombinatorics.numPartitions_eq_sum_pentagonal). (Search of 19 December 2026; read
+      as text, not built. No code of it is used.)
+
+status:
+  scope: >-
+    Formalized: Euler's recurrence for p(m), as a finite sum over 0 < |k| <= m and as a sum over
+    all nonzero integers, and the failure of the sum over the positive k alone; the bound
+    p(m) <= exp(pi (2m/3)^(1/2)) and its logarithm; Euler's generating function on [0, 1); the
+    equivalence sum p(m) e^(-mt) ~ (t/(2 pi))^(1/2) exp(pi^2/(6t)) as t -> 0+; the Hardy-Ramanujan
+    formula p(m) ~ exp(pi (2m/3)^(1/2)) / (4 3^(1/2) m).
+
+
+    Not formalized: the Hardy-Ramanujan-Rademacher series and its error terms; the lower-order
+    terms of the expansion (67) of Flajolet and Sedgewick; Hardy and Ramanujan's own proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.353 (VS Code extension, Claude Agent SDK)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.1, commit 768ec76); Claude Code sessions and sub-agents that wrote the statements and
+        the proofs of the library and compared them with the sources; the number of agents was not
+        tracked for this library alone. This entry by one agent. Lean v4.37.0-rc1, Mathlib
+        v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          about 4 hours between the library's first commit and its last one before the entries
+          (19 December 2026, git log), not continuous and with other work in parallel, and about
+          1 hour for the entries of the package together, with the changes to the library that
+          they needed; agent time not tracked
+        spend_usd: "not tracked"
+        hardware: "local machine (16 cores, 62 GB RAM) and API"
+      prompting_notes: >-
+        Instructions: state the theorems of the cited sources in their general form as far as
+        feasible, follow the sources' proofs, record every deviation, use only Mathlib.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI system wrote the code and the documents. No person has reviewed the statements or the
+    proofs; Lean has checked the proofs. An independent AI agent compared the definitions and the
+    statements of the library with the cited sources.
+
+fidelity:
+  divergences: >-
+    Statements. p(m) is the number of Mathlib's partitions of m, so p(0) = 1. In Euler's
+    recurrence the terms whose argument m - k(3k-1)/2 would be negative are 0, and the sum over all
+    nonzero k is stated both as a finite sum over 0 < |k| <= m, past which every term is 0, and as
+    an unconditional sum. The Hardy-Ramanujan formula (1.41) is stated as an asymptotic
+    equivalence along the natural numbers. The behaviour of the generating function at 1 is
+    Flajolet and Sedgewick's (67) at the leading order, as an asymptotic equivalence as t -> 0+.
+
+
+    Proofs. Euler's recurrence is the coefficient of X^m in (sum p(n) X^n) prod (1 - X^k) = 1,
+    with Mathlib's pentagonal number theorem and Mathlib's generating function of partitions with
+    restricted parts, every part allowed; no source's proof is followed. The elementary bound
+    log p(m) <= pi (2m/3)^(1/2) is stated in this form by none of the sources read; it is proved by
+    the generating-function argument (p(m) x^m <= prod (1 - x^k)^(-1) and
+    log prod (1 - x^k)^(-1) <= (pi^2/6) x/(1 - x) at x = e^(-t), t = pi/(6m)^(1/2)), for which
+    Apostol's "Introduction to Analytic Number Theory", Theorem 14.5, is the usual reference, not
+    read. The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, with these
+    departures: the circle has radius e^(-pi/(6n)^(1/2)), the saddle point of the main part of
+    (67), instead of 1 - pi/(6n)^(1/2); the modular transformation (70) is taken from Mathlib's
+    transformation of Dedekind's eta function at tau = iz/(2 pi); the bound off the central arc,
+    which the book only sketches near z = -1 through the transformations at the other roots of
+    unity (which need the eta multiplier system that Mathlib lacks), is the bound (4.8) of
+    Brassesco and Meyroneinc, by their argument; the Gaussian approximation of the central
+    integral is taken by dominated convergence in the scaled variable. Hardy and Ramanujan's own
+    proof of (1.41), from their main theorem, is not followed.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (an independent agent)"
+  notes: >-
+    No human review. An independent AI agent compared the definitions and the statements of the
+    library with the cited sources, adversarially, before the proofs were written. The statements
+    of this entry are those of the library.
+
+alignment:
+  namespace: "PartitionNumberChallenge"
+  statements:
+    - source: "Euler's pentagonal recurrence, finite form"
+      lean: "PartitionNumberChallenge.partitionNumber_eq_sum_pentagonal"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        p(m) = sum over 0 < |k| <= m of (-1)^(k-1) p(m - k(3k-1)/2) for m >= 1, with the terms of
+        negative argument 0.
+    - source: "Euler's pentagonal recurrence"
+      lean: "PartitionNumberChallenge.hasSum_pentagonal_partitionNumber"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        The same sum over all nonzero integers k.
+    - source: "a check of the statement"
+      lean: "PartitionNumberChallenge.not_forall_partitionNumber_eq_sum_pentagonal_pos"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        The sum over the positive k alone does not give p(m) (it fails at m = 2).
+    - source: "the elementary bound (Apostol, Theorem 14.5, not read)"
+      lean: "PartitionNumberChallenge.partitionNumber_le_exp"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        p(m) <= exp(pi (2m/3)^(1/2)) for every m.
+    - source: "the elementary bound (Apostol, Theorem 14.5, not read)"
+      lean: "PartitionNumberChallenge.log_partitionNumber_le"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        log p(m) <= pi (2m/3)^(1/2) for every m.
+    - source: "Flajolet and Sedgewick, (61)"
+      lean: "PartitionNumberChallenge.hasSum_partitionNumber_mul_pow"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        Euler's product, sum p(m) x^m = prod (1 - x^(k+1))^(-1), for real 0 <= x < 1.
+    - source: "Flajolet and Sedgewick, (67), leading order"
+      lean: "PartitionNumberChallenge.isEquivalent_tsum_partitionNumber_mul_exp"
+      module: "PartitionNumber.Challenge"
+      status: "partial"
+      note: >-
+        sum p(m) e^(-mt) ~ (t/(2 pi))^(1/2) exp(pi^2/(6t)) as t -> 0+; the lower-order terms of
+        (67) are not stated.
+    - source: "Hardy and Ramanujan 1918, (1.41)"
+      lean: "PartitionNumberChallenge.isEquivalent_partitionNumber"
+      module: "PartitionNumber.Challenge"
+      status: "proved"
+      note: >-
+        p(m) ~ exp(pi (2m/3)^(1/2)) / (4 3^(1/2) m), by the proof of Flajolet and Sedgewick.
+
+acknowledgements: >-
+  Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

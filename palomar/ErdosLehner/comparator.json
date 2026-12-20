@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ErdosLehner.Challenge",
+  "solution_module": "ErdosLehner.Solution",
+  "theorem_names": [
+    "ErdosLehnerChallenge.erdosLehner_fewParts",
+    "ErdosLehnerChallenge.isEquivalent_partitionNumberAtMost_choose",
+    "ErdosLehnerChallenge.tendsto_partitionNumberAtMost_div_partitionNumber",
+    "ErdosLehnerChallenge.tendsto_partitionNumberAtMost_floor_div_partitionNumber"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
