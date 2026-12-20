@@ -1,7 +1,7 @@
 module
 
 public import IntegerPartitions.Basic
-public import IntegerPartitions.HardyRamanujan.GenFun
+public import IntegerPartitions.HardyRamanujan.Modular
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -46,7 +46,27 @@ theorem hasSum_partitionNumber_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
 theorem isEquivalent_tsum_partitionNumber_mul_exp :
     (fun t : ℝ ↦ ∑' m : ℕ, (partitionNumber m : ℝ) * Real.exp (-(m * t))) ~[𝓝[>] 0]
       fun t ↦ √(t / (2 * π)) * Real.exp (π ^ 2 / (6 * t)) := by
-  sorry
+  have h1 : Tendsto (fun t : ℝ ↦ Real.exp (-t / 24)) (𝓝[>] 0) (𝓝 1) := by
+    have : Continuous fun t : ℝ ↦ Real.exp (-t / 24) := by fun_prop
+    simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h2 : Tendsto (fun t : ℝ ↦ Real.exp (-(4 * π ^ 2 / t))) (𝓝[>] 0) (𝓝 0) := by
+    have : Tendsto (fun t : ℝ ↦ 4 * π ^ 2 / t) (𝓝[>] 0) atTop := by
+      simp_rw [div_eq_mul_inv]
+      exact tendsto_inv_nhdsGT_zero.const_mul_atTop (by positivity)
+    exact Real.tendsto_exp_neg_atTop_nhds_zero.comp this
+  have hE := h1.mul (HardyRamanujan.tendsto_genFun_zero.comp h2)
+  rw [mul_one] at hE
+  refine isEquivalent_of_tendsto_one (hE.congr' ?_)
+  filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+  have hsum : ∑' m : ℕ, (partitionNumber m : ℝ) * Real.exp (-(m * t)) =
+      HardyRamanujan.genFun (Real.exp (-t)) := by
+    simp only [HardyRamanujan.genFun, ← Real.exp_natCast_mul, mul_neg]
+  have hsqrt : 0 < √(t / (2 * π)) := Real.sqrt_pos.2 (by positivity)
+  simp only [Pi.div_apply, Function.comp_apply, hsum, HardyRamanujan.genFun_exp_neg_real ht,
+    Real.exp_sub]
+  field_simp
+  rw [mul_right_comm, ← Real.exp_add]
+  simp
 
 /-- **The Hardy-Ramanujan formula**: `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞`. -/
 theorem isEquivalent_partitionNumber :
