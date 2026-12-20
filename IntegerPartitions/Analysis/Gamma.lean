@@ -69,6 +69,36 @@ theorem norm_Gamma_one_add_mul_I_sq_le (y : ℝ) :
   have h4 : 0 < Real.exp (-x) := Real.exp_pos _
   nlinarith [mul_pos h4 h4, Real.exp_pos x]
 
+/-- `|Γ(1 + iy)| ≤ 3(1 + |y|) e^{-π|y|/2}`. -/
+theorem norm_Gamma_one_add_mul_I_le (y : ℝ) :
+    ‖Gamma (1 + y * I)‖ ≤ 3 * (1 + |y|) * Real.exp (-(π * |y|) / 2) := by
+  have h := norm_Gamma_one_add_mul_I_sq_le y
+  have hy := abs_nonneg y
+  have he : Real.exp (-(π * |y|)) = Real.exp (-(π * |y|) / 2) ^ 2 := by
+    rw [← Real.exp_natCast_mul]; ring_nf
+  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2 |>.trans' (le_abs_self _)
+  rw [abs_norm]
+  refine h.trans ?_
+  rw [he, mul_pow]
+  have hπ := Real.pi_le_four
+  gcongr
+  nlinarith [Real.pi_pos]
+
+/-- `|Γ(2 + iy)| ≤ 3(1 + |y|)² e^{-π|y|/2}`. -/
+theorem norm_Gamma_two_add_mul_I_le (y : ℝ) :
+    ‖Gamma (2 + y * I)‖ ≤ 3 * (1 + |y|) ^ 2 * Real.exp (-(π * |y|) / 2) := by
+  have h1 : (2 : ℂ) + y * I = (1 + y * I) + 1 := by ring
+  have h0 : (1 : ℂ) + y * I ≠ 0 := by simp [Complex.ext_iff]
+  rw [h1, Gamma_add_one _ h0, norm_mul]
+  have hn : ‖(1 : ℂ) + y * I‖ ≤ 1 + |y| := by
+    refine (norm_add_le _ _).trans ?_
+    simp
+  calc ‖(1 : ℂ) + y * I‖ * ‖Gamma (1 + y * I)‖
+      ≤ (1 + |y|) * (3 * (1 + |y|) * Real.exp (-(π * |y|) / 2)) := by
+        gcongr
+        exact norm_Gamma_one_add_mul_I_le y
+    _ = _ := by ring
+
 /-- The Mellin transform of `e^{-bx}` for complex `b`: `∫₀^∞ t^{a-1} e^{-bt} dt = (1/b)^a Γ(a)`
 for `Re a > 0` and `Re b > 0`. Both sides are holomorphic in `b` on the right half-plane and agree
 for real `b` (`Complex.integral_cpow_mul_exp_neg_mul_Ioi`). -/
@@ -167,3 +197,36 @@ theorem integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos {a b : ℂ} (ha : 0 < a.re) 
   exact heq hb
 
 end Complex
+
+/-- `(1 + |y|)ⁿ e^{-c|y|}` is integrable on `ℝ` for `c > 0`: it is at most a constant times
+`(1 + y²)⁻¹`, since `(1 + x)^{n+2} ≤ (n+2)! e^c c^{-(n+2)} e^{cx}` for `x ≥ 0`. -/
+theorem integrable_one_add_abs_pow_mul_exp_neg_mul_abs (n : ℕ) {c : ℝ} (hc : 0 < c) :
+    Integrable fun y : ℝ ↦ (1 + |y|) ^ n * Real.exp (-(c * |y|)) := by
+  set C := ((n + 2).factorial : ℝ) * Real.exp c / c ^ (n + 2)
+  refine (integrable_inv_one_add_sq.const_mul C).mono' (by fun_prop)
+    (Eventually.of_forall fun y ↦ ?_)
+  have hy := abs_nonneg y
+  have h1 : 0 < 1 + y ^ 2 := by positivity
+  rw [Real.norm_of_nonneg (by positivity), ← div_eq_mul_inv, le_div_iff₀ h1]
+  have h2 : 1 + y ^ 2 ≤ (1 + |y|) ^ 2 := by nlinarith [sq_abs y]
+  have h3 := Real.pow_div_factorial_le_exp (x := c * (1 + |y|)) (by positivity) (n + 2)
+  have h4 : Real.exp (c * (1 + |y|)) = Real.exp c * Real.exp (c * |y|) := by
+    rw [← Real.exp_add]; ring_nf
+  have h5 : Real.exp (-(c * |y|)) * Real.exp (c * |y|) = 1 := by
+    rw [← Real.exp_add]; simp
+  rw [h4, div_le_iff₀ (by positivity), mul_pow] at h3
+  calc (1 + |y|) ^ n * Real.exp (-(c * |y|)) * (1 + y ^ 2)
+      ≤ (1 + |y|) ^ n * Real.exp (-(c * |y|)) * (1 + |y|) ^ 2 := by gcongr
+    _ = (1 + |y|) ^ (n + 2) * Real.exp (-(c * |y|)) := by ring
+    _ ≤ C := by
+      rw [show C = ((n + 2).factorial : ℝ) * Real.exp c / c ^ (n + 2) from rfl,
+        le_div_iff₀ (by positivity)]
+      have h6 : 0 < Real.exp (-(c * |y|)) := Real.exp_pos _
+      calc (1 + |y|) ^ (n + 2) * Real.exp (-(c * |y|)) * c ^ (n + 2)
+          = c ^ (n + 2) * (1 + |y|) ^ (n + 2) * Real.exp (-(c * |y|)) := by ring
+        _ ≤ Real.exp c * Real.exp (c * |y|) * ((n + 2).factorial : ℝ) *
+            Real.exp (-(c * |y|)) := by gcongr
+        _ = ((n + 2).factorial : ℝ) * Real.exp c := by
+          rw [mul_assoc (Real.exp c * _), mul_comm _ (Real.exp (-(c * |y|))), ← mul_assoc,
+            mul_assoc (Real.exp c), mul_comm (Real.exp (c * |y|)), h5]
+          ring

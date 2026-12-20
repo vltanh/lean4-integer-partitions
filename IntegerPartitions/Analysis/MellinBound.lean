@@ -7,6 +7,9 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 * `norm_mellin_le_of_re_mem_Icc`: if the Mellin transform of `f` converges at `a` and at `b`, it is
   bounded on the strip `a ≤ Re s ≤ b`, by the sum of the integrals of `|t^{a-1} f(t)|` and
   `|t^{b-1} f(t)|`.
+* `MeasureTheory.integrable_tsum_of_summable_integral_norm`: a series of integrable functions
+  whose integrals of norms are summable is integrable (Mathlib's
+  `MeasureTheory.hasSum_integral_of_summable_integral_norm` computes its integral).
 * `exists_norm_completedRiemannZeta₀_le`: the entire function `Λ₀` that differs from the completed
   zeta function `Λ(s) = π^{-s/2} Γ(s/2) ζ(s)` by `-1/s - 1/(1 - s)` is bounded on every vertical
   strip, being half the Mellin transform at `s/2` of a function that decays rapidly at `0` and at
@@ -17,6 +20,29 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 @[expose] public section
 
 open Set MeasureTheory Filter
+open scoped ENNReal
+
+/-- **A series of integrable functions** whose integrals of norms are summable is integrable,
+when it is measurable. -/
+theorem MeasureTheory.integrable_tsum_of_summable_integral_norm {α E ι : Type*}
+    [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E] [Countable ι] {F : ι → α → E}
+    (hF_int : ∀ i, Integrable (F i) μ) (hF_sum : Summable fun i ↦ ∫ a, ‖F i a‖ ∂μ)
+    (hmeas : AEStronglyMeasurable (fun a ↦ ∑' i, F i a) μ) :
+    Integrable (fun a ↦ ∑' i, F i a) μ := by
+  have (i : ι) : ∫⁻ a, ‖F i a‖ₑ ∂μ = ‖∫ a, ‖F i a‖ ∂μ‖ₑ := by
+    dsimp [eNorm]
+    rw [lintegral_coe_eq_integral _ (hF_int i).norm, ENNReal.coe_nnreal_eq, coe_nnNorm,
+      Real.norm_of_nonneg (integral_nonneg (fun a ↦ norm_nonneg (F i a)))]
+    simp only [coe_nnNorm]
+  have hlin : ∑' i, ∫⁻ a, ‖F i a‖ₑ ∂μ ≠ ∞ := by
+    rw [funext this]
+    exact ENNReal.tsum_coe_ne_top_iff_summable.2 <| NNReal.summable_coe.1 hF_sum.abs
+  refine ⟨hmeas, ?_⟩
+  calc ∫⁻ a, ‖∑' i, F i a‖ₑ ∂μ ≤ ∫⁻ a, ∑' i, ‖F i a‖ₑ ∂μ :=
+        lintegral_mono fun a ↦ eNorm_tsum_le_tsum_eNorm
+    _ = ∑' i, ∫⁻ a, ‖F i a‖ₑ ∂μ :=
+        lintegral_tsum fun i ↦ (hF_int i).aestronglyMeasurable.eNorm
+    _ < ∞ := hlin.lt_top
 
 /-- **A Mellin transform is bounded on vertical strips** inside its domain of convergence:
 for `a ≤ Re s ≤ b`, `|M f (s)| ≤ ∫ |t^{a-1} f(t)| dt + ∫ |t^{b-1} f(t)| dt`. -/
