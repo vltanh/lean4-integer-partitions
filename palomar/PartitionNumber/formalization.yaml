@@ -14,7 +14,7 @@ project:
 
     The asymptotic formula is proved by the saddle point method of Flajolet and Sedgewick
     ("Analytic Combinatorics", Section VIII.6), with Mathlib's transformation of Dedekind's eta
-    function on the central arc and the bound (4.8) of Brassesco and Meyroneinc off it.
+    function on the central arc and off it.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -38,20 +38,9 @@ sources:
       Section VIII.6, Example VIII.8 and Proposition VIII.6: the saddle point proof of the
       Hardy-Ramanujan formula, with Euler's product (61), the approximate saddle point of (65),
       the expansion (67) at the leading order and the modular transformation (70), which is
-      taken from Mathlib's transformation of Dedekind's eta function. The bound off the central
-      arc, which the book only sketches, is taken from Brassesco and Meyroneinc.
-    author_endorsement: "not-contacted"
-  - title: "An expansion for the number of partitions of an integer"
-    authors:
-      - "S. Brassesco"
-      - "A. Meyroneinc"
-    id: "Ramanujan J. 51 (2020), 563-592"
-    type: "paper"
-    location: "https://doi.org/10.1007/s11139-019-00163-y"
-    relationship: "formalizes"
-    note: >-
-      The bound (4.8) on the generating function off the central arc, by its argument: in the
-      exp-log form of the generating function, each term has real part at most its value at |z|.
+      taken from Mathlib's transformation of Dedekind's eta function; the bound off the central
+      arc is their step (ii), from (70), |P(z')| <= P(|z'|) and the upper half of (63). The
+      elementary bound is their saddle-point bound, (63) and (66).
     author_endorsement: "not-contacted"
   - title: "Asymptotic formulae in combinatory analysis"
     authors:
@@ -62,9 +51,11 @@ sources:
     location: "https://doi.org/10.1112/plms/s2-17.1.75"
     relationship: "background"
     note: >-
-      The formula (1.41), which isEquivalent_partitionNumber states. Their proof, by the Farey
-      dissection, needs the multiplier system of the eta function on all of SL_2(Z) and is not
-      followed; the proof is that of Flajolet and Sedgewick.
+      The formula (1.41), which isEquivalent_partitionNumber states. They obtain it from their main
+      theorem, proved by the Farey dissection with the transformations of the generating function
+      at the rational points (Lemmas 4.31 and 4.32); that proof is not followed, and (1.41) is
+      proved by the argument of Flajolet and Sedgewick, from Cauchy's integral and the functional
+      relation (1.42), which Hardy and Ramanujan name in their Section 1.4.
     author_endorsement: "not-contacted"
 
 related_formalizations:
@@ -160,19 +151,19 @@ fidelity:
     Proofs. Euler's recurrence is the coefficient of X^m in (sum p(n) X^n) prod (1 - X^k) = 1,
     with Mathlib's pentagonal number theorem and Mathlib's generating function of partitions with
     restricted parts, every part allowed; no source's proof is followed. The elementary bound
-    log p(m) <= pi (2m/3)^(1/2) is stated in this form by none of the sources read; it is proved by
-    the generating-function argument (p(m) x^m <= prod (1 - x^k)^(-1) and
-    log prod (1 - x^k)^(-1) <= (pi^2/6) x/(1 - x) at x = e^(-t), t = pi/(6m)^(1/2)), for which
-    Apostol's "Introduction to Analytic Number Theory", Theorem 14.5, is the usual reference, not
-    read. The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, with these
-    departures: the circle has radius e^(-pi/(6n)^(1/2)), the saddle point of the main part of
-    (67), instead of 1 - pi/(6n)^(1/2); the modular transformation (70) is taken from Mathlib's
-    transformation of Dedekind's eta function at tau = iz/(2 pi); the bound off the central arc,
-    which the book only sketches near z = -1 through the transformations at the other roots of
-    unity (which need the eta multiplier system that Mathlib lacks), is the bound (4.8) of
-    Brassesco and Meyroneinc, by their argument; the Gaussian approximation of the central
-    integral is taken by dominated convergence in the scaled variable. Hardy and Ramanujan's own
-    proof of (1.41), from their main theorem, is not followed.
+    log p(m) <= pi (2m/3)^(1/2) is Flajolet and Sedgewick's saddle-point bound (66), which they
+    state with a factor 1 + o(1) in the exponent at x = 1 - pi/(6m)^(1/2); by their argument
+    (p(m) x^m <= prod (1 - x^k)^(-1) and the upper half of (63),
+    log prod (1 - x^k)^(-1) <= (pi^2/6) x/(1 - x)) at x = e^(-t), t = pi/(6m)^(1/2), where it holds
+    with no o(1). The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, with this
+    departure: the circle has radius e^(-pi/(6n)^(1/2)), the saddle point of the main part of
+    (67), instead of 1 - pi/(6n)^(1/2). The modular transformation (70) is taken from Mathlib's
+    transformation of Dedekind's eta function at tau = iz/(2 pi). The bound off the central arc is
+    their step (ii), which they write out for z -> -1, bounding P(|z'|) by (68), and state to
+    extend to an arbitrary angle with no major difficulty; it is extended to every angle with the
+    upper half of their (63) for P(|z'|), since (68) is an asymptotic as |z'| -> 1 while |z'| tends
+    to 0 near the central arc. Hardy and Ramanujan's own proof of (1.41), from their main theorem,
+    is not followed.
 
 review:
   status: "agent-reviewed"
@@ -205,13 +196,13 @@ alignment:
       status: "proved"
       note: >-
         The sum over the positive k alone does not give p(m) (it fails at m = 2).
-    - source: "the elementary bound (Apostol, Theorem 14.5, not read)"
+    - source: "Flajolet and Sedgewick, (66), without the o(1)"
       lean: "PartitionNumberChallenge.partitionNumber_le_exp"
       module: "PartitionNumber.Challenge"
       status: "proved"
       note: >-
         p(m) <= exp(pi (2m/3)^(1/2)) for every m.
-    - source: "the elementary bound (Apostol, Theorem 14.5, not read)"
+    - source: "Flajolet and Sedgewick, (66), without the o(1)"
       lean: "PartitionNumberChallenge.log_partitionNumber_le"
       module: "PartitionNumber.Challenge"
       status: "proved"

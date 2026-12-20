@@ -2,9 +2,6 @@
 
 Works cited in the README, in [SHORTER_PROOFS.md](SHORTER_PROOFS.md) and in the module docstrings.
 
-- T. M. Apostol, *Introduction to Analytic Number Theory*, Undergraduate Texts in Mathematics,
-  Springer (1976), Theorem 14.5 (an upper bound for `p(n)`).
-  https://doi.org/10.1007/978-1-4757-5579-4
 - L. Báez-Duarte, *Hardy–Ramanujan's asymptotic formula for partitions and the central limit
   theorem*, Adv. Math. 125 (1997) 114–120. https://doi.org/10.1006/aima.1997.1599
 - S. Brassesco, A. Meyroneinc, *An expansion for the number of partitions of an integer*, Ramanujan

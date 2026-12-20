@@ -4,25 +4,37 @@ public import IntegerPartitions.HardyRamanujan.Central
 
 /-! # The tails of the saddle-point integral for `p(n)`
 
-Off the central arc, `n^{-7/10} = θ₀ ≤ |θ| ≤ π`, the bound off the real axis
-(`Nat.HardyRamanujan.norm_genFun_exp_le`, `Nat.HardyRamanujan.le_concentration`) gives
+Flajolet and Sedgewick bound `P` off the central arc by the modular transformation (70) (their
+step (ii) of Example VIII.8): at `z = t + iθ`, `Re z = t > 0`,
 
-`|P(e^{-(t+iθ)}) e^{n(t+iθ)}| ≤ P(e^{-t}) exp(-e^{-t} θ₀²/(π² t³)) e^{nt}`,
+`P(e^{-z}) = √(z/2π) exp(π²/(6z) - z/24) P(z')`, `z' = e^{-4π²/z}`,
 
-and `θ₀²/t³ = 6√6 n^{1/10}/π³`. With the modular transformation on the real axis,
-`P(e^{-t}) ≤ √(t/2π) e^{nt} P(e^{-2π})`, the tails are `O(n^{3/4} exp(-c n^{1/10}))` times
-`e^{π√(2n/3)}/n`: exponentially small against the main term, as Flajolet and Sedgewick require
-of the non-central region (Section VIII.6, (ii); Example VIII.7, (44)).
+and `|P(z')| ≤ P(|z'|)`, where `|z'| = e^{-A}`, `A = 4π²t/(t² + θ²)`. They write the case
+`z → -1` out, bound `P(|z'|)` there by (68), and state that the extension to an arbitrary angle
+presents no major difficulty. The extension is made here at every angle with the upper half of
+their (63), `log P(x) ≤ (π²/6) x/(1 - x)` (`Nat.HardyRamanujan.genFun_le_exp`), in place of (68),
+which is an asymptotic as `|z'| → 1` while `|z'|` tends to `0` near the central arc:
+`log P(e^{-A}) ≤ (π²/6)/(e^A - 1) ≤ π²/(6A)`. With `N = π²/(6t) = nt`, `s = t² + θ²` and
+`θ₀ = n^{-7/10} ≤ |θ| ≤ π` this gives
+
+`|P(e^{-z}) e^{nz}| ≤ exp(N t²/s + s/(24t) + N) ≤ exp(2N - π²θ₀²/(24t³) + t/12)`,
+
+the deficit against `e^{2N}` being at least `N θ₀²/(2t²)` for `|θ| ≤ t` and `N/2` for `|θ| ≥ t`.
+As `θ₀²/t³ = 6√6 n^{1/10}/π³`, the tails are `O(n exp(-c n^{1/10}))` times
+`e^{π√(2n/3)}/n`, so they are negligible against the main term, as Flajolet and Sedgewick require
+of the non-central region.
 
 ## Main statements
 
+* `Nat.HardyRamanujan.norm_genFun_exp_le_modular`: the bound on `|P|` off the real axis from
+  (70).
 * `Nat.HardyRamanujan.norm_integral_tail_le`: the two tails are at most `π T_n` each.
 * `Nat.HardyRamanujan.tendsto_tailBound_div`: `T_n / (e^{π√(2n/3)}/(4√3 n)) → 0`.
 
 ## References
 
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
-  Section VIII.6 and Example VIII.7.
+  Section VIII.6, (63), (70) and Example VIII.8, (ii).
 -/
 
 @[expose] public section
@@ -32,28 +44,148 @@ open scoped Real
 
 namespace Nat.HardyRamanujan
 
-/-- The bound `T_n = P(e^{-t}) exp(-e^{-t} θ₀²/(π² t³)) e^{nt}` on the integrand off the
-central arc. -/
+/-- `|√w| = √|w|`. -/
+theorem norm_sqrt (w : ℂ) : ‖Complex.sqrt w‖ = √‖w‖ := by
+  rw [Complex.sqrt, show (2⁻¹ : ℂ) = ((2 : ℕ) : ℂ)⁻¹ by norm_num, norm_cpow_inv_nat,
+    Real.sqrt_eq_rpow]
+  norm_num
+
+/-- **Flajolet and Sedgewick's bound off the real axis**, from the modular transformation (70):
+at `z = t + iθ`, `t > 0`, with `s = t² + θ²`,
+`|P(e^{-z})| ≤ √(√s/(2π)) exp(π²t/(6s) - t/24 + s/(24t))`. By (70),
+`P(e^{-z}) = √(z/2π) exp(π²/(6z) - z/24) P(z')` with `|z'| = e^{-A}`, `A = 4π²t/s`; then
+`|P(z')| ≤ P(|z'|)`, and the upper half of (63) gives
+`log P(e^{-A}) ≤ (π²/6)/(e^A - 1) ≤ π²/(6A) = s/(24t)`. -/
+theorem norm_genFun_exp_le_modular {t θ : ℝ} (ht : 0 < t) :
+    ‖genFun (cexp (-(t + θ * I)))‖ ≤
+      √(√(t ^ 2 + θ ^ 2) / (2 * π)) *
+        Real.exp (π ^ 2 * t / (6 * (t ^ 2 + θ ^ 2)) - t / 24 + (t ^ 2 + θ ^ 2) / (24 * t)) := by
+  set z : ℂ := t + θ * I with hz
+  have hzre : z.re = t := by simp [hz]
+  have hzim : z.im = θ := by simp [hz]
+  have hs : 0 < t ^ 2 + θ ^ 2 := by positivity
+  have hnormsq : normSq z = t ^ 2 + θ ^ 2 := by rw [normSq_apply, hzre, hzim]; ring
+  have hnorm : ‖z‖ = √(t ^ 2 + θ ^ 2) := by rw [← hnormsq, Complex.norm_def]
+  have hπ := Real.pi_pos
+  rw [genFun_exp_neg (by rw [hzre]; exact ht), norm_mul, norm_mul]
+  have h1 : ‖Complex.sqrt (z / (2 * π))‖ = √(√(t ^ 2 + θ ^ 2) / (2 * π)) := by
+    rw [norm_sqrt, norm_div, hnorm, norm_mul, Complex.norm_two, Complex.norm_real,
+      Real.norm_of_nonneg hπ.le]
+  have hπre : ((π : ℂ) ^ 2).re = π ^ 2 := by rw [← ofReal_pow, ofReal_re]
+  have hπim : ((π : ℂ) ^ 2).im = 0 := by rw [← ofReal_pow, ofReal_im]
+  have h2 : ‖cexp (π ^ 2 / (6 * z) - z / 24)‖ =
+      Real.exp (π ^ 2 * t / (6 * (t ^ 2 + θ ^ 2)) - t / 24) := by
+    rw [Complex.norm_exp]
+    congr 1
+    simp [div_re, normSq_apply, hz, hπre, hπim]
+    field_simp
+  set A := 4 * π ^ 2 * t / (t ^ 2 + θ ^ 2) with hA
+  have hA0 : 0 < A := by positivity
+  have h3 : ‖cexp (-(4 * π ^ 2 / z))‖ = Real.exp (-A) := by
+    rw [Complex.norm_exp]
+    congr 1
+    simp [div_re, normSq_apply, hz, hA, hπre, hπim]
+    field_simp
+  have hx1 : Real.exp (-A) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have h4 : ‖genFun (cexp (-(4 * π ^ 2 / z)))‖ ≤ Real.exp ((t ^ 2 + θ ^ 2) / (24 * t)) := by
+    refine (norm_genFun_le (by rw [h3]; exact hx1)).trans ?_
+    rw [h3]
+    refine (genFun_le_exp (Real.exp_pos _).le hx1).trans (Real.exp_le_exp.2 ?_)
+    have hle : Real.exp (-A) / (1 - Real.exp (-A)) ≤ 1 / A := by
+      rw [div_le_div_iff₀ (by linarith) hA0, one_mul]
+      have h := Real.add_one_le_exp A
+      have hxe : Real.exp (-A) * Real.exp A = 1 := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      nlinarith [Real.exp_pos (-A)]
+    calc π ^ 2 / 6 * (Real.exp (-A) / (1 - Real.exp (-A))) ≤ π ^ 2 / 6 * (1 / A) := by gcongr
+      _ = (t ^ 2 + θ ^ 2) / (24 * t) := by rw [hA]; field_simp; ring
+  rw [h1, h2, Real.exp_add, ← mul_assoc]
+  gcongr
+
+/-- The exponent of the bound off the central arc: for `θ₀ ≤ |θ| ≤ π`, `0 < θ₀ ≤ t` and
+`π² = 6tN`, `π²t/(6s) + s/(24t) + N ≤ 2N - π²θ₀²/(24t³) + t/12`, `s = t² + θ²`. For `|θ| ≤ t`,
+`s ≤ 2t²` and `θ² ≥ θ₀²`; for `|θ| ≥ t`, `s ≤ 2θ²` and `s ≤ t² + π²`. -/
+theorem exponent_le {t N θ₀ θ : ℝ} (ht : 0 < t) (hN : 0 < N) (hπN : π ^ 2 = 6 * t * N)
+    (hθ₀t : θ₀ ≤ t) (hθ₀ : 0 < θ₀) (h1 : θ₀ ≤ |θ|) (h2 : |θ| ≤ π) :
+    π ^ 2 * t / (6 * (t ^ 2 + θ ^ 2)) + (t ^ 2 + θ ^ 2) / (24 * t) + N ≤
+      2 * N - π ^ 2 * θ₀ ^ 2 / (24 * t ^ 3) + t / 12 := by
+  set s := t ^ 2 + θ ^ 2 with hs
+  have hs0 : 0 < s := by positivity
+  have hθ0 : θ₀ ^ 2 ≤ θ ^ 2 := by rw [← sq_abs θ]; exact pow_le_pow_left₀ hθ₀.le h1 2
+  have hθπ : θ ^ 2 ≤ π ^ 2 := by rw [← sq_abs θ]; exact pow_le_pow_left₀ (abs_nonneg θ) h2 2
+  have hθ₀t2 : θ₀ ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ hθ₀.le hθ₀t 2
+  rw [hπN]
+  have key : t * s ^ 2 ≤ 24 * t ^ 2 * N * θ ^ 2 - 6 * s * N * θ₀ ^ 2 + 2 * t ^ 3 * s := by
+    rcases le_total (θ ^ 2) (t ^ 2) with hc | hc
+    · have hs2 : s ≤ 2 * t ^ 2 := by rw [hs]; linarith
+      have k1 : t * s ^ 2 ≤ 2 * t ^ 3 * s := by
+        have := mul_le_mul_of_nonneg_left hs2 (mul_pos ht hs0).le
+        linarith [show t * s * (2 * t ^ 2) = 2 * t ^ 3 * s by ring,
+          show t * s * s = t * s ^ 2 by ring]
+      have a1 : 6 * s * N * θ₀ ^ 2 ≤ 6 * (2 * t ^ 2) * N * θ₀ ^ 2 := by gcongr
+      have a2 : 6 * (2 * t ^ 2) * N * θ₀ ^ 2 ≤ 6 * (2 * t ^ 2) * N * θ ^ 2 := by gcongr
+      have a3 : 0 ≤ t ^ 2 * N * θ ^ 2 := by positivity
+      linarith
+    · have hs2 : s ≤ 2 * θ ^ 2 := by rw [hs]; linarith
+      have hs3 : s ≤ t ^ 2 + 6 * t * N := by rw [hs]; linarith
+      have k1 : t * s ^ 2 ≤ t * s * (t ^ 2 + 6 * t * N) := by
+        have := mul_le_mul_of_nonneg_left hs3 (mul_pos ht hs0).le; nlinarith
+      have k2 : 12 * t ^ 2 * N * s ≤ 24 * t ^ 2 * N * θ ^ 2 := by
+        nlinarith [mul_pos (mul_pos ht ht) hN]
+      have k3 : 6 * s * N * θ₀ ^ 2 ≤ 6 * s * N * t ^ 2 := by nlinarith [mul_pos hs0 hN]
+      nlinarith [mul_pos (pow_pos ht 3) hs0]
+  rw [← sub_nonneg]
+  have e : 2 * N - 6 * t * N * θ₀ ^ 2 / (24 * t ^ 3) + t / 12 -
+      (6 * t * N * t / (6 * s) + s / (24 * t) + N) =
+      (24 * t ^ 2 * N * θ ^ 2 - 6 * s * N * θ₀ ^ 2 + 2 * t ^ 3 * s - t * s ^ 2) /
+        (24 * t ^ 2 * s) := by
+    rw [hs]; field_simp; ring
+  rw [e]
+  exact div_nonneg (by linarith) (by positivity)
+
+/-- The bound `T_n = exp(2N - π²θ₀²/(24t³) + t/12)` on the integrand off the central arc. -/
 noncomputable def tailBound (n : ℕ) : ℝ :=
-  genFun (Real.exp (-saddle n)) *
-    Real.exp (-(Real.exp (-saddle n) * centralAngle n ^ 2 / (π ^ 2 * saddle n ^ 3))) *
-    Real.exp (n * saddle n)
+  Real.exp (2 * saddleN n - π ^ 2 * centralAngle n ^ 2 / (24 * saddle n ^ 3) + saddle n / 12)
 
 variable {n : ℕ}
 
+/-- **The bound off the central arc** (Flajolet and Sedgewick, Example VIII.8, (ii)): for
+`θ₀ ≤ |θ| ≤ π`, `|P(e^{-(t+iθ)}) e^{n(t+iθ)}| ≤ T_n`, from `norm_genFun_exp_le_modular`, with
+`√(√s/(2π)) ≤ 1` and `e^{-t/24} ≤ 1`, and `exponent_le`. -/
 theorem norm_circleIntegrand_le_tailBound (hn : 0 < n) {θ : ℝ} (h1 : centralAngle n ≤ |θ|)
     (h2 : |θ| ≤ π) :
     ‖genFun (cexp (-(saddle n + θ * I))) * cexp (n * (saddle n + θ * I))‖ ≤ tailBound n := by
   have ht := saddle_pos hn
-  have hP := genFun_pos (Real.exp_pos (-saddle n)).le (Real.exp_lt_one_iff.2 (by linarith))
-  rw [norm_mul, tailBound]
+  have htπ := saddle_le_pi hn
+  have hπ := Real.pi_pos
+  rw [norm_mul]
   have hexp : ‖cexp (n * (saddle n + θ * I))‖ = Real.exp (n * saddle n) := by
     rw [norm_exp]
     simp
   rw [hexp]
-  refine mul_le_mul_of_nonneg_right ((norm_genFun_exp_le ht θ).trans ?_) (Real.exp_pos _).le
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (neg_le_neg ?_)) hP.le
-  exact le_concentration ht (centralAngle_pos hn) (centralAngle_le_saddle hn) h1 h2
+  set s := saddle n ^ 2 + θ ^ 2 with hs
+  have hθπ : θ ^ 2 ≤ π ^ 2 := by rw [← sq_abs θ]; exact pow_le_pow_left₀ (abs_nonneg θ) h2 2
+  have hsq : √(√s / (2 * π)) ≤ 1 := by
+    have hs4 : √s ≤ 2 * π := by
+      rw [Real.sqrt_le_left (by positivity)]
+      have := pow_le_pow_left₀ (saddle_pos hn).le htπ 2
+      nlinarith
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_le_sqrt ((div_le_one (by positivity)).2 hs4)
+  calc ‖genFun (cexp (-(saddle n + θ * I)))‖ * Real.exp (n * saddle n)
+      ≤ (√(√s / (2 * π)) * Real.exp (π ^ 2 * saddle n / (6 * s) - saddle n / 24 +
+          s / (24 * saddle n))) * Real.exp (n * saddle n) := by
+        gcongr
+        exact norm_genFun_exp_le_modular ht
+    _ ≤ (1 * Real.exp (π ^ 2 * saddle n / (6 * s) + s / (24 * saddle n))) *
+          Real.exp (n * saddle n) := by
+        gcongr
+        linarith
+    _ = Real.exp (π ^ 2 * saddle n / (6 * s) + s / (24 * saddle n) + saddleN n) := by
+        rw [one_mul, ← Real.exp_add, saddleN]
+    _ ≤ tailBound n :=
+        Real.exp_le_exp.2 (exponent_le ht (saddleN_pos hn) (pi_sq_eq_saddle_mul_saddleN hn)
+          (centralAngle_le_saddle hn) (centralAngle_pos hn) h1 h2)
 
 theorem norm_integral_tail_le (hn : 0 < n) :
     ‖∫ θ in centralAngle n..π,
@@ -63,11 +195,7 @@ theorem norm_integral_tail_le (hn : 0 < n) :
       := by
   have hθπ : centralAngle n ≤ π := (centralAngle_le_saddle hn).trans (saddle_le_pi hn)
   have hθ0 := centralAngle_pos hn
-  have hT : 0 ≤ tailBound n := by
-    have := genFun_pos (Real.exp_pos (-saddle n)).le
-      (Real.exp_lt_one_iff.2 (by linarith [saddle_pos hn]))
-    unfold tailBound
-    positivity
+  have hT : 0 ≤ tailBound n := (Real.exp_pos _).le
   constructor
   · refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := tailBound n)
       fun θ hθ ↦ ?_).trans ?_
@@ -88,49 +216,21 @@ theorem norm_integral_tail_le (hn : 0 < n) :
       gcongr
       linarith
 
-/-- `n √t = √(π/√6) n^{3/4}`, with `n^{3/4} = (n^{1/10})^{15/2}`. -/
-private theorem natCast_mul_sqrt_saddle (hn : 0 < n) :
-    n * √(saddle n) = √(π / √6) * tenthRoot n ^ (15 / 2 : ℝ) := by
-  have hw := tenthRoot_pos hn
-  have h52 : √(tenthRoot n ^ 5) = tenthRoot n ^ (5 / 2 : ℝ) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hw.le]
-    norm_num
-  have hsum : tenthRoot n ^ (15 / 2 : ℝ) * tenthRoot n ^ (5 / 2 : ℝ) = n := by
-    rw [← Real.rpow_add hw, ← tenthRoot_pow_ten n, ← Real.rpow_natCast]
-    norm_num
-  have h52pos : 0 < tenthRoot n ^ (5 / 2 : ℝ) := Real.rpow_pos_of_pos hw _
-  rw [saddle_eq, sqrt_natCast_eq_tenthRoot, Real.sqrt_div' _ (by positivity), h52]
-  rw [← hsum]
-  field_simp
-
-/-- `θ₀²/t³ = 6√6 n^{1/10}/π³`. -/
-private theorem centralAngle_sq_div (hn : 0 < n) :
-    centralAngle n ^ 2 / saddle n ^ 3 = 6 * √6 * tenthRoot n / π ^ 3 := by
-  have hw := tenthRoot_pos hn
-  have h6 : (√6) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
-  rw [centralAngle_eq_tenthRoot, saddle_eq, sqrt_natCast_eq_tenthRoot]
-  have : (0 : ℝ) < √6 := by positivity
-  field_simp
-  linear_combination h6
-
-/-- **The tails are negligible**: `T_n / (e^{π√(2n/3)}/(4√3 n)) → 0`. -/
+/-- **The tails are negligible**: `T_n / (e^{π√(2n/3)}/(4√3 n)) → 0`. The ratio is
+`4√3 n e^{t/12} exp(-π²θ₀²/(24t³))`, and `π²θ₀²/(24t³) = (√6/(4π)) n^{1/10}`. -/
 theorem tendsto_tailBound_div :
     Tendsto (fun n ↦ tailBound n / (Real.exp (π * √(2 * n / 3)) / (4 * √3 * n))) atTop
       (𝓝 0) := by
-  set G := genFun (Real.exp (-(2 * π))) with hG
-  set a := Real.exp (-π) * (6 * √6 / π ^ 3) / π ^ 2 with ha
+  set a := √6 / (4 * π) with ha
   have hπ := Real.pi_pos
   have ha0 : 0 < a := by positivity
-  have hG0 : 0 < G := genFun_pos (Real.exp_pos _).le (Real.exp_lt_one_iff.2 (by linarith))
-  set K := 4 * √3 / √(2 * π) * G * √(π / √6) with hK
-  have hlim : Tendsto (fun n ↦ K * (tenthRoot n ^ (15 / 2 : ℝ) * Real.exp (-a * tenthRoot n)))
+  set K := 4 * √3 * Real.exp (π / 12) with hK
+  have hlim : Tendsto (fun n ↦ K * (tenthRoot n ^ (10 : ℝ) * Real.exp (-a * tenthRoot n)))
       atTop (𝓝 0) := by
-    simpa using ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (15 / 2) a ha0).comp
+    simpa using ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 10 a ha0).comp
       tendsto_tenthRoot).const_mul K
   refine squeeze_zero' ?_ ?_ hlim
   · filter_upwards [eventually_gt_atTop 0] with n hn
-    have := genFun_pos (Real.exp_pos (-saddle n)).le
-      (Real.exp_lt_one_iff.2 (by linarith [saddle_pos hn]))
     have : (0 : ℝ) < n := by exact_mod_cast hn
     unfold tailBound
     positivity
@@ -138,64 +238,29 @@ theorem tendsto_tailBound_div :
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have ht := saddle_pos hn
   have htπ := saddle_le_pi hn
-  -- `P(e^{-t}) ≤ √(t/2π) e^{nt} P(e^{-2π})`
-  have hP : genFun (Real.exp (-saddle n)) ≤
-      √(saddle n / (2 * π)) * Real.exp (n * saddle n) * G := by
-    rw [genFun_exp_neg_real ht]
-    have h1 : Real.exp (π ^ 2 / (6 * saddle n) - saddle n / 24) ≤ Real.exp (n * saddle n) := by
-      gcongr
-      have : π ^ 2 / (6 * saddle n) = n * saddle n := by
-        rw [pi_sq_eq_saddle_mul_saddleN hn, saddleN]
+  have hw := tenthRoot_pos hn
+  have hκ : π ^ 2 * centralAngle n ^ 2 / (24 * saddle n ^ 3) = a * tenthRoot n := by
+    have h := centralAngle_sq_div hn
+    rw [show π ^ 2 * centralAngle n ^ 2 / (24 * saddle n ^ 3) =
+      π ^ 2 / 24 * (centralAngle n ^ 2 / saddle n ^ 3) by ring, h, ha]
+    field_simp
+    ring
+  have hn10 : tenthRoot n ^ (10 : ℝ) = n := by
+    rw [show (10 : ℝ) = ((10 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, tenthRoot_pow_ten]
+  have hexp2 : Real.exp (π * √(2 * n / 3)) = Real.exp (2 * saddleN n) := by
+    rw [two_mul_saddleN]
+  rw [hexp2, tailBound, hκ, hn10]
+  have h3 : (0 : ℝ) < √3 := by positivity
+  have he : Real.exp (saddle n / 12) ≤ Real.exp (π / 12) := by gcongr
+  calc Real.exp (2 * saddleN n - a * tenthRoot n + saddle n / 12) /
+        (Real.exp (2 * saddleN n) / (4 * √3 * n))
+      = 4 * √3 * Real.exp (saddle n / 12) * (n * Real.exp (-a * tenthRoot n)) := by
+        rw [show 2 * saddleN n - a * tenthRoot n + saddle n / 12 =
+          2 * saddleN n + (-a * tenthRoot n + saddle n / 12) by ring, Real.exp_add,
+          Real.exp_add]
         field_simp
-      linarith [this, ht]
-    have h2 : genFun (Real.exp (-(4 * π ^ 2 / saddle n))) ≤ G := by
-      refine genFun_le_genFun (Real.exp_pos _).le ?_ (Real.exp_lt_one_iff.2 (by linarith))
-      gcongr
-      rw [le_div_iff₀ ht]
-      nlinarith
-    have h3 := genFun_pos (Real.exp_pos (-(4 * π ^ 2 / saddle n))).le
-      (Real.exp_lt_one_iff.2 (by
-        have : 0 < 4 * π ^ 2 / saddle n := by positivity
-        linarith))
-    gcongr
-  -- `exp(-e^{-t} θ₀²/(π² t³)) ≤ exp(-a n^{1/10})`
-  have hD : Real.exp (-(Real.exp (-saddle n) * centralAngle n ^ 2 / (π ^ 2 * saddle n ^ 3))) ≤
-      Real.exp (-a * tenthRoot n) := by
-    have hκ : Real.exp (-saddle n) * centralAngle n ^ 2 / (π ^ 2 * saddle n ^ 3) =
-        Real.exp (-saddle n) * (6 * √6 * tenthRoot n / π ^ 3) / π ^ 2 := by
-      rw [← centralAngle_sq_div hn]
-      field_simp
-    have hw := tenthRoot_pos hn
-    have he : Real.exp (-π) ≤ Real.exp (-saddle n) := by gcongr
-    apply Real.exp_le_exp.2
-    rw [hκ, neg_mul, neg_le_neg_iff, ha,
-      show Real.exp (-π) * (6 * √6 / π ^ 3) / π ^ 2 * tenthRoot n =
-        Real.exp (-π) * (6 * √6 * tenthRoot n / π ^ 3) / π ^ 2 by ring]
-    gcongr
-  have hexp2 : Real.exp (π * √(2 * n / 3)) =
-      Real.exp (n * saddle n) * Real.exp (n * saddle n) := by
-    rw [← two_mul_saddleN, ← Real.exp_add, saddleN]
-    ring_nf
-  have hsq : (n : ℝ) * √(saddle n) = √(π / √6) * tenthRoot n ^ (15 / 2 : ℝ) :=
-    natCast_mul_sqrt_saddle hn
-  rw [hexp2]
-  unfold tailBound
-  have hsqrt : √(saddle n / (2 * π)) = √(saddle n) / √(2 * π) := Real.sqrt_div' _ (by positivity)
-  calc genFun (Real.exp (-saddle n)) *
-        Real.exp (-(Real.exp (-saddle n) * centralAngle n ^ 2 / (π ^ 2 * saddle n ^ 3))) *
-        Real.exp (n * saddle n) /
-        (Real.exp (n * saddle n) * Real.exp (n * saddle n) / (4 * √3 * n))
-      ≤ √(saddle n / (2 * π)) * Real.exp (n * saddle n) * G * Real.exp (-a * tenthRoot n) *
-          Real.exp (n * saddle n) /
-          (Real.exp (n * saddle n) * Real.exp (n * saddle n) / (4 * √3 * n)) := by
+    _ ≤ K * (n * Real.exp (-a * tenthRoot n)) := by
+        rw [hK]
         gcongr
-    _ = K * (n * √(saddle n) * Real.exp (-a * tenthRoot n)) / √(π / √6) := by
-        rw [hK, hsqrt]
-        have : 0 < √(π / √6) := by positivity
-        field_simp
-    _ = K * (tenthRoot n ^ (15 / 2 : ℝ) * Real.exp (-a * tenthRoot n)) := by
-        rw [hsq]
-        have : 0 < √(π / √6) := by positivity
-        field_simp
 
 end Nat.HardyRamanujan

@@ -23,9 +23,7 @@ Hardy–Ramanujan asymptotic formula `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`, af
 * [HR] G. H. Hardy, S. Ramanujan, *Asymptotic formulae in combinatory analysis*, Proc. London
   Math. Soc. (2) 17 (1918), 75-115: (1.41);
 * [FS] P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009:
-  Section VIII.6, (61), (67), (70), Example VIII.8 and Proposition VIII.6;
-* [BM] S. Brassesco, A. Meyroneinc, *An expansion for the number of partitions of an integer*,
-  Ramanujan J. 51 (2020), 563-592: (4.8).
+  Section VIII.6, (61), (63), (66), (67), (70), Example VIII.8 and Proposition VIII.6.
 
 ## Conventions
 
@@ -43,14 +41,15 @@ Hardy–Ramanujan asymptotic formula `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`, af
   `p(m) = ∑_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)` for `m ≥ 1`, as a finite sum over
   `0 < |k| ≤ m` and as a sum over all nonzero integers.
   `not_forall_partitionNumber_eq_sum_pentagonal_pos`: the sum over the positive `k` alone fails.
-* `partitionNumber_le_exp`, `log_partitionNumber_le`: `log p(m) ≤ π √(2m/3)` for every `m`.
+* `partitionNumber_le_exp`, `log_partitionNumber_le` ([FS, (66)] without its `o(1)`, by
+  [FS, (63)]): `log p(m) ≤ π √(2m/3)` for every `m`.
 * `hasSum_partitionNumber_mul_pow` ([FS, (61)]): `∑ p(m) x^m = ∏_{k ≥ 1} (1 - x^k)⁻¹` for
   `0 ≤ x < 1`.
 * `isEquivalent_tsum_partitionNumber_mul_exp` ([FS, (67)] up to `o(1)`, from the modular
   transformation [FS, (70)]):
   `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+`.
-* `isEquivalent_partitionNumber` ([HR, (1.41)], by the proof of [FS, Section VIII.6] with the bound
-  [BM, (4.8)] off the central arc): `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`.
+* `isEquivalent_partitionNumber` ([HR, (1.41)], by the proof of [FS, Section VIII.6]):
+  `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`.
 
 The definitions are copied word for word from `IntegerPartitions/Defs.lean` (kept in sync by
 `scripts/sync_challenge_defs.py`); the theorems are proved in

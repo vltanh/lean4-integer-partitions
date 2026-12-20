@@ -10,11 +10,12 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-! # The central arc of the saddle-point integral for `p(n)`
 
 Flajolet and Sedgewick's saddle-point analysis of `p(n)` (Section VIII.6, Example VIII.8)
-integrates `P(q) q^{-n-1}` over the circle `|q| = e^{-t}`, `t = π/√(6n)`, which is the saddle point
-of `π²/(6t) + nt`, the main part of `log P(e^{-t}) + nt` (their (65) and (67)). On the central arc
-`|θ| ≤ θ₀ = n^{-7/10}` (their choice, as in Example VIII.7), the modular transformation (70)
-gives `P(e^{-z})` exactly. With `N = π²/(6t) = nt`, `θ = c u`, `c = t/√N` and `s = u/√N`, so that
-`z = t + iθ = t(1 + is)`,
+integrates `P(q) q^{-n-1}` over the circle `|q| = 1 - π/√(6n)` (their (65)). The circle here is
+`|q| = e^{-t}`, `t = π/√(6n)`, the saddle point of `π²/(6t) + nt`, which is the main part of
+`log P(e^{-t}) + nt` by their (67) (a departure recorded in `Nat.isEquivalent_partitionNumber`).
+On the central arc `|θ| ≤ θ₀ = n^{-7/10}` (their choice, as in Example VIII.7), the modular
+transformation (70) gives `P(e^{-z})` exactly. With `N = π²/(6t) = nt`, `θ = c u`, `c = t/√N`
+and `s = u/√N`, so that `z = t + iθ = t(1 + is)`,
 
 `P(e^{-z}) e^{nz} = √(t/2π) e^{2N} · √(1 + is) exp(-u²/(1 + is)) e^{-z/24} P(e^{-4π²/z})`,
 
@@ -165,6 +166,16 @@ theorem centralAngle_le_saddle (hn : 0 < n) : centralAngle n ≤ saddle n := by
     le_div_iff₀ (by positivity)]
   have : tenthRoot n ^ 5 ≤ tenthRoot n ^ 7 := pow_le_pow_right₀ hw1 (by norm_num)
   nlinarith [pow_pos hw 5]
+
+/-- `θ₀²/t³ = 6√6 n^{1/10}/π³`. -/
+theorem centralAngle_sq_div (hn : 0 < n) :
+    centralAngle n ^ 2 / saddle n ^ 3 = 6 * √6 * tenthRoot n / π ^ 3 := by
+  have hw := tenthRoot_pos hn
+  have h6 : (√6) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  rw [centralAngle_eq_tenthRoot, saddle_eq, sqrt_natCast_eq_tenthRoot]
+  have : (0 : ℝ) < √6 := by positivity
+  field_simp
+  linear_combination h6
 
 theorem saddle_le_pi (hn : 0 < n) : saddle n ≤ π := by
   rw [saddle]

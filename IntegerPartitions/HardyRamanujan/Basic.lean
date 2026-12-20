@@ -19,11 +19,14 @@ Section VIII.6, Example VIII.8):
   on the unit disc;
 * `HardyRamanujan/Modular.lean`: the modular transformation
   `P(e^{-z}) = √(z/2π) exp(π²/(6z) - z/24) P(e^{-4π²/z})`, from Dedekind's eta function;
-* `HardyRamanujan/Circle.lean`: Cauchy's coefficient formula on the circle `|q| = e^{-t}`, and the
-  bound on `|P|` off the real axis;
+* `HardyRamanujan/Circle.lean`: Cauchy's coefficient formula on the circle `|q| = e^{-t}`;
 * `HardyRamanujan/Central.lean`: the central arc `|θ| ≤ n^{-7/10}`, `t = π/√(6n)`, where the
   integral tends to a Gaussian integral;
-* `HardyRamanujan/Tails.lean`: the rest of the circle, where the integral is negligible.
+* `HardyRamanujan/Tails.lean`: the rest of the circle, where Flajolet and Sedgewick's bound from
+  the modular transformation makes the integral negligible.
+
+`HardyRamanujan/Concentration.lean` holds another bound off the central arc, which this proof
+does not use.
 
 ## Main statements
 
@@ -40,8 +43,6 @@ Section VIII.6, Example VIII.8):
   Soc. (2) 17 (1918), 75-115.
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
   Section VIII.6.
-* S. Brassesco, A. Meyroneinc, *An expansion for the number of partitions of an integer*,
-  Ramanujan J. 51 (2020), 563-592.
 -/
 
 @[expose] public section
@@ -97,21 +98,23 @@ Section VIII.6, Example VIII.8 and Proposition VIII.6. Cauchy's coefficient form
 (`Nat.HardyRamanujan.integral_genFun_mul_exp`) writes `2π p(n)` as the integral of
 `P(e^{-(t+iθ)}) e^{n(t+iθ)}` over `|θ| ≤ π`, where `t = π/√(6n)` is the approximate saddle point
 of their (65). On the central arc `|θ| ≤ n^{-7/10}` the modular transformation (70) gives the
-central approximation, and the integral is `e^{π√(2n/3)}/(4√3 √π n)` times an integral that tends
-to the Gaussian integral `√π` (`Nat.HardyRamanujan.integral_central`,
+central approximation: the integral over the arc is `2√π e^{π√(2n/3)}/(4√3 n)` times an integral
+in the scaled variable `u = θ √(n/t)` that tends to the Gaussian integral `√π`, by dominated
+convergence (`Nat.HardyRamanujan.integral_central`,
 `Nat.HardyRamanujan.tendsto_integral_centralIntegrand`): the tails of the Gaussian are completed
-back. Off the central arc the integrand is exponentially smaller
-(`Nat.HardyRamanujan.tendsto_tailBound_div`).
+back. Off the central arc, Flajolet and Sedgewick's step (ii) bounds the integrand: the modular
+transformation (70) relates `P(e^{-z})` to `P(z')`, `z' = e^{-4π²/z}`, and `|P(z')| ≤ P(|z'|)`
+(`Nat.HardyRamanujan.norm_circleIntegrand_le_tailBound`), so that the integrand is exponentially
+smaller there (`Nat.HardyRamanujan.tendsto_tailBound_div`).
 
 Departure from the source: the circle has radius `e^{-π/√(6n)}`, the saddle point of the main
-part `π²/(6t) + nt` of (67), instead of `1 - π/√(6n)`. The bound off the central arc does not
-use the transformations of `P` at the other roots of unity, which Flajolet and Sedgewick only
-sketch (near `z = -1`) and which need the eta multiplier system on all of `SL₂(ℤ)`: it comes from
-the exp-log form (62), whose terms each have real part at most their value at `|z|`, and whose
-first factor `exp(z/(1-z))` decreases along the circle as in Example VIII.7
-(`Nat.HardyRamanujan.norm_genFun_exp_le`); this is the bound (4.8) of Brassesco and Meyroneinc
-(2020). The Gaussian approximation of the central integral is taken by dominated convergence in
-the scaled variable `u = θ √(n/t)`. -/
+part `π²/(6t) + nt` of (67), instead of `1 - π/√(6n)`.
+
+Completion of the source: Flajolet and Sedgewick write step (ii) out for `z → -1`, bounding
+`P(|z'|)` by (68), and state that the extension to an arbitrary angle presents no major
+difficulty. The extension is made at every angle with the upper half of their (63),
+`log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)` (`Nat.HardyRamanujan.norm_genFun_exp_le_modular`):
+(68) is an asymptotic as `|z'| → 1`, while near the central arc `|z'|` tends to `0`. -/
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by

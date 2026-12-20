@@ -57,9 +57,9 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
 | Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L150); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L170) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
-| `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L149), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L198) | the generating-function bound | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
-| the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L115) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6, with Brassesco and Meyroneinc (2020), (4.8) | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
-| `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L67) | the modular transformation of Dedekind's eta function | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+| `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L158), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L207) | Flajolet and Sedgewick (2009), Section VIII.6, (63) and (66) | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
+| the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L118) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6 | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+| `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L68) | the modular transformation of Dedekind's eta function | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 
 ### The dilogarithm
 
@@ -100,7 +100,7 @@ entries, not submitted yet. An entry is a directory `palomar/<Entry>/`:
 | Entry | Theorems | Sources | Files |
 | --- | --- | --- | --- |
 | [`palomar/PartitionsAtMost`](palomar/PartitionsAtMost) | the recurrence of `q(m, n)` and its boundary values, conjugation between at most `n` parts and parts at most `n` | Canfield (1997), Erdős and Lehner (1941) | [`Challenge.lean`](palomar/PartitionsAtMost/Challenge.lean), [`Solution.lean`](palomar/PartitionsAtMost/Solution.lean), [`comparator.json`](palomar/PartitionsAtMost/comparator.json), [`formalization.yaml`](palomar/PartitionsAtMost/formalization.yaml) |
-| [`palomar/PartitionNumber`](palomar/PartitionNumber) | Euler's recurrence, the elementary bound, the generating function and its behaviour at `x = e^(-t)`, the Hardy–Ramanujan formula | Flajolet and Sedgewick (2009), Brassesco and Meyroneinc (2020), Hardy and Ramanujan (1918) | [`Challenge.lean`](palomar/PartitionNumber/Challenge.lean), [`Solution.lean`](palomar/PartitionNumber/Solution.lean), [`comparator.json`](palomar/PartitionNumber/comparator.json), [`formalization.yaml`](palomar/PartitionNumber/formalization.yaml) |
+| [`palomar/PartitionNumber`](palomar/PartitionNumber) | Euler's recurrence, the elementary bound, the generating function and its behaviour at `x = e^(-t)`, the Hardy–Ramanujan formula | Flajolet and Sedgewick (2009), Hardy and Ramanujan (1918) | [`Challenge.lean`](palomar/PartitionNumber/Challenge.lean), [`Solution.lean`](palomar/PartitionNumber/Solution.lean), [`comparator.json`](palomar/PartitionNumber/comparator.json), [`formalization.yaml`](palomar/PartitionNumber/formalization.yaml) |
 | [`palomar/ErdosLehner`](palomar/ErdosLehner) | partitions into few parts, the limit law of the number of parts | Erdős and Lehner (1941), Canfield (1997), Hardy and Ramanujan (1918) | [`Challenge.lean`](palomar/ErdosLehner/Challenge.lean), [`Solution.lean`](palomar/ErdosLehner/Solution.lean), [`comparator.json`](palomar/ErdosLehner/comparator.json), [`formalization.yaml`](palomar/ErdosLehner/formalization.yaml) |
 | [`palomar/Szekeres`](palomar/Szekeres) | the dilogarithm facts the formula needs, the equation for `v`, Szekeres's formula and its asymptotic form | Canfield (1997), Szekeres (1951, 1953), Erdős and Lehner (1941) | [`Challenge.lean`](palomar/Szekeres/Challenge.lean), [`Solution.lean`](palomar/Szekeres/Solution.lean), [`comparator.json`](palomar/Szekeres/comparator.json), [`formalization.yaml`](palomar/Szekeres/formalization.yaml) |
 
@@ -119,13 +119,14 @@ completes that source.
 - **Euler's recurrence.** The coefficient of `X^m` in `(Σ p(n) X^n) ⋅ ∏ (1 - X^k) = 1`, the product
   being Mathlib's pentagonal number theorem and the series Mathlib's generating function of
   partitions with restricted parts, every part allowed.
-- **The elementary bound.** At `x = e^(-t)`, `p(m) x^m ≤ ∏ (1 - x^k)⁻¹` and
-  `log ∏ (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x) ≤ π²/(6t)`; then `t = π/√(6m)`.
+- **The elementary bound.** Flajolet and Sedgewick's saddle-point bound: at `x = e^(-t)`,
+  `p(m) x^m ≤ ∏ (1 - x^k)⁻¹` and `log ∏ (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x) ≤ π²/(6t)` (their (63));
+  then `t = π/√(6m)` (their (66)).
 - **Hardy–Ramanujan.** The saddle point method of Flajolet and Sedgewick, Example VIII.8: Cauchy's
   formula on the circle `|q| = e^(-t)`, `t = π/√(6n)`; on the central arc, the modular
   transformation of the generating function (Mathlib's transformation of Dedekind's eta function)
-  and dominated convergence to a Gaussian integral; off the arc, the bound (4.8) of Brassesco and
-  Meyroneinc.
+  and dominated convergence to a Gaussian integral; off the arc, their bound from the same
+  transformation, `|P(z')| ≤ P(|z'|)` and the upper half of their (63).
 - **Erdős and Lehner.** Their proofs. Few parts: their Lemmas 4.2 to 4.5, with Canfield's count of
   the compositions with a repeated part. The limit law: the sieve over the distinct parts larger
   than `n`, with Bonferroni's inequalities, the sieve sums estimated by the Hardy–Ramanujan formula,
@@ -143,9 +144,9 @@ says otherwise.
 | --- | --- | --- |
 | Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
 | Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error of the expansion of `√(m - k - r)` is `O(1)`, not `o(1)`; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 has the constant `1/4` that its proof gives, since the proof drops the factor `1/2` of (4.41) (the statement has `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
-| Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6 | the circle has radius `e^(-π/√(6n))`, the saddle point of the main part of (67), instead of `1 - π/√(6n)`; the bound off the central arc, which they only sketch, is that of Brassesco and Meyroneinc |
-| Brassesco and Meyroneinc (2020) | the bound (4.8) off the central arc | none |
-| Hardy and Ramanujan (1918) | the statement (1.41) | their proof, by the Farey dissection, which needs the multiplier system of the eta function on all of `SL₂(ℤ)`, is not followed |
+| Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6; the elementary bound, (63) and (66) | the circle has radius `e^(-π/√(6n))`, the saddle point of the main part of (67), instead of `1 - π/√(6n)`; the bound off the central arc, their step (ii), which they write out for `z → -1` with (68) for `P(\|z'\|)`, is extended to every angle with the upper half of (63) in place of (68), an asymptotic as `\|z'\| → 1` while `\|z'\|` tends to `0` near the central arc; the elementary bound is (66) at `x = e^(-π/√(6m))`, where it holds with no `o(1)` |
+| Brassesco and Meyroneinc (2020) | the first step of their proof of (4.8), keeping the first term of the series for `log \|P(w)/P(\|w\|)\|`, in another bound off the central arc ([`HardyRamanujan/Concentration`](IntegerPartitions/HardyRamanujan/Concentration.lean)), which the proof of the Hardy–Ramanujan formula does not use | they bound that term on their region `\|θ\| > a(1 - r)` by the monotonicity of `sin x` and `x/sin x`; the library bounds it on `\|θ\| ≥ n^(-7/10)` by `1 - cos θ ≥ 2θ²/π²`, an estimate of its own |
+| Hardy and Ramanujan (1918) | the statement (1.41) | they obtain (1.41) from their main theorem, proved by the Farey dissection with the transformations of the generating function at the rational points (their Lemmas 4.31 and 4.32); that proof is not followed, and (1.41) is proved by Flajolet and Sedgewick's argument, which uses Cauchy's integral and the functional relation (1.42), the tools that Hardy and Ramanujan name for (1.41) in their Section 1.4 |
 
 ### Facts the sources do not prove
 
@@ -171,10 +172,13 @@ the argument used instead.
   written out; by Canfield's Comment 5.
 - Flajolet and Sedgewick, (70): the modular transformation of the generating function; by
   Mathlib's transformation of Dedekind's eta function at `τ = iz/(2π)`.
-- The elementary bound: none of the sources read states it in this form (Apostol, Theorem 14.5, the
-  usual reference, was not read); by the generating-function argument above.
-- Works cited but not read: Newman (1962), Szekeres (1951, 1953), Báez-Duarte (1997), Landau,
-  Apostol.
+- Flajolet and Sedgewick, step (ii) of Example VIII.8: the bound off the central arc at an
+  arbitrary angle, whose extension from `z → -1` "presents no major difficulty" (stated); by (70),
+  `|P(z')| ≤ P(|z'|)` and the upper half of their (63)
+  ([`Nat.HardyRamanujan.norm_genFun_exp_le_modular`](IntegerPartitions/HardyRamanujan/Tails.lean#L59)).
+- The elementary bound: Flajolet and Sedgewick's (66) states it with a factor `1 + o(1)` in the
+  exponent; by their (63) and saddle-point bound at `x = e^(-π/√(6m))`, where it holds with none.
+- Works cited but not read: Newman (1962), Szekeres (1951, 1953), Báez-Duarte (1997), Landau.
 
 ## Literature
 
@@ -185,7 +189,7 @@ work is listed with its link in [docs/REFERENCES.md](docs/REFERENCES.md).
 | --- | --- | --- |
 | recurrence of `q(m, n)`, conjugation | classical (Stanley 2012, Secs. 1.7, 1.8) | the starting point of Canfield's proof of Szekeres's formula |
 | Euler's recurrence | Euler's pentagonal number theorem (1760, 1783) | Franklin 1881 |
-| `log p(m) ≤ π √(2m/3)` | the generating-function bound (Apostol 1976, Thm 14.5) | the exact order by elementary means: Erdős 1942, Newman 1951 |
+| `log p(m) ≤ π √(2m/3)` | the generating-function bound (Flajolet–Sedgewick 2009, VIII.6, (66)) | the exact order by elementary means: Erdős 1942, Newman 1951 |
 | Hardy–Ramanujan formula | Hardy–Ramanujan 1918 | Lehmer 1937, Rademacher 1937; Newman 1962; Báez-Duarte 1997, Flajolet–Sedgewick 2009, Brassesco–Meyroneinc 2020 |
 | dilogarithm, Landen's identity | classical (survey: Zagier 2007) | the functional equations surveyed by Zagier |
 | Erdős–Lehner theorems | Erdős–Lehner 1941 | Fristedt 1993, Hwang 2001 |
@@ -204,9 +208,9 @@ in [E541](https://scholarlycommons.pacific.edu/euler-works/541/) (1783); multipl
 [Franklin (1881)](https://zbmath.org/?q=an:13.0188.01) proved the theorem by comparing the partitions
 into an even and into an odd number of distinct parts.
 
-The bound `p(m) ≤ exp(π √(2m/3))` needs only the generating function, and
-[Apostol (1976)](https://doi.org/10.1007/978-1-4757-5579-4) proves an upper bound of this order in
-this way (Theorem 14.5). [Erdős (1942)](https://doi.org/10.2307/1968802) found the exact order by
+The bound `p(m) ≤ exp(π √(2m/3))` needs only the generating function: it is the saddle-point bound
+(66) of [Flajolet and Sedgewick (2009)](https://doi.org/10.1017/CBO9780511801655), Sec. VIII.6, at
+the point `e^(-π/√(6m))`. [Erdős (1942)](https://doi.org/10.2307/1968802) found the exact order by
 elementary means: from the recursion `m p(m) = ∑_{μ, ν} ν p(m - μν)` he proved that
 `m p(m) exp(-π √(2m/3))` tends to a positive limit, and
 [Newman (1951)](https://doi.org/10.2307/2372311) determined the limit, `1/(4√3)`, also elementarily.
@@ -358,7 +362,7 @@ and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Pre
 | [`Conjugation/`](IntegerPartitions/Conjugation) | the conjugation bijection |
 | [`EulerRecurrence/`](IntegerPartitions/EulerRecurrence) | Euler's recurrence |
 | [`UpperBound/`](IntegerPartitions/UpperBound) | the elementary bound |
-| [`HardyRamanujan/`](IntegerPartitions/HardyRamanujan) | the generating function, its modular transformation, Cauchy's formula, the central arc and the tails |
+| [`HardyRamanujan/`](IntegerPartitions/HardyRamanujan) | the generating function, its modular transformation, Cauchy's formula, the central arc and the tails, and another bound off the central arc |
 | [`Dilogarithm/`](IntegerPartitions/Dilogarithm) | the real dilogarithm |
 | [`ErdosLehner/`](IntegerPartitions/ErdosLehner) | compositions, Bonferroni's inequalities, the sieve, partitions into few parts, the limit law |
 | [`Szekeres/`](IntegerPartitions/Szekeres) | Canfield's proof of Szekeres's formula: the equation for `v`, the base case, the estimates, the induction |

@@ -11,7 +11,8 @@ import Mathlib.NumberTheory.ZetaValues
 
 /-! # The elementary upper bound `log p(m) ≤ π √(2m/3)`
 
-The proof is the generating-function bound: for `0 ≤ x < 1`,
+The proof is Flajolet and Sedgewick's saddle-point bound ((63) and (66) of *Analytic
+Combinatorics*, Section VIII.6): for `0 ≤ x < 1`,
 
 * `p(m) x^m ≤ ∏_{k=1}^{m} (1 - x^k)⁻¹`, since the right side is a power series in `x` with
   nonnegative coefficients whose coefficient of `x^m` is `p(m)`;
@@ -19,13 +20,20 @@ The proof is the generating-function bound: for `0 ≤ x < 1`,
   `1 - x^j ≥ j x^(j-1) (1 - x)` and `∑ 1/j² = π²/6`;
 
 so that `log p(m) ≤ m t + (π²/6)/(e^t - 1) ≤ m t + π²/(6t)` at `x = e^{-t}`, which is
-`π √(2m/3)` at `t = π/√(6m)`. Hence `q(m, n) ≤ p(m) ≤ exp(π √(2m/3))`.
+`π √(2m/3)` at `t = π/√(6m)`. Hence `q(m, n) ≤ p(m) ≤ exp(π √(2m/3))`. Flajolet and Sedgewick take
+`x = 1 - π/√(6m)` (their (65)) and state the bound with a factor `1 + o(1)` in the exponent (66);
+at `x = e^{-t}` the same two steps give it with none.
 
 ## Main statements
 
 * `Nat.partitionNumber_mul_pow_le_prod`, `Nat.log_prod_inv_one_sub_pow_le`: the two steps.
 * `Nat.partitionNumber_le_exp`, `Nat.log_partitionNumber_le`: the bound.
 * `Nat.partitionNumberAtMost_le_exp`: the bound for `q(m, n)`.
+
+## References
+
+* P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
+  Section VIII.6, (63)-(66).
 -/
 
 @[expose] public section
@@ -105,9 +113,10 @@ private theorem upperBound_pow_div_one_sub_pow_le {x : ℝ} (hx0 : 0 ≤ x) (hx1
     _ ≤ x * (1 - x) * ∑ i ∈ range (j + 1), x ^ i := mul_le_mul_of_nonneg_left hsum h1
     _ = x * (1 - x ^ (j + 1)) := by rw [← hgeom]; ring
 
-/-- `log ∏_{k=1}^{N} (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x)` for `0 ≤ x < 1`: the logarithm is
-`∑_k ∑_{j ≥ 1} x^(kj)/j`, the inner sums over `k` are at most `x^j/(1 - x^j) ≤ x/(j (1 - x))`, and
-`∑_{j ≥ 1} 1/j² = π²/6` (`hasSum_zeta_two`). -/
+/-- **The upper half of Flajolet and Sedgewick's (63)**, for the partial products:
+`log ∏_{k=1}^{N} (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x)` for `0 ≤ x < 1`. The logarithm is
+`∑_k ∑_{j ≥ 1} x^(kj)/j`, the inner sums over `k` are at most `x^j/(1 - x^j) ≤ x/(j (1 - x))` (their
+`j x^{j-1} < 1 + x + ⋯ + x^{j-1}`), and `∑_{j ≥ 1} 1/j² = π²/6` (`hasSum_zeta_two`). -/
 theorem log_prod_inv_one_sub_pow_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (N : ℕ) :
     Real.log (∏ k ∈ Icc 1 N, (1 - x ^ k)⁻¹) ≤ π ^ 2 / 6 * (x / (1 - x)) := by
   have hxk : ∀ k ∈ Icc 1 N, x ^ k < 1 := fun k hk ↦
@@ -143,8 +152,8 @@ theorem log_prod_inv_one_sub_pow_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (N :
     _ = x / (1 - x) * (1 / ((j : ℝ) + 1) ^ 2) := by
         field_simp
 
-/-- **The elementary bound** `p(m) ≤ exp(π √(2m/3))`, by the generating-function bound: at
-`x = e^{-t}` with `t = π/√(6m)`, `p(m) e^{-mt} ≤ exp((π²/6) x/(1 - x))` and
+/-- **The elementary bound** `p(m) ≤ exp(π √(2m/3))`, by Flajolet and Sedgewick's saddle-point
+bound (66) at `x = e^{-t}` with `t = π/√(6m)`: `p(m) e^{-mt} ≤ exp((π²/6) x/(1 - x))` and
 `x/(1 - x) = 1/(e^t - 1) ≤ 1/t`, so that `p(m) ≤ exp(m t + π²/(6t)) = exp(π √(2m/3))`. -/
 theorem partitionNumber_le_exp (m : ℕ) :
     (partitionNumber m : ℝ) ≤ Real.exp (π * √(2 * m / 3)) := by

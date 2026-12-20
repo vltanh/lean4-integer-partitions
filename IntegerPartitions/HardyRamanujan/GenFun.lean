@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+import IntegerPartitions.UpperBound.Basic
 
 /-! # Euler's product for the generating function of the partition numbers
 
@@ -32,6 +33,9 @@ series), and Tannery's theorem passes to the limit.
 * `Nat.HardyRamanujan.genFun`: `P(q) = ∑ p(m) q^m`, with its positivity and monotonicity on
   `[0, 1)`, the bound `|P(q)| ≤ P(|q|)`, its continuity on the open disc and `P(q) → 1` as
   `q → 0`.
+* `Nat.HardyRamanujan.genFun_le_exp`: the upper half of Flajolet and Sedgewick's (63),
+  `P(x) ≤ exp((π²/6) x/(1 - x))` on `[0, 1)`, from the elementary bound on the partial products
+  (`Nat.log_prod_inv_one_sub_pow_le`).
 -/
 
 @[expose] public section
@@ -167,37 +171,21 @@ private theorem evalAt_partialProd {q : 𝕜} (hq : ‖q‖ < 1) (K : ℕ) :
     rw [partialProd, prod_range_succ, prod_range_succ]
     exact ih.mul (evalAt_factor hq K)
 
-/-- `∏_{k ≤ K} (1 - x^k)⁻¹ ≤ exp(x/(1 - x)²)` for `0 ≤ x < 1`. -/
+/-- `∏_{k ≤ K} (1 - x^k)⁻¹ ≤ exp((π²/6) x/(1 - x))` for `0 ≤ x < 1`: the partial products of
+the upper half of Flajolet and Sedgewick's (63) (`Nat.log_prod_inv_one_sub_pow_le`). -/
 private theorem prod_inv_one_sub_pow_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (K : ℕ) :
-    ∏ i ∈ range K, (1 - x ^ (i + 1))⁻¹ ≤ Real.exp (x / (1 - x) ^ 2) := by
-  have h1x : 0 < 1 - x := by linarith
-  have hfac (i : ℕ) : (1 - x ^ (i + 1))⁻¹ ≤ Real.exp (x ^ (i + 1) / (1 - x)) := by
-    have hxi : x ^ (i + 1) ≤ x := pow_le_of_le_one hx0 hx1.le (Nat.succ_ne_zero i)
-    have hpos : 0 < 1 - x ^ (i + 1) := by linarith
-    calc (1 - x ^ (i + 1))⁻¹ = x ^ (i + 1) / (1 - x ^ (i + 1)) + 1 := by field_simp; ring
-      _ ≤ Real.exp (x ^ (i + 1) / (1 - x ^ (i + 1))) := Real.add_one_le_exp _
-      _ ≤ Real.exp (x ^ (i + 1) / (1 - x)) := by
-        gcongr
-  calc ∏ i ∈ range K, (1 - x ^ (i + 1))⁻¹ ≤ ∏ i ∈ range K, Real.exp (x ^ (i + 1) / (1 - x)) :=
-        Finset.prod_le_prod₀ (fun i _ ↦ inv_nonneg.2 (by
-          have : x ^ (i + 1) ≤ x := pow_le_of_le_one hx0 hx1.le (Nat.succ_ne_zero i)
-          linarith)) fun i _ ↦ hfac i
-    _ = Real.exp (∑ i ∈ range K, x ^ (i + 1) / (1 - x)) := (Real.exp_sum _ _).symm
-    _ ≤ Real.exp (x / (1 - x) ^ 2) := by
-        gcongr
-        rw [← Finset.sum_div, pow_two, ← div_div]
-        gcongr
-        calc ∑ i ∈ range K, x ^ (i + 1) = x * ∑ i ∈ range K, x ^ i := by
-              rw [mul_sum]; exact sum_congr rfl fun i _ ↦ by ring
-          _ ≤ x * (1 - x)⁻¹ := by
-              gcongr
-              exact sum_le_hasSum _ (fun i _ ↦ by positivity) (hasSum_geometric_of_lt_one hx0 hx1)
-          _ = x / (1 - x) := rfl
+    ∏ i ∈ range K, (1 - x ^ (i + 1))⁻¹ ≤ Real.exp (Real.pi ^ 2 / 6 * (x / (1 - x))) := by
+  have hpos : 0 < ∏ i ∈ range K, (1 - x ^ (i + 1))⁻¹ := prod_pos fun i _ ↦
+    inv_pos.2 (by linarith [pow_lt_one₀ hx0 hx1 (by omega : i + 1 ≠ 0)])
+  have h := log_prod_inv_one_sub_pow_le hx0 hx1 K
+  rw [← Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, Nat.add_sub_cancel] at h
+  simp only [add_comm 1] at h
+  exact (Real.log_le_iff_le_exp hpos).1 h
 
 /-- `∑ p(m) x^m` converges for `0 ≤ x < 1`. -/
 theorem summable_partitionNumber_mul_pow_real {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     Summable fun m ↦ (partitionNumber m : ℝ) * x ^ m := by
-  refine summable_of_sum_range_le (c := Real.exp (x / (1 - x) ^ 2))
+  refine summable_of_sum_range_le (c := Real.exp (Real.pi ^ 2 / 6 * (x / (1 - x))))
     (fun m ↦ by positivity) fun M ↦ ?_
   obtain ⟨K, hK⟩ := ((Finset.range M).eventually_all.2
     fun m _ ↦ eventually_coeff_partialProd m).exists
@@ -277,6 +265,14 @@ theorem norm_genFun_le {q : 𝕜} (hq : ‖q‖ < 1) : ‖genFun q‖ ≤ genFun
   refine (norm_tsum_le_tsum_norm ?_).trans_eq ?_
   · simpa only [norm_mul, norm_pow, RCLike.norm_natCast] using summable_partitionNumber_mul_pow hq
   · simp only [norm_mul, norm_pow, RCLike.norm_natCast, genFun]
+
+/-- **The upper half of Flajolet and Sedgewick's (63)**: `P(x) ≤ exp((π²/6) x/(1 - x))` for
+`0 ≤ x < 1`, the limit of the bound on the partial products of Euler's product. -/
+theorem genFun_le_exp {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
+    genFun x ≤ Real.exp (Real.pi ^ 2 / 6 * (x / (1 - x))) := by
+  have hx : ‖x‖ < 1 := by rwa [Real.norm_of_nonneg hx0]
+  exact le_of_tendsto' (hasProd_genFun hx).tendsto_prod_nat fun K ↦
+    prod_inv_one_sub_pow_le hx0 hx1 K
 
 theorem genFun_le_genFun {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < 1) :
     genFun x ≤ genFun y :=

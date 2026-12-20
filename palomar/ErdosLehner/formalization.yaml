@@ -61,8 +61,7 @@ sources:
     note: >-
       The asymptotic formula (1.41) for p(m), which the proof of Theorem 1.1 uses. It is proved in
       the same library by the saddle point method of Flajolet and Sedgewick ("Analytic
-      Combinatorics", Section VIII.6), with the bound (4.8) of Brassesco and Meyroneinc, not by
-      Hardy and Ramanujan's proof.
+      Combinatorics", Section VIII.6), not by Hardy and Ramanujan's proof.
     author_endorsement: "not-contacted"
 
 related_formalizations: []
