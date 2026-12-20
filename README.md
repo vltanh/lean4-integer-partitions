@@ -263,7 +263,7 @@ said otherwise.
 
 | Project | Overlap | Not seen there |
 | --- | --- | --- |
-| [Mathlib](https://github.com/leanprover-community/mathlib4) | partitions and their conjugate, product formulas, Glaisher's and Euler's partition theorems, the pentagonal number theorem, Dedekind's eta function (below) | `q(m, n)`, Euler's recurrence for `p(m)`, any bound or asymptotic of `p(m)`, the dilogarithm |
+| [Mathlib](https://github.com/leanprover-community/mathlib4) | none: the library builds on Mathlib's partitions and their conjugate, generating functions, pentagonal number theorem, Euler function and eta function (below), and duplicates none of it | `q(m, n)`, Euler's recurrence for `p(m)`, any bound or asymptotic of `p(m)`, the dilogarithm |
 | [bjbraams/lean-COMB](https://github.com/bjbraams/lean-COMB) | the Hardy–Ramanujan formula, `COMB.isEquivalent_card_partition`, by the saddle point of Flajolet and Sedgewick with the eta transformation and the major arc `\|θ\| ≤ t`; the divisor-sum recurrence `n p(n) = ∑ σ(k) p(n - k)` | `q(m, n)` asymptotics, the dilogarithm |
 | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | the Hardy–Ramanujan formula, by Ingham's Tauberian theorem and by the circle method with relative error `O(n^{-1/2})` (below) | `q(m, n)`, Szekeres, Erdős–Lehner |
 | [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) | Wright's circle method for `r`-coloured partitions, `r ≥ 1`, so for `p(n)` at `r = 1`: an asymptotic for their number with relative error `O(e^{-c√n})` (`MetaMathlibExt.ColoredPartitionsJensen.coef_re_asymp`), and the hyperbolicity of their Jensen polynomials | `q(m, n)` |
@@ -279,16 +279,22 @@ said otherwise.
 | [Coq-Combi](https://github.com/math-comp/Coq-Combi) (Rocq) | integer partitions, their conjugate, and their enumeration by length and largest part ([`partition.v`](https://github.com/math-comp/Coq-Combi/blob/master/theories/Combi/partition.v)) | asymptotics |
 | [Euler_Partition](https://www.isa-afp.org/entries/Euler_Partition.html) (Isabelle), [HOL Light](https://github.com/jrh13/hol-light/blob/master/100/euler.ml), [Metamath](https://us.metamath.org/mpeuni/eulerpart.html), [Mizar](https://mizar.uwb.edu.pl/version/current/html/eulrpart.html), ACL2 | Euler's partition theorem (odd parts against distinct parts) | none of the results of this package |
 
-Mathlib, overlap:
+Mathlib, what the library uses:
 
-- `Nat.Partition`, its conjugate `Nat.Partition.conjugate`, and the product formulas
-  `Nat.Partition.hasProd_genFun`, `Nat.Partition.hasProd_powerSeriesMk_card_restricted`;
-- Glaisher's theorem `Nat.Partition.card_restricted_eq_card_countRestricted` and Euler's partition
-  theorem `Nat.Partition.card_odds_eq_card_distincts`;
-- the pentagonal number theorem for power series and on the unit disc
-  (`PowerSeries.WithPiTopology.tprod_one_sub_X_pow`, `eulerFunction_eq_tsum_pentagonal`);
-- `ModularForm.eta` and the transformation `ModularForm.eta_comp_eq_csqrt_I_inv` under
-  `τ ↦ -1/τ`.
+- `Nat.Partition`, its conjugate `Nat.Partition.conjugate`, and the generating function of the
+  restricted partitions, `Nat.Partition.hasProd_powerSeriesMk_card_restricted` (Euler's recurrence);
+- the pentagonal number theorem for power series, `PowerSeries.WithPiTopology.tprod_one_sub_X_pow`
+  (Euler's recurrence), and the Euler function with its product, `hasProd_eulerFunction` (the
+  generating function on the unit disc);
+- `ModularForm.eta` and its transformation `ModularForm.eta_comp_eq_csqrt_I_inv` under
+  `τ ↦ -1/τ` (the Hardy–Ramanujan formula);
+- Robbins's bound on the Stirling sequence, `Stirling.log_stirlingSeq_sdiff_le`, and the analytic
+  inverse function theorem, `AnalyticAt.analyticAt_localInverse` (Szekeres's formula);
+- `hasSum_zeta_two` (`Li₂(1) = π²/6`).
+
+Mathlib also has Glaisher's theorem (`Nat.Partition.card_restricted_eq_card_countRestricted`) and
+Euler's partition theorem (`Nat.Partition.card_odds_eq_card_distincts`), which the library does not
+need.
 
 google-deepmind/formal-papers, overlap:
 

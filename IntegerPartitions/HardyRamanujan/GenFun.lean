@@ -9,6 +9,7 @@ public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-! # Euler's product for the generating function of the partition numbers
@@ -26,7 +27,8 @@ series), and Tannery's theorem passes to the limit.
 ## Main statements
 
 * `Nat.HardyRamanujan.summable_partitionNumber_mul_pow`: `∑ p(m) ‖q‖^m < ∞` for `‖q‖ < 1`.
-* `Nat.HardyRamanujan.hasProd_inv_one_sub_pow`: Euler's product.
+* `Nat.HardyRamanujan.hasProd_inv_one_sub_pow`: Euler's product, from Mathlib's Euler function
+  `∏_{k ≥ 1} (1 - q^k)` (`hasProd_eulerFunction`).
 * `Nat.HardyRamanujan.genFun`: `P(q) = ∑ p(m) q^m`, with its positivity and monotonicity on
   `[0, 1)`, the bound `|P(q)| ≤ P(|q|)`, its continuity on the open disc and `P(q) → 1` as
   `q → 0`.
@@ -216,32 +218,25 @@ theorem summable_partitionNumber_mul_pow {q : 𝕜} (hq : ‖q‖ < 1) :
     Summable fun m ↦ (partitionNumber m : ℝ) * ‖q‖ ^ m :=
   summable_partitionNumber_mul_pow_real (norm_nonneg q) hq
 
+/-- Mathlib's Euler function `∏_{k ≥ 1} (1 - q^k)` does not vanish on the open unit disc. -/
+theorem eulerFunction_ne_zero {q : 𝕜} (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
+  have hs : Summable fun k : ℕ ↦ ‖-q ^ (k + 1)‖ := by
+    simpa only [norm_neg, norm_pow, pow_succ, norm_mul] using
+      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
+  have hne1 (k : ℕ) : 1 + -q ^ (k + 1) ≠ 0 := by
+    rw [← sub_eq_add_neg, sub_ne_zero]
+    intro h
+    have h' : ‖q‖ ^ (k + 1) = 1 := by rw [← norm_pow, ← h, norm_one]
+    have := pow_lt_one₀ (norm_nonneg q) hq (by omega : k + 1 ≠ 0)
+    linarith
+  rw [eulerFunction_eq_tprod hq]
+  simpa only [← sub_eq_add_neg] using tprod_one_add_ne_zero_of_summable hne1 hs
+
 /-- **Euler's product**: `∏_{k ≥ 1} (1 - q^k)⁻¹ = ∑ p(m) q^m` for `‖q‖ < 1`. -/
 theorem hasProd_inv_one_sub_pow {q : 𝕜} (hq : ‖q‖ < 1) :
     HasProd (fun k ↦ (1 - q ^ (k + 1))⁻¹) (∑' m, (partitionNumber m : 𝕜) * q ^ m) := by
-  have hmult : Multipliable fun k ↦ (1 - q ^ (k + 1))⁻¹ := by
-    have hsum : Summable fun k : ℕ ↦ ‖(1 - q ^ (k + 1))⁻¹ - 1‖ := by
-      refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun k ↦ ?_)
-        ((summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left (‖q‖ / (1 - ‖q‖)))
-      have hne : 1 - q ^ (k + 1) ≠ 0 := by
-        intro h
-        have : ‖q ^ (k + 1)‖ = 1 := by rw [← sub_eq_zero.1 h, norm_one]
-        rw [norm_pow] at this
-        have := pow_lt_one₀ (norm_nonneg q) hq (by omega : k + 1 ≠ 0)
-        linarith
-      have hlow : 1 - ‖q‖ ≤ ‖1 - q ^ (k + 1)‖ := by
-        have h1 := norm_sub_norm_le (1 : 𝕜) (q ^ (k + 1))
-        have h2 : ‖q ^ (k + 1)‖ ≤ ‖q‖ := by
-          rw [norm_pow]; exact pow_le_of_le_one (norm_nonneg _) hq.le (Nat.succ_ne_zero k)
-        rw [norm_one] at h1
-        linarith
-      have h1q : 0 < 1 - ‖q‖ := by linarith
-      have heq : (1 - q ^ (k + 1))⁻¹ - 1 = q ^ (k + 1) / (1 - q ^ (k + 1)) := by
-        field_simp; ring
-      rw [heq, norm_div, norm_pow, div_le_iff₀ (h1q.trans_le hlow), pow_succ]
-      calc ‖q‖ ^ k * ‖q‖ = ‖q‖ / (1 - ‖q‖) * ‖q‖ ^ k * (1 - ‖q‖) := by field_simp
-        _ ≤ ‖q‖ / (1 - ‖q‖) * ‖q‖ ^ k * ‖1 - q ^ (k + 1)‖ := by gcongr
-    simpa using multipliable_one_add_of_summable hsum
+  have hmult : Multipliable fun k ↦ (1 - q ^ (k + 1))⁻¹ :=
+    ((hasProd_eulerFunction hq).inv₀ (eulerFunction_ne_zero hq)).multipliable
   rw [hmult.hasProd_iff_tendsto_nat]
   have h := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
     (f := fun K m ↦ ((coeff m (partialProd K) : ℕ) : 𝕜) * q ^ m)
@@ -274,20 +269,9 @@ theorem hasProd_genFun {q : 𝕜} (hq : ‖q‖ < 1) :
   hasProd_inv_one_sub_pow hq
 
 theorem genFun_mul_tprod {q : 𝕜} (hq : ‖q‖ < 1) : genFun q * ∏' k, (1 - q ^ (k + 1)) = 1 := by
-  have hs : Summable fun k : ℕ ↦ ‖-q ^ (k + 1)‖ := by
-    simpa only [norm_neg, norm_pow, pow_succ, norm_mul] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
-  have hne1 (k : ℕ) : 1 + -q ^ (k + 1) ≠ 0 := by
-    rw [← sub_eq_add_neg, sub_ne_zero]
-    intro h
-    have h' : ‖q‖ ^ (k + 1) = 1 := by rw [← norm_pow, ← h, norm_one]
-    have := pow_lt_one₀ (norm_nonneg q) hq (by omega : k + 1 ≠ 0)
-    linarith
-  have hne : ∏' k, (1 - q ^ (k + 1)) ≠ 0 := by
-    simpa only [← sub_eq_add_neg] using tprod_one_add_ne_zero_of_summable hne1 hs
-  have hm : Multipliable fun k ↦ 1 - q ^ (k + 1) := by
-    simpa only [← sub_eq_add_neg] using multipliable_one_add_of_summable hs
-  rw [← (hm.hasProd.inv₀ hne).unique (hasProd_genFun hq), inv_mul_cancel₀ hne]
+  rw [← eulerFunction_eq_tprod hq,
+    ← ((hasProd_eulerFunction hq).inv₀ (eulerFunction_ne_zero hq)).unique (hasProd_genFun hq),
+    inv_mul_cancel₀ (eulerFunction_ne_zero hq)]
 
 theorem genFun_zero : genFun (0 : 𝕜) = 1 := by
   rw [genFun, tsum_eq_single 0 fun m hm ↦ by simp [hm]]
