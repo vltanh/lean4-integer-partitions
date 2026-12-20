@@ -118,7 +118,7 @@ difficulty. The extension is made at every angle with the upper half of their (6
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by
-  open HardyRamanujan Complex in
+  open HardyRamanujan HardyRamanujan.Modular Complex in
   set M : ℕ → ℝ := fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) with hM
   set F : ℕ → ℝ → ℂ := fun n θ ↦
     genFun (cexp (-(saddle n + θ * I))) * cexp (n * (saddle n + θ * I)) with hF

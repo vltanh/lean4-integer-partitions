@@ -1,6 +1,6 @@
 module
 
-public import IntegerPartitions.HardyRamanujan.Central
+public import IntegerPartitions.HardyRamanujan.ModularCentral
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds

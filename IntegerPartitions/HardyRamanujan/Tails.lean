@@ -1,6 +1,6 @@
 module
 
-public import IntegerPartitions.HardyRamanujan.Central
+public import IntegerPartitions.HardyRamanujan.ModularCentral
 
 /-! # The tails of the saddle-point integral for `p(n)`
 
