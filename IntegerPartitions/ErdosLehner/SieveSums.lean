@@ -21,8 +21,8 @@ With `C = π √(2/3)` and `k = k(m)` such that `(k - C⁻¹ √m log m)/√m �
   tuples is `(∑_{k < t ≤ k+R} y_t)^r`, a power of a geometric sum, which tends to `λ^r`: this is
   their `Σ₁`;
 * the tuples with some `t_i > k + R` contribute at most
-  `8√3 m ((∑_{k < t ≤ m} y_t)^r - (∑_{k < t ≤ k+R} y_t)^r) = O(m² e^{-(C/2) log² m}) → 0`, by the
-  crude bound `Nat.LimitLaw.eventually_ratio_le`: this is their `Σ₂`;
+  `K m ((∑_{k < t ≤ m} y_t)^r - (∑_{k < t ≤ k+R} y_t)^r) = O(m² e^{-(C/2) log² m}) → 0`, by the
+  crude bound `Nat.LimitLaw.exists_ratio_le`: this is their `Σ₂`;
 * the tuples with a repeated entry, which the sum over all tuples counts and `r! S_r` does not,
   weigh at most `r² e^{-ck} (∑ y_t)^{r-1} → 0` (`Nat.LimitLaw.sum_not_injective_le`): these are
   their diagonal terms `Σ₃`, `Σ₄`.
@@ -384,6 +384,8 @@ theorem tendsto_sieveSum_div
     ring
   obtain ⟨η, hη, hηb⟩ := exists_ratio_bound hA
   have hη0 : ∀ m, 0 ≤ η m := fun m ↦ (abs_nonneg _).trans (hηb m 0 (Nat.zero_le _))
+  -- the crude bound past the cutoff, from (1.1)
+  obtain ⟨K, hK0, hK⟩ := exists_ratio_le
   -- `e^{-cR} → 0`
   have hR0 : Tendsto (fun m : ℕ ↦ Real.exp (-(C / (2 * √m) * R m))) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds tendsto_sq_mul_exp_cutoff
@@ -471,13 +473,13 @@ theorem tendsto_sieveSum_div
   -- the limits of the two bounds
   set Lo : ℕ → ℝ := fun m ↦ (1 - η m) * (SG m ^ r - r ^ 2 * ym m * SG m ^ (r - 1)) with hLo_def
   set Up : ℕ → ℝ := fun m ↦
-    (1 + η m) * SG m ^ r + 8 * √3 * m * (SX m ^ r - SG m ^ r) with hUp_def
+    (1 + η m) * SG m ^ r + K * m * (SX m ^ r - SG m ^ r) with hUp_def
   have hLo : Tendsto Lo atTop (𝓝 (lam ^ r)) := by
     have := ((tendsto_const_nhds (x := (1 : ℝ))).sub hη).mul ((hSG.pow r).sub
       (((tendsto_const_nhds (x := ((r : ℝ) ^ 2))).mul hym).mul (hSG.pow (r - 1))))
     simpa only [sub_zero, mul_zero, zero_mul, one_mul] using this
-  have h8 : Tendsto (fun m : ℕ ↦ 8 * √3 * m * (SX m ^ r - SG m ^ r)) atTop (𝓝 0) := by
-    have hlim := ((hSX.pow (r - 1)).const_mul (8 * √3 * r)).mul hmtail
+  have h8 : Tendsto (fun m : ℕ ↦ K * m * (SX m ^ r - SG m ^ r)) atTop (𝓝 0) := by
+    have hlim := ((hSX.pow (r - 1)).const_mul (K * r)).mul hmtail
     rw [mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
     · filter_upwards [htail] with m h
@@ -491,11 +493,11 @@ theorem tendsto_sieveSum_div
       have hle := (le_abs_self _).trans (abs_pow_sub_pow_le (SX m) (SG m) r)
       rw [abs_of_nonneg (sub_nonneg.2 hGX), abs_of_nonneg (hSG0.trans hGX), abs_of_nonneg hSG0,
         max_eq_left hGX] at hle
-      have h83 : (0 : ℝ) ≤ 8 * √3 * m := by positivity
-      calc 8 * √3 * m * (SX m ^ r - SG m ^ r)
-          ≤ 8 * √3 * m * ((SX m - SG m) * r * SX m ^ (r - 1)) :=
+      have h83 : (0 : ℝ) ≤ K * m := by positivity
+      calc K * m * (SX m ^ r - SG m ^ r)
+          ≤ K * m * ((SX m - SG m) * r * SX m ^ (r - 1)) :=
             mul_le_mul_of_nonneg_left hle h83
-        _ = 8 * √3 * r * SX m ^ (r - 1) * (m * (SX m - SG m)) := by ring
+        _ = K * r * SX m ^ (r - 1) * (m * (SX m - SG m)) := by ring
   have hUp : Tendsto Up atTop (𝓝 (lam ^ r)) := by
     have := (((tendsto_const_nhds (x := (1 : ℝ))).add hη).mul (hSG.pow r)).add h8
     simpa only [add_zero, one_mul] using this
@@ -504,7 +506,7 @@ theorem tendsto_sieveSum_div
       Lo m ≤ (r ! : ℝ) * ((sieveSum m (k m) r : ℝ) / partitionNumber m) ∧
         (r ! : ℝ) * ((sieveSum m (k m) r : ℝ) / partitionNumber m) ≤ Up m := by
     filter_upwards [eventually_gt_atTop 0, hBm, eventually_le_of_tendsto hA,
-      hη.eventually (gt_mem_nhds one_pos), eventually_ratio_le] with m hm hBm hAm hη1 hcrude
+      hη.eventually (gt_mem_nhds one_pos), hK] with m hm hBm hAm hη1 hcrude
     rw [factorial_mul_sieveSum_div]
     have hs : 0 < √(m : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hm)
     have hGX : Ioc (k m) (k m + R m) ⊆ Ioc (k m) m := Ioc_subset_Ioc_right hBm

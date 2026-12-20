@@ -278,7 +278,8 @@ every `ε > 0` there are `δ > 0` and `M` such that `q(m, n) / (C(m-1, n-1)/n!)`
 `1` for all `m ≥ M` and `1 ≤ n` with `n³ ≤ δ m`: the uniformity "for `k = o(n^(1/3))`" of the
 main text (p. 341). Footnote 6 states it with the same `ε` bounding both `k³/n` and the ratio's
 distance to `1`; read literally, that is false for large `ε` (the ratio tends to `e^(c/4)` when
-`k³/n → c`), so the bound on `n³/m` has its own `δ`. -/
+`k³/n → c`, by Szekeres's expansion of `q(m, n)` (1953), which the library does not prove), so the
+bound on `n³/m` has its own `δ`. -/
 theorem erdosLehner_fewParts {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n → (n : ℝ) ^ 3 ≤ δ * m →
       |(partitionNumberAtMost m n : ℝ) / ((m - 1).choose (n - 1) / (n ! : ℝ)) - 1| ≤ ε := by

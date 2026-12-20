@@ -56,7 +56,7 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L154); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L174) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
+| Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L150); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L170) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
 | `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L149), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L198) | the generating-function bound | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
 | the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L115) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6, with Brassesco and Meyroneinc (2020), (4.8) | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 | `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L67) | the modular transformation of Dedekind's eta function | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
@@ -74,8 +74,8 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| partitions into few parts: for every `ε > 0` there are `δ > 0` and `M` with `\|q(m, n) / (C(m - 1, n - 1)/n!) - 1\| ≤ ε` for `m ≥ M`, `1 ≤ n`, `n³ ≤ δ m` | [`Nat.erdosLehner_fewParts`](IntegerPartitions/ErdosLehner/FewParts.lean#L282) | Erdős and Lehner (1941), Theorem 4.1; Canfield (1997), Comment 5 | [`ErdosLehner/FewParts`](IntegerPartitions/ErdosLehner/FewParts.lean) |
-| the limit law: if `(n(m) - C⁻¹ √m log m)/√m → x` then `q(m, n(m))/p(m) → exp(-(2/C) e^(-Cx/2))` | [`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L88); at `n = ⌊C⁻¹ √m log m + x √m⌋`: [`Nat.tendsto_partitionNumberAtMost_floor_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L122) | Erdős and Lehner (1941), Theorem 1.1 | [`ErdosLehner/LimitLaw`](IntegerPartitions/ErdosLehner/LimitLaw.lean) |
+| partitions into few parts: for every `ε > 0` there are `δ > 0` and `M` with `\|q(m, n) / (C(m - 1, n - 1)/n!) - 1\| ≤ ε` for `m ≥ M`, `1 ≤ n`, `n³ ≤ δ m` | [`Nat.erdosLehner_fewParts`](IntegerPartitions/ErdosLehner/FewParts.lean#L283) | Erdős and Lehner (1941), Theorem 4.1; Canfield (1997), Comment 5 | [`ErdosLehner/FewParts`](IntegerPartitions/ErdosLehner/FewParts.lean) |
+| the limit law: if `(n(m) - C⁻¹ √m log m)/√m → x` then `q(m, n(m))/p(m) → exp(-(2/C) e^(-Cx/2))` | [`Nat.tendsto_partitionNumberAtMost_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L89); at `n = ⌊C⁻¹ √m log m + x √m⌋`: [`Nat.tendsto_partitionNumberAtMost_floor_div_partitionNumber`](IntegerPartitions/ErdosLehner/LimitLaw.lean#L123) | Erdős and Lehner (1941), Theorem 1.1 | [`ErdosLehner/LimitLaw`](IntegerPartitions/ErdosLehner/LimitLaw.lean) |
 
 ### Szekeres's formula
 
@@ -142,7 +142,7 @@ says otherwise.
 | Source | Used for | Departures and completions |
 | --- | --- | --- |
 | Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
-| Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error is `O(1)`, not `o(1)`; the tail past the split uses `p(j) ≤ e^(C√j)`, since their (1.1) does not cover small arguments; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 is stated with the constant its proof gives (`1/4`, not `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
+| Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error of the expansion of `√(m - k - r)` is `O(1)`, not `o(1)`; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 has the constant `1/4` that its proof gives, since the proof drops the factor `1/2` of (4.41) (the statement has `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
 | Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6 | the circle has radius `e^(-π/√(6n))`, the saddle point of the main part of (67), instead of `1 - π/√(6n)`; the bound off the central arc, which they only sketch, is that of Brassesco and Meyroneinc |
 | Brassesco and Meyroneinc (2020) | the bound (4.8) off the central arc | none |
 | Hardy and Ramanujan (1918) | the statement (1.41) | their proof, by the Farey dissection, which needs the multiplier system of the eta function on all of `SL₂(ℤ)`, is not followed |
@@ -162,6 +162,9 @@ the argument used instead.
   Mathlib's bound on the steps of the Stirling sequence and its limit `√π`.
 - Erdős and Lehner: Bonferroni's inequalities, cited from Landau (not read); by the standard
   alternating binomial sums.
+- Erdős and Lehner, p. 335: the partitions of `m` into at most `n` parts are as many as those
+  into parts at most `n` ("easily seen"); by conjugation of Young diagrams
+  ([`Nat.partitionNumberAtMost_eq_card_restricted`](IntegerPartitions/Conjugation/Basic.lean#L86)).
 - Erdős and Lehner, footnote 2: the partitions of `m` containing a given set `T` of distinct parts
   number `p(m - ΣT)` (stated); by removing the parts of `T`.
 - Erdős and Lehner, the few-parts theorem: the number of compositions with a repeated part is not

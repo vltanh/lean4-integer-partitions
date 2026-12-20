@@ -486,8 +486,14 @@ theorem mul_partitionNumberAtMost_le_four_mul_sum {m k : ℕ} (hk : 1 ≤ k) (hk
 `m q(m, k) ≤ 4 (k+1) k q(m, k+1)`. Splitting each distinct part `a` of each partition into at most
 `k` parts into two gives at least `a/2` partitions into at most `k + 1` parts (4.41), each
 obtained at most `C(k+1, 2)` times, and the distinct parts sum to at least `m q(m, k) / 4`
-(4.45). The source concludes `p_k(n) > ½ (n/k²) p_{k-1}(n)`; its argument, `⅛ n p_{k-1}(n) <
-p_k(n) C(k, 2)`, gives the factor `¼` in place of `½`, which is the form proved here. -/
+(4.45).
+
+Departure from the source: the source states `p_k(n) > ½ (n/k²) p_{k-1}(n)` (4.2). Its proof
+combines (4.41) and (4.45) into "at least `¼ n p_{k-1}(n)` partitions" and concludes from
+`¼ n p_{k-1}(n) < p_k(n) C(k, 2)`; this drops the factor `½` of (4.41), with which the count is at
+least `½ · ¼ n p_{k-1}(n) = ⅛ n p_{k-1}(n)`. So the argument gives `⅛ n p_{k-1}(n) <
+p_k(n) C(k, 2)`, that is the factor `¼` in place of `½`, and this is the form proved here;
+Corollary 4.3 and Lemma 4.4 need only some constant. -/
 theorem mul_partitionNumberAtMost_le {m k : ℕ} (hk : 1 ≤ k) (hkm : 4 * k ^ 3 ≤ m) :
     m * partitionNumberAtMost m k ≤ 4 * (k + 1) * k * partitionNumberAtMost m (k + 1) := by
   have h1 := mul_partitionNumberAtMost_le_four_mul_sum hk hkm

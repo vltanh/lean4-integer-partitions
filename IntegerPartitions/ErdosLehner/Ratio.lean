@@ -15,10 +15,11 @@ expansion `√(n - a) ≈ √n - a/(2√n)`. This module states both uses:
   and the ratios of `p` to the Hardy-Ramanujan formula at `m - a` and at `m`.
 * `Nat.LimitLaw.exists_ratio_bound`: the same, uniformly in `a ≤ A(m)` for an `A(m)` with
   `A(m)²/m^{3/2} → 0`, by applying the first statement to the worst `a ≤ A(m)`.
-* `Nat.LimitLaw.eventually_ratio_le`: the crude bound `p(m - a)/p(m) ≤ 8√3 m e^{-Ca/(2√m)}` for all
-  `a ≤ m` once `m` is large, which Erdős and Lehner use for the terms past their cutoff. It comes
-  from the elementary bound `p(j) ≤ e^{C√j}` (`Nat.partitionNumber_le_exp`), the lower half of the
-  Hardy-Ramanujan formula at `m`, and `√(m - a) - √m ≤ -a/(2√m)`.
+* `Nat.LimitLaw.exists_ratio_le`: the crude bound `p(m - a)/p(m) ≤ K m e^{-Ca/(2√m)}` for all
+  `a ≤ m` once `m` is large, by which Erdős and Lehner bound the terms past their cutoff (their
+  `Σ₂`). It comes, as theirs does, from (1.1) for every term: the ratio of `p(j)` to the
+  Hardy-Ramanujan formula converges, hence is bounded over all `j ≥ 1`; with
+  `√(m - a) - √m ≤ -a/(2√m)`.
 
 ## References
 
@@ -201,11 +202,38 @@ theorem exists_ratio_bound {A : ℕ → ℕ}
   have := ((tendsto_ratio_mul_exp hlim).sub_const 1).abs
   simpa [F] using this
 
-/-- **The crude ratio bound**: once `m` is large, `p(m - a)/p(m) ≤ 8√3 m e^{-Ca/(2√m)}` for all
-`a ≤ m`. -/
-theorem eventually_ratio_le : ∀ᶠ m : ℕ in atTop, ∀ a ≤ m,
+/-- **The crude ratio bound**: there is `K ≥ 0` such that, once `m` is large,
+`p(m - a)/p(m) ≤ K m e^{-Ca/(2√m)}` for all `a ≤ m`. Erdős and Lehner bound their `Σ₂` in this
+way, `Σ₂ < n ∑ exp(-½ C n^{-½}(k + r))`, from (1.1) for every term, and so does the proof: the
+ratio `p(j)/(e^{C√j}/(4√3 j))` converges (`Nat.LimitLaw.tendsto_partitionNumber_div_hrMain`),
+hence is at most some `B` for every `j`, so that `p(j) ≤ (B/(4√3)) e^{C√j}` for `j ≥ 1`, while
+`p(0) = 1`; for large `m`, `p(m) ≥ e^{C√m}/(8√3 m)`; and `√(m - a) - √m ≤ -a/(2√m)`. -/
+theorem exists_ratio_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ m : ℕ in atTop, ∀ a ≤ m,
     (partitionNumber (m - a) : ℝ) / partitionNumber m ≤
-      8 * √3 * m * Real.exp (-(C * a / (2 * √m))) := by
+      K * m * Real.exp (-(C * a / (2 * √m))) := by
+  obtain ⟨B, hB⟩ := tendsto_partitionNumber_div_hrMain.bddAbove_range
+  have hB' : ∀ j, (partitionNumber j : ℝ) / hrMain j ≤ B := fun j ↦ hB ⟨j, rfl⟩
+  have hB0 : 0 ≤ B := (div_nonneg (Nat.cast_nonneg _) (hrMain_pos one_pos).le).trans (hB' 1)
+  set D := max 1 (B / (4 * √3)) with hD
+  have hD1 : 1 ≤ D := le_max_left _ _
+  have h3' : (0 : ℝ) < √3 := by positivity
+  -- `p(j) ≤ D e^{C√j}` for every `j`, from (1.1)
+  have hpj : ∀ j : ℕ, (partitionNumber j : ℝ) ≤ D * Real.exp (C * √j) := by
+    intro j
+    rcases Nat.eq_zero_or_pos j with rfl | hj
+    · simpa [partitionNumber_zero] using hD1
+    · have hj' : (1 : ℝ) ≤ j := by exact_mod_cast hj
+      have hM := hrMain_pos hj
+      have h1 := hB' j
+      rw [div_le_iff₀ hM] at h1
+      have hE := Real.exp_pos (C * √j)
+      calc (partitionNumber j : ℝ) ≤ B * hrMain j := h1
+        _ = B / (4 * √3) * Real.exp (C * √j) / j := by
+            simp only [hrMain]
+            field_simp
+        _ ≤ B / (4 * √3) * Real.exp (C * √j) := _root_.div_le_self (by positivity) hj'
+        _ ≤ D * Real.exp (C * √j) := by gcongr; exact le_max_right _ _
+  refine ⟨8 * √3 * D, by positivity, ?_⟩
   filter_upwards [eventually_gt_atTop 0,
     tendsto_partitionNumber_div_hrMain.eventually (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))]
     with m hm hhalf a ha
@@ -220,10 +248,6 @@ theorem eventually_ratio_le : ∀ᶠ m : ℕ in atTop, ∀ a ≤ m,
       field_simp
       ring
     linarith
-  -- `p(m - a) ≤ e^{C√(m-a)}`
-  have hup : (partitionNumber (m - a) : ℝ) ≤ Real.exp (C * √((m - a : ℕ) : ℝ)) := by
-    have := partitionNumber_le_exp (m - a)
-    rwa [pi_mul_sqrt] at this
   have hs := Real.sqrt_pos.2 hm'
   have hsq := Real.sq_sqrt hm'.le
   have hb := (sqrt_expansion (a := (a : ℝ)) hs (Real.sqrt_nonneg ((m - a : ℕ) : ℝ))
@@ -236,14 +260,16 @@ theorem eventually_ratio_le : ∀ᶠ m : ℕ in atTop, ∀ a ≤ m,
     have e : C * (√((m - a : ℕ) : ℝ) - √m + a / (2 * √m)) =
         C * √((m - a : ℕ) : ℝ) - (C * √m + -(C * a / (2 * √m))) := by ring
     linarith
-  have h3' : (0 : ℝ) < √3 := by positivity
   have hE0 := Real.exp_pos (C * √m)
+  have hD0 : 0 < D := one_pos.trans_le hD1
   rw [div_le_iff₀ hp0]
   calc (partitionNumber (m - a) : ℝ)
-      ≤ Real.exp (C * √m) * Real.exp (-(C * a / (2 * √m))) := hup.trans hexp
-    _ = 8 * √3 * m * Real.exp (-(C * a / (2 * √m))) * (Real.exp (C * √m) / (8 * √3 * m)) := by
+      ≤ D * (Real.exp (C * √m) * Real.exp (-(C * a / (2 * √m)))) :=
+        (hpj (m - a)).trans (mul_le_mul_of_nonneg_left hexp hD0.le)
+    _ = 8 * √3 * D * m * Real.exp (-(C * a / (2 * √m))) *
+          (Real.exp (C * √m) / (8 * √3 * m)) := by
         field_simp
-    _ ≤ 8 * √3 * m * Real.exp (-(C * a / (2 * √m))) * partitionNumber m :=
+    _ ≤ 8 * √3 * D * m * Real.exp (-(C * a / (2 * √m))) * partitionNumber m :=
         mul_le_mul_of_nonneg_left hlow (by positivity)
 
 end Nat.LimitLaw

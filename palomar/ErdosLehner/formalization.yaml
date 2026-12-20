@@ -121,17 +121,14 @@ fidelity:
 
     Proofs. Those of Erdős and Lehner, with these departures and completions. Theorem 1.1: the
     sums are split at m^(1/2) log^2 m rather than at m^(3/4), where the error of the expansion of
-    (n - k - r)^(1/2) is O(1), not o(1); the tail past the split (their Sigma_2) uses the
-    elementary bound p(j) <= e^(C j^(1/2)) with the Hardy-Ramanujan formula at m, since their (1.1)
-    does not cover small arguments; "S_nu similarly" is written out for every r; the final step
-    uses the partial sums of the exponential series instead of "S_nu -> 0" and the alternating
-    series. Bonferroni's inequalities, which they cite from Landau (not read), are proved by the
+    (n - k - r)^(1/2) is O(1), not o(1); "S_nu similarly" is written out for every r. Bonferroni's inequalities, which they cite from Landau (not read), are proved by the
     standard argument with alternating binomial sums; footnote 2, that the partitions of m
     containing a given set T of distinct parts number p(m - sum T), which they state, by removing
     the parts of T; the equality of the numbers of partitions into at most n parts and into parts
     at most n, which they recall as easily seen (p. 335), by conjugation of Ferrers diagrams.
     Theorem 4.1: the case s = n/2 of (4.43), which the paper omits, is bounded by the injection of
-    (4.44); Lemma 4.2 is stated with the constant its proof gives (1/4, not 1/2); the number of
+    (4.44); Lemma 4.2 has the constant 1/4 that its proof gives, not the 1/2 of its statement,
+    since the proof drops the factor 1/2 of (4.41) when it combines (4.41) and (4.45); the number of
     compositions with a repeated part, which the paper does not write out, is Canfield's count
     (Comment 5).
 

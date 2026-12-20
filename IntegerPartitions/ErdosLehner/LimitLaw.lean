@@ -82,9 +82,10 @@ wanted once `ν` is large.
 
 Departure from the source: in the estimate of `S₁` (and of every `S_r`) Erdős and Lehner split
 the sum at `r ≤ n^{3/4}`, where the expansion `√(n - k - r) ≈ √n - (k + r)/(2√n)` has an error
-`O((k + r)²/n^{3/2})` that is not `o(1)`. The split is at `⌈√m log² m⌉` instead, where that error is
-`O(log⁴ m/√m)`; past the split the terms are bounded as in their `Σ₂`, with
-`p(j) ≤ e^{C√j}` (`Nat.partitionNumber_le_exp`) for the numerator. -/
+`O((k + r)²/n^{3/2})` that is not `o(1)`, so that their termwise approximation of `Σ₁` fails near
+the split (their conclusion on the sum holds, the terms there being exponentially small). The
+split is at `⌈√m log² m⌉` instead, where that error is `O(log⁴ m/√m)`; past the split the terms
+are bounded as in their `Σ₂`, by (1.1) for every term (`Nat.LimitLaw.exists_ratio_le`). -/
 theorem tendsto_partitionNumberAtMost_div_partitionNumber {k : ℕ → ℕ} {x : ℝ}
     (hk : Tendsto (fun m : ℕ ↦ ((k m : ℝ) - (π * √(2 / 3))⁻¹ * √m * Real.log m) / √m) atTop
       (𝓝 x)) :
