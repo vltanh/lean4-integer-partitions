@@ -34,7 +34,7 @@ variable {α β : Type*} [DecidableEq β]
 
 /-- The truncated alternating sum of the numbers of subsets of `D`: `1` if `D` is empty, and
 `(-1)^J C(#D - 1, J)` otherwise. -/
-theorem sum_range_neg_one_pow_mul_card_powersetCard (D : Finset β) (J : ℕ) :
+private theorem sum_range_neg_one_pow_mul_card_powersetCard (D : Finset β) (J : ℕ) :
     ∑ r ∈ range (J + 1), (-1 : ℤ) ^ r * #(D.powersetCard r) =
       if D = ∅ then 1 else (-1) ^ J * ((#D - 1).choose J : ℤ) := by
   simp_rw [card_powersetCard]
@@ -48,7 +48,7 @@ theorem sum_range_neg_one_pow_mul_card_powersetCard (D : Finset β) (J : ℕ) :
     exact Int.alternating_sum_range_choose_eq_choose
 
 /-- Exchange of the sums in the truncated inclusion-exclusion formula. -/
-theorem sum_powersetCard_card_filter_subset {s : Finset α} {U : Finset β} {D : α → Finset β}
+private theorem sum_powersetCard_card_filter_subset {s : Finset α} {U : Finset β} {D : α → Finset β}
     (hD : ∀ a ∈ s, D a ⊆ U) (r : ℕ) :
     ∑ T ∈ U.powersetCard r, (#{a ∈ s | T ⊆ D a} : ℤ) = ∑ a ∈ s, (#((D a).powersetCard r) : ℤ) := by
   simp_rw [card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
@@ -63,7 +63,7 @@ theorem sum_powersetCard_card_filter_subset {s : Finset α} {U : Finset β} {D :
   rfl
 
 /-- The truncated inclusion-exclusion sum, object by object. -/
-theorem sum_range_neg_one_pow_mul_sum_card_filter {s : Finset α} {U : Finset β}
+private theorem sum_range_neg_one_pow_mul_sum_card_filter {s : Finset α} {U : Finset β}
     {D : α → Finset β} (hD : ∀ a ∈ s, D a ⊆ U) (J : ℕ) :
     ∑ r ∈ range (J + 1), (-1 : ℤ) ^ r * ∑ T ∈ U.powersetCard r, (#{a ∈ s | T ⊆ D a} : ℤ) =
       ∑ a ∈ s, if D a = ∅ then 1 else (-1) ^ J * ((#(D a) - 1).choose J : ℤ) := by
@@ -71,7 +71,7 @@ theorem sum_range_neg_one_pow_mul_sum_card_filter {s : Finset α} {U : Finset β
   rw [sum_comm]
   exact sum_congr rfl fun a _ ↦ sum_range_neg_one_pow_mul_card_powersetCard (D a) J
 
-theorem card_filter_eq_empty_eq_sum {s : Finset α} {D : α → Finset β} :
+private theorem card_filter_eq_empty_eq_sum {s : Finset α} {D : α → Finset β} :
     (#{a ∈ s | D a = ∅} : ℤ) = ∑ a ∈ s, if D a = ∅ then 1 else 0 := by
   rw [card_filter]
   push_cast
