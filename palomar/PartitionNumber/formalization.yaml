@@ -13,8 +13,9 @@ project:
 
 
     The asymptotic formula is proved by the saddle point method of Flajolet and Sedgewick
-    ("Analytic Combinatorics", Section VIII.6), with Mathlib's transformation of Dedekind's eta
-    function on the central arc and off it.
+    ("Analytic Combinatorics", Section VIII.6) on their circle |q| = 1 - pi/(6n)^(1/2): on the
+    central arc with their expansion (67) of log P(e^(-t)), proved by their Mellin asymptotics,
+    and off it with Mathlib's transformation of Dedekind's eta function.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -36,11 +37,14 @@ sources:
     relationship: "formalizes"
     note: >-
       Section VIII.6, Example VIII.8 and Proposition VIII.6: the saddle point proof of the
-      Hardy-Ramanujan formula, with Euler's product (61), the approximate saddle point of (65),
-      the expansion (67) at the leading order and the modular transformation (70), which is
-      taken from Mathlib's transformation of Dedekind's eta function; the bound off the central
-      arc is their step (ii), from (70), |P(z')| <= P(|z'|) and the upper half of (63). The
-      elementary bound is their saddle-point bound, (63) and (66).
+      Hardy-Ramanujan formula, with Euler's product (61), the circle of radius 1 - pi/(6n)^(1/2)
+      of (65), the expansion (67) on the central arc, proved as in their step (i) by the Mellin
+      asymptotics of their Appendix B.7 (the Mellin transform Gamma(s) zeta(s) zeta(s+1) of
+      L(t) = log P(e^(-t)), the inversion integral, the poles at s = 1, 0, -1), and the bound off
+      the central arc of their step (ii), from the modular transformation (70), which is taken
+      from Mathlib's transformation of Dedekind's eta function, |P(z')| <= P(|z'|) and the upper
+      half of (63). The behaviour of the generating function at x = e^(-t) is (67) at the
+      leading order. The elementary bound is their saddle-point bound, (63) and (66).
     author_endorsement: "not-contacted"
   - title: "Asymptotic formulae in combinatory analysis"
     authors:
@@ -104,8 +108,12 @@ status:
     formula p(m) ~ exp(pi (2m/3)^(1/2)) / (4 3^(1/2) m).
 
 
-    Not formalized: the Hardy-Ramanujan-Rademacher series and its error terms; the lower-order
-    terms of the expansion (67) of Flajolet and Sedgewick; Hardy and Ramanujan's own proof.
+    The library also proves, beyond the statements of this entry, Flajolet and Sedgewick's (67)
+    with its error O(t^2) on every sector |arg t| <= pi/2 - delta, and their (68).
+
+
+    Not formalized: the Hardy-Ramanujan-Rademacher series and its error terms; Hardy and
+    Ramanujan's own proof.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -155,15 +163,22 @@ fidelity:
     state with a factor 1 + o(1) in the exponent at x = 1 - pi/(6m)^(1/2); by their argument
     (p(m) x^m <= prod (1 - x^k)^(-1) and the upper half of (63),
     log prod (1 - x^k)^(-1) <= (pi^2/6) x/(1 - x)) at x = e^(-t), t = pi/(6m)^(1/2), where it holds
-    with no o(1). The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, with this
-    departure: the circle has radius e^(-pi/(6n)^(1/2)), the saddle point of the main part of
-    (67), instead of 1 - pi/(6n)^(1/2). The modular transformation (70) is taken from Mathlib's
-    transformation of Dedekind's eta function at tau = iz/(2 pi). The bound off the central arc is
-    their step (ii), which they write out for z -> -1, bounding P(|z'|) by (68), and state to
-    extend to an arbitrary angle with no major difficulty; it is extended to every angle with the
-    upper half of their (63) for P(|z'|), since (68) is an asymptotic as |z'| -> 1 while |z'| tends
-    to 0 near the central arc. Hardy and Ramanujan's own proof of (1.41), from their main theorem,
-    is not followed.
+    with no o(1). The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, on their
+    circle |q| = 1 - pi/(6n)^(1/2). On the central arc their expansion (67) is applied in the
+    variable t = -log q of the circle; their (68), its form in 1 - q, is proved as well. They state
+    that (67) extends to the sectors |arg t| <= pi/2 - delta because the Mellin inversion integral
+    and the residue calculations extend to complex t, with a pointer to Flajolet, Gourdon and
+    Dumas (1995), not read: here the inversion integral is taken for complex t through the Mellin
+    transform (1/t)^s Gamma(s) zeta(s) zeta(s+1) of x -> L(xt), and the residue calculation for
+    complex t uses the growth of Gamma(s) zeta(s) zeta(s+1) along vertical lines, which their
+    Appendix B.7 assumes and which is proved here from the functional equation of zeta, the decay
+    of Gamma and the Phragmen-Lindelof principle. The Mellin inversion theorem is Mathlib's. The
+    modular transformation (70) is taken from Mathlib's transformation of Dedekind's eta function
+    at tau = iz/(2 pi). The bound off the central arc is their step (ii), which they write out for
+    z -> -1, bounding P(|z'|) by (68), and state to extend to an arbitrary angle with no major
+    difficulty; it is extended to every angle with the upper half of their (63) for P(|z'|), since
+    (68) is an asymptotic as |z'| -> 1 while |z'| tends to 0 near the central arc. Hardy and
+    Ramanujan's own proof of (1.41), from their main theorem, is not followed.
 
 review:
   status: "agent-reviewed"
@@ -220,7 +235,7 @@ alignment:
       status: "partial"
       note: >-
         sum p(m) e^(-mt) ~ (t/(2 pi))^(1/2) exp(pi^2/(6t)) as t -> 0+; the lower-order terms of
-        (67) are not stated.
+        (67) are not stated in this entry (the library proves them).
     - source: "Hardy and Ramanujan 1918, (1.41)"
       lean: "PartitionNumberChallenge.isEquivalent_partitionNumber"
       module: "PartitionNumber.Challenge"

@@ -108,10 +108,9 @@ theorem tendsto_tailBound_div :
         rw [hK]
         gcongr
 
-/-- The generating function near `x = 1`: `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as
-`t → 0+`. By the modular transformation (Flajolet and Sedgewick, (70); Hardy and Ramanujan,
-(1.42)), the ratio of the two sides is `e^{-t/24} P(e^{-4π²/t})`, which tends to `1`. This is
-Flajolet and Sedgewick's (67) up to `o(1)`. -/
+/-- The generating function near `x = 1`, `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+`,
+by the modular transformation (Flajolet and Sedgewick, (70); Hardy and Ramanujan, (1.42)): the
+ratio of the two sides is `e^{-t/24} P(e^{-4π²/t})`, which tends to `1`. -/
 theorem isEquivalent_tsum_partitionNumber_mul_exp :
     (fun t : ℝ ↦ ∑' m : ℕ, (partitionNumber m : ℝ) * Real.exp (-(m * t))) ~[𝓝[>] 0]
       fun t ↦ √(t / (2 * π)) * Real.exp (π ^ 2 / (6 * t)) := by
@@ -137,31 +136,19 @@ theorem isEquivalent_tsum_partitionNumber_mul_exp :
   rw [mul_right_comm, ← Real.exp_add]
   simp
 
-/-- **The Hardy-Ramanujan formula**: `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞`
-(Hardy and Ramanujan, (1.41)).
+/-- **The Hardy-Ramanujan formula** by the modular transformation:
+`p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞` (Hardy and Ramanujan, (1.41)).
 
-The proof is the saddle-point method of Flajolet and Sedgewick, *Analytic Combinatorics*,
-Section VIII.6, Example VIII.8 and Proposition VIII.6. Cauchy's coefficient formula
-(`Nat.HardyRamanujan.integral_genFun_mul_exp`) writes `2π p(n)` as the integral of
-`P(e^{-(t+iθ)}) e^{n(t+iθ)}` over `|θ| ≤ π`, where `t = π/√(6n)` is the approximate saddle point
-of their (65). On the central arc `|θ| ≤ n^{-7/10}` the modular transformation (70) gives the
-central approximation: the integral over the arc is `2√π e^{π√(2n/3)}/(4√3 n)` times an integral
-in the scaled variable `u = θ √(n/t)` that tends to the Gaussian integral `√π`, by dominated
-convergence (`Nat.HardyRamanujan.integral_central`,
-`Nat.HardyRamanujan.tendsto_integral_centralIntegrand`): the tails of the Gaussian are completed
-back. Off the central arc, Flajolet and Sedgewick's step (ii) bounds the integrand: the modular
-transformation (70) relates `P(e^{-z})` to `P(z')`, `z' = e^{-4π²/z}`, and `|P(z')| ≤ P(|z'|)`
-(`Nat.HardyRamanujan.norm_circleIntegrand_le_tailBound`), so that the integrand is exponentially
-smaller there (`Nat.HardyRamanujan.tendsto_tailBound_div`).
-
-Departure from the source: the circle has radius `e^{-π/√(6n)}`, the saddle point of the main
-part `π²/(6t) + nt` of (67), instead of `1 - π/√(6n)`.
-
-Completion of the source: Flajolet and Sedgewick write step (ii) out for `z → -1`, bounding
-`P(|z'|)` by (68), and state that the extension to an arbitrary angle presents no major
-difficulty. The extension is made at every angle with the upper half of their (63),
-`log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)` (`Nat.HardyRamanujan.norm_genFun_exp_le_modular`):
-(68) is an asymptotic as `|z'| → 1`, while near the central arc `|z'|` tends to `0`. -/
+Cauchy's coefficient formula (`Nat.HardyRamanujan.integral_genFun_mul_exp`) on the circle
+`|q| = e^{-t}`, `t = π/√(6n)`, the saddle point of the main part `π²/(6t) + nt` of (67). On the
+central arc `|θ| ≤ n^{-7/10}` the modular transformation (70) gives the integrand exactly: the
+integral over the arc is `2√π e^{π√(2n/3)}/(4√3 n)` times an integral in the scaled variable
+`u = θ √(n/t)` that tends to the Gaussian integral `√π`, by dominated convergence
+(`Nat.HardyRamanujan.Modular.integral_central`,
+`Nat.HardyRamanujan.Modular.tendsto_integral_centralIntegrand`). Off the central arc,
+Flajolet and Sedgewick's step (ii) on this circle
+(`Nat.HardyRamanujan.Modular.norm_integral_tail_le`) makes the integrand exponentially smaller
+(`Nat.HardyRamanujan.Modular.tendsto_tailBound_div`). -/
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by
