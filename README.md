@@ -65,10 +65,10 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 
 | Theorem | Lean | Source | Module |
 | --- | --- | --- | --- |
-| `Li₂(z) = Σ_{k ≥ 1} z^k/k²` for `z ∈ [-1, 1]` | [`Real.hasSum_dilog`](IntegerPartitions/Dilogarithm/Basic.lean#L45) | termwise integration | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| `Li₂(1) = π²/6` | [`Real.dilog_one`](IntegerPartitions/Dilogarithm/Basic.lean#L98) | the series and Mathlib's `Σ 1/k² = π²/6` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| `Li₂(1 - e^(-v)) = ∫₀^v t/(e^t - 1) dt` | [`Real.dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L109) | substitution | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
-| Landen's identity, `Li₂(1 - e^v) + Li₂(1 - e^(-v)) = -v²/2` | [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L187) | the two integrands add up to `-s` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(z) = Σ_{k ≥ 1} z^k/k²` for `z ∈ [-1, 1]` | [`Real.hasSum_dilog`](IntegerPartitions/Dilogarithm/Basic.lean#L47) | termwise integration | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1) = π²/6` | [`Real.dilog_one`](IntegerPartitions/Dilogarithm/Basic.lean#L100) | the series and Mathlib's `Σ 1/k² = π²/6` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| `Li₂(1 - e^(-v)) = ∫₀^v t/(e^t - 1) dt` | [`Real.dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L125) | substitution | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
+| Landen's identity, `Li₂(1 - e^v) + Li₂(1 - e^(-v)) = -v²/2` | [`Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`](IntegerPartitions/Dilogarithm/Basic.lean#L203) | the two integrands add up to `-s` | [`Dilogarithm/Basic`](IntegerPartitions/Dilogarithm/Basic.lean) |
 
 ### Erdős and Lehner
 

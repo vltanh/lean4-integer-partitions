@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.Complex.AbelLimit
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -24,6 +25,7 @@ integrand at `t = 0` is `Real.log 1 / 0 = 0`, which does not change the integral
 
 * `Real.hasSum_dilog`: the series `∑_{k ≥ 1} z^k/k²` on `[-1, 1]`.
 * `Real.dilog_one`: `Li₂(1) = π²/6`.
+* `Real.tendsto_dilog_nhdsLT_one`: `Li₂(z) → π²/6` as `z → 1⁻`, by Abel's theorem.
 * `Real.dilog_one_sub_exp_neg`: `Li₂(1 - e^{-v}) = ∫₀^v t/(e^t - 1) dt`.
 * `Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg`: Landen's identity at `z = 1 - e^v`,
   `Li₂(1 - e^v) + Li₂(1 - e^{-v}) = -v²/2`.
@@ -31,7 +33,7 @@ integrand at `t = 0` is `Real.log 1 / 0 = 0`, which does not change the integral
 
 @[expose] public section
 
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 open scoped Interval
 
 namespace Real
@@ -102,6 +104,20 @@ theorem dilog_one : dilog 1 = π ^ 2 / 6 := by
     Finset.sum_singleton, CharP.cast_eq_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, inv_zero, sub_zero] at h hz
   exact h.unique hz
+
+/-- `Li₂(z) → π²/6 = Li₂(1)` as `z → 1⁻`: Abel's theorem for the series `∑ z^k/k²`
+(`Real.tendsto_tsum_powerSeries_nhdsWithin_lt`), with `∑ 1/k² = π²/6`. -/
+theorem tendsto_dilog_nhdsLT_one : Tendsto dilog (𝓝[<] 1) (𝓝 (π ^ 2 / 6)) := by
+  have habel : Tendsto (fun x : ℝ ↦ ∑' k : ℕ, 1 / (k : ℝ) ^ 2 * x ^ k) (𝓝[<] 1)
+      (𝓝 (π ^ 2 / 6)) :=
+    Real.tendsto_tsum_powerSeries_nhdsWithin_lt hasSum_zeta_two.tendsto_sum_nat
+  refine habel.congr' ?_
+  filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with z hz
+  have h := hasSum_dilog (abs_le.2 ⟨by linarith [hz.1], hz.2.le⟩)
+  have h' : HasSum (fun k : ℕ ↦ 1 / (k : ℝ) ^ 2 * z ^ k) (dilog z) := by
+    rw [← hasSum_nat_add_iff' 1]
+    simpa [div_eq_inv_mul, mul_comm] using h
+  exact h'.tsum_eq
 
 /-- `Li₂(1 - e^{-v}) = ∫₀^v t/(e^t - 1) dt`, by the substitution `t ↦ 1 - e^{-t}`: it maps the
 interval between `0` and `v` one to one onto the interval between `0` and `1 - e^{-v}`, has

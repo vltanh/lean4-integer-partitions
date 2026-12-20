@@ -6,9 +6,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Complex.AbelLimit
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Order.MonotoneContinuity
@@ -28,6 +30,8 @@ apply to `Nat.szekeresV`.
 * `Nat.Szekeres.IsSolution.strictMonoOn`, `Nat.Szekeres.IsSolution.continuousAt`: `v` increases
   and is continuous (Canfield's Remark after the Theorem: the right side of (1.3) increases).
 * `Nat.Szekeres.IsSolution.hasDerivAt`: `v' = (v/u)(e^v - 1)/(e^v - 1 - u²/2)` (Comment 4).
+* `Nat.Szekeres.tendsto_primitive`: `∫₀^∞ t/(e^t - 1) dt = π²/6`, by Canfield's expansion of
+  `(e^t - 1)⁻¹` as `∑_{m ≥ 1} e^{-mt}` (Comment 17).
 * `Nat.Szekeres.IsSolution.tendsto_div`: `v/u → π/√6` as `u → ∞` (Comment 17, (3.7)).
 
 ## References
@@ -38,7 +42,8 @@ apply to `Nat.szekeresV`.
 
 @[expose] public section
 
-open Filter Real Set Topology
+open Filter Real Set Topology MeasureTheory
+open scoped Interval
 
 namespace Nat.Szekeres
 
@@ -147,23 +152,99 @@ lemma dilog_eq_tsum {z : ℝ} (hz : |z| ≤ 1) :
     simpa [div_eq_inv_mul, mul_comm] using h
   exact h'.tsum_eq.symm
 
-/-- `∫₀^v t/(e^t - 1) dt → π²/6` as `v → ∞`: by Abel's theorem, `Li₂(z) → ∑ 1/k² = π²/6` as
-`z → 1⁻`, and `1 - e^{-v} → 1⁻`. -/
+/-- `∫₀^v t e^{-ct} dt = 1/c² - (v/c + 1/c²) e^{-cv}` for `c > 0`. -/
+lemma integral_mul_exp_neg_mul {c : ℝ} (hc : 0 < c) (v : ℝ) :
+    ∫ t in (0 : ℝ)..v, t * Real.exp (-(c * t)) =
+      1 / c ^ 2 - (v / c + 1 / c ^ 2) * Real.exp (-(c * v)) := by
+  have hderiv : ∀ t ∈ uIcc 0 v, HasDerivAt (fun t ↦ -(t / c + 1 / c ^ 2) * Real.exp (-(c * t)))
+      (t * Real.exp (-(c * t))) t := by
+    intro t _
+    have h1 : HasDerivAt (fun t ↦ -(t / c + 1 / c ^ 2)) (-(1 / c)) t :=
+      (((hasDerivAt_id t).div_const c).add_const (1 / c ^ 2)).neg
+    have h2 : HasDerivAt (fun t ↦ Real.exp (-(c * t))) (Real.exp (-(c * t)) * (-c)) t := by
+      simpa using (((hasDerivAt_id t).const_mul c).neg).exp
+    convert h1.mul h2 using 1
+    field_simp
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (by
+    apply Continuous.intervalIntegrable; fun_prop)]
+  simp
+  ring
+
+/-- For `t > 0`, `t/(e^t - 1) = ∑_{m ≥ 1} t e^{-mt}`. -/
+lemma hasSum_mul_exp_neg {t : ℝ} (ht : 0 < t) :
+    HasSum (fun m : ℕ ↦ t * Real.exp (-((m + 1) * t))) (t / (Real.exp t - 1)) := by
+  have he0 : 0 ≤ Real.exp (-t) := (Real.exp_pos _).le
+  have he1 : Real.exp (-t) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have h := (hasSum_geometric_of_lt_one he0 he1).mul_left (t * Real.exp (-t))
+  have hpow (m : ℕ) : Real.exp (-((m + 1) * t)) = Real.exp (-t) * Real.exp (-t) ^ m := by
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]; ring_nf
+  have hval : t * Real.exp (-t) * (1 - Real.exp (-t))⁻¹ = t / (Real.exp t - 1) := by
+    have hE : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
+    have : Real.exp t - 1 ≠ 0 := (sub_pos.2 (Real.one_lt_exp_iff.2 ht)).ne'
+    field_simp
+    nlinarith [hE]
+  rw [← hval]
+  convert h using 1
+  ext m
+  rw [hpow]; ring
+
+/-- **Canfield's `∫₀^∞ t/(e^t - 1) dt = π²/6`** (Comment 17), as `∫₀^v t/(e^t - 1) dt → π²/6` for
+`v → ∞`, by his argument: `(e^t - 1)⁻¹ = ∑_{m ≥ 1} e^{-mt}` for `t > 0`, so that, the terms being
+nonnegative, `∫₀^v t/(e^t - 1) dt = ∑_{m ≥ 1} ∫₀^v t e^{-mt} dt`; each term increases to
+`∫₀^∞ t e^{-mt} dt = 1/m²` as `v → ∞`, and `∑_{m ≥ 1} 1/m² = π²/6` (`hasSum_zeta_two`). -/
 lemma tendsto_primitive : Tendsto primitive atTop (𝓝 (π ^ 2 / 6)) := by
-  have habel : Tendsto (fun x : ℝ ↦ ∑' k : ℕ, 1 / (k : ℝ) ^ 2 * x ^ k) (𝓝[<] 1)
-      (𝓝 (π ^ 2 / 6)) :=
-    Real.tendsto_tsum_powerSeries_nhdsWithin_lt hasSum_zeta_two.tendsto_sum_nat
-  have hz : Tendsto (fun v : ℝ ↦ 1 - Real.exp (-v)) atTop (𝓝[<] 1) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun v ↦ ?_⟩
-    · simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.const_sub 1)
-    · simp [Real.exp_pos]
-  refine (habel.comp hz).congr' ?_
+  set f : ℝ → ℕ → ℝ := fun v m ↦ ∫ t in (0 : ℝ)..v, t * Real.exp (-((m + 1) * t)) with hf
+  have hc (m : ℕ) : (0 : ℝ) < m + 1 := by positivity
+  -- termwise integration on `[0, v]`
+  have hsum : ∀ v, 0 ≤ v → HasSum (f v) (primitive v) := by
+    intro v hv
+    have hmem : ∀ t ∈ Ι (0 : ℝ) v, 0 < t := fun t ht ↦ by
+      rw [uIoc_of_le hv] at ht; exact ht.1
+    refine intervalIntegral.hasSum_integral_of_dominated_convergence
+      (fun m t ↦ t * Real.exp (-((m + 1) * t)))
+      (fun m ↦ (by fun_prop : Continuous fun t : ℝ ↦
+        t * Real.exp (-((m + 1) * t))).aestronglyMeasurable)
+      (fun m ↦ ae_of_all _ fun t ht ↦ by
+        rw [Real.norm_of_nonneg (mul_nonneg (hmem t ht).le (Real.exp_pos _).le)])
+      (ae_of_all _ fun t ht ↦ (hasSum_mul_exp_neg (hmem t ht)).summable) ?_
+      (ae_of_all _ fun t ht ↦ hasSum_mul_exp_neg (hmem t ht))
+    exact (dilog_intervalIntegrable_div_exp_sub_one 0 v).congr fun t ht ↦
+      ((hasSum_mul_exp_neg (hmem t ht)).tsum_eq).symm
+  -- each term increases to `1/(m+1)²`
+  have hterm (v : ℝ) (m : ℕ) : f v m = 1 / ((m : ℝ) + 1) ^ 2 -
+      (v / ((m : ℝ) + 1) + 1 / ((m : ℝ) + 1) ^ 2) * Real.exp (-(((m : ℝ) + 1) * v)) :=
+    integral_mul_exp_neg_mul (hc m) v
+  have hlim (m : ℕ) : Tendsto (fun v ↦ f v m) atTop (𝓝 (1 / ((m : ℝ) + 1) ^ 2)) := by
+    simp_rw [hterm]
+    have h1 := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 ((m : ℝ) + 1) (hc m)
+    have h2 : Tendsto (fun v : ℝ ↦ Real.exp (-(((m : ℝ) + 1) * v))) atTop (𝓝 0) :=
+      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop (hc m))
+    have h3 : Tendsto (fun v : ℝ ↦ (v / ((m : ℝ) + 1) + 1 / ((m : ℝ) + 1) ^ 2) *
+        Real.exp (-(((m : ℝ) + 1) * v))) atTop (𝓝 0) := by
+      have := (h1.div_const ((m : ℝ) + 1)).add (h2.const_mul (1 / ((m : ℝ) + 1) ^ 2))
+      simp only [Real.rpow_one, zero_div, mul_zero, add_zero] at this
+      refine this.congr fun v ↦ ?_
+      simp only [neg_mul]; ring
+    have h4 := (tendsto_const_nhds (x := 1 / ((m : ℝ) + 1) ^ 2)).sub h3
+    rwa [sub_zero] at h4
+  have hbound : ∀ᶠ v in atTop, ∀ m, ‖f v m‖ ≤ 1 / ((m : ℝ) + 1) ^ 2 := by
+    filter_upwards [eventually_ge_atTop 0] with v hv m
+    have h0 : 0 ≤ f v m := intervalIntegral.integral_nonneg hv fun t ht ↦
+      mul_nonneg ht.1 (Real.exp_pos _).le
+    rw [Real.norm_of_nonneg h0, hterm]
+    have : 0 ≤ (v / ((m : ℝ) + 1) + 1 / ((m : ℝ) + 1) ^ 2) *
+        Real.exp (-(((m : ℝ) + 1) * v)) := by
+      have := hc m; positivity
+    linarith
+  have hzeta : HasSum (fun m : ℕ ↦ 1 / ((m : ℝ) + 1) ^ 2) (π ^ 2 / 6) := by
+    have h := (hasSum_nat_add_iff' 1).2 hasSum_zeta_two
+    simpa using h
+  have := tendsto_tsum_of_dominated_convergence hzeta.summable hlim hbound
+  rw [hzeta.tsum_eq] at this
+  refine this.congr' ?_
   filter_upwards [eventually_ge_atTop 0] with v hv
-  have hz0 : 0 ≤ 1 - Real.exp (-v) := by
-    have := Real.exp_le_one_iff.2 (neg_nonpos.2 hv); linarith
-  have hz1 : 1 - Real.exp (-v) ≤ 1 := by linarith [Real.exp_pos (-v)]
-  simp only [Function.comp_apply, primitive]
-  rw [← dilog_one_sub_exp_neg, dilog_eq_tsum (abs_le.2 ⟨by linarith, hz1⟩)]
+  exact (hsum v hv).tsum_eq
 
 /-- The integral has derivative `v/(e^v - 1)` at `v > 0` (fundamental theorem of calculus). -/
 lemma hasDerivAt_primitive {v : ℝ} (hv : 0 < v) :
@@ -314,8 +395,8 @@ lemma tendsto_atTop : Tendsto V atTop atTop := by
   filter_upwards [eventually_gt_atTop 0] with u hu
   exact hV.log_le hu
 
-/-- **Canfield's (3.7)**: `v/u → π/√6` as `u → ∞`, since `(v/u)² = ∫₀^v t/(e^t - 1) dt → π²/6`
-(`tendsto_primitive`, from `∑ 1/k² = π²/6`). -/
+/-- **Canfield's (3.7)**: `v/u → π/√6` as `u → ∞`, from (1.3): `(v/u)² = ∫₀^v t/(e^t - 1) dt`,
+`v → ∞`, and `∫₀^∞ t/(e^t - 1) dt = π²/6` (`Nat.Szekeres.tendsto_primitive`). -/
 lemma tendsto_div : Tendsto (fun u ↦ V u / u) atTop (𝓝 (π / √6)) := by
   have h : Tendsto (fun u ↦ √(primitive (V u))) atTop (𝓝 (π / √6)) := by
     have := (tendsto_primitive.comp hV.tendsto_atTop).sqrt
