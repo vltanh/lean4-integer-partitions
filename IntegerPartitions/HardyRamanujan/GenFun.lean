@@ -40,10 +40,6 @@ open Filter Topology Finset PowerSeries PowerSeries.WithPiTopology
 
 namespace Nat.HardyRamanujan
 
-/-- `p(0) = 1`: the empty partition. -/
-private theorem partitionNumber_zero : partitionNumber 0 = 1 :=
-  Fintype.card_unique
-
 private theorem card_restricted_true (n : ℕ) :
     #(Nat.Partition.restricted n fun _ ↦ True) = partitionNumber n := by
   simp [Nat.Partition.restricted, partitionNumber]

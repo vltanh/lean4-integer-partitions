@@ -38,10 +38,6 @@ open scoped PowerSeries.WithPiTopology
 
 namespace Nat
 
-/-- `p(0) = 1`. -/
-theorem partitionNumber_zero : partitionNumber 0 = 1 :=
-  Fintype.card_unique
-
 /-- `p(1) = 1`. -/
 theorem partitionNumber_one : partitionNumber 1 = 1 :=
   Fintype.card_unique

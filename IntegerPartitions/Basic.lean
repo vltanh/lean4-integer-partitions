@@ -16,6 +16,14 @@ The partitions of `m` whose parts are all at most `n` form Mathlib's
 
 @[expose] public section
 
+namespace Nat
+
+/-- `p(0) = 1`: the empty partition. -/
+theorem partitionNumber_zero : partitionNumber 0 = 1 :=
+  Fintype.card_unique
+
+end Nat
+
 namespace Nat.Partition
 
 theorem mem_atMostParts {m n : ℕ} {p : m.Partition} : p ∈ atMostParts m n ↔ p.parts.card ≤ n := by
