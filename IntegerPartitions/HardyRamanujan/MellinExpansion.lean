@@ -795,6 +795,63 @@ theorem norm_logGenFun_sub_le {δ : ℝ} (hδ : 0 < δ) :
   rw [integral_const_mul]
   ring
 
+/-- The remainder of Flajolet and Sedgewick's (67):
+`R(t) = L(t) - (π²/(6t) + ½ (log t - log 2π) - t/24)`. -/
+noncomputable def mellinRemainder (t : ℂ) : ℂ :=
+  logGenFun t - (π ^ 2 / (6 * t) + (Complex.log t - Complex.log (2 * π)) / 2 - t / 24)
+
+/-- `P(e^{-t}) = exp(π²/(6t) + ½ (log t - log 2π) - t/24 + R(t))` for `Re t > 0`. -/
+theorem genFun_exp_neg_eq_exp (ht : 0 < t.re) :
+    genFun (cexp (-t)) = cexp (π ^ 2 / (6 * t) + (Complex.log t - Complex.log (2 * π)) / 2 -
+      t / 24 + mellinRemainder t) := by
+  rw [← exp_logGenFun ht, mellinRemainder]
+  ring_nf
+
+theorem continuousAt_mellinRemainder (ht : 0 < t.re) : ContinuousAt mellinRemainder t := by
+  have ht0 : t ≠ 0 := fun h ↦ by simp [h] at ht
+  have hL : ContinuousAt logGenFun t :=
+    continuousOn_logGenFun.continuousAt ((isOpen_lt continuous_const continuous_re).mem_nhds ht)
+  have hlog : ContinuousAt Complex.log t := continuousAt_clog (Or.inl ht)
+  unfold mellinRemainder
+  exact hL.sub ((((continuousAt_const.div (continuousAt_const.mul continuousAt_id)
+    (mul_ne_zero (by norm_num) ht0)).add ((hlog.sub continuousAt_const).div_const 2)).sub
+    (continuousAt_id.div_const 24)))
+
+/-- `|arg z| ≤ π/4` when `|Im z| ≤ Re z`. -/
+theorem abs_arg_le_pi_div_four {z : ℂ} (h : |z.im| ≤ z.re) : |arg z| ≤ π / 4 := by
+  have hre : 0 ≤ z.re := (abs_nonneg _).trans h
+  rcases eq_or_ne z 0 with rfl | hz
+  · simp only [arg_zero, abs_zero]; positivity
+  have hn : 0 < ‖z‖ := norm_pos_iff.2 hz
+  have h2 : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+    rw [← normSq_eq_norm_sq, normSq_apply]; ring
+  have hs : 0 < √2 := by positivity
+  have hs2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have key : |z.im / ‖z‖| ≤ √2 / 2 := by
+    rw [abs_div, abs_norm, div_le_iff₀ hn]
+    have him : |z.im| ^ 2 ≤ (√2 / 2 * ‖z‖) ^ 2 := by
+      rw [mul_pow, div_pow, hs2, h2, sq_abs]
+      have : z.im ^ 2 ≤ z.re ^ 2 := by
+        rw [← sq_abs z.im]; exact pow_le_pow_left₀ (abs_nonneg _) h 2
+      nlinarith
+    exact (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) two_ne_zero).1 him
+  have ha : Real.arcsin (√2 / 2) = π / 4 := by
+    rw [← Real.sin_pi_div_four, Real.arcsin_sin (by linarith [Real.pi_pos])
+      (by linarith [Real.pi_pos])]
+  rw [arg_of_re_nonneg hre, abs_le]
+  rw [abs_le] at key
+  constructor
+  · calc -(π / 4) = Real.arcsin (-(√2 / 2)) := by rw [Real.arcsin_neg, ha]
+      _ ≤ _ := Real.arcsin_le_arcsin key.1
+  · calc Real.arcsin (z.im / ‖z‖) ≤ Real.arcsin (√2 / 2) := Real.arcsin_le_arcsin key.2
+      _ = π / 4 := ha
+
+/-- **(67) on the region `|Im t| ≤ Re t`** (the sector `|arg t| ≤ π/4`): `|R(t)| ≤ C |t|²`. -/
+theorem exists_norm_mellinRemainder_le :
+    ∃ C, ∀ t : ℂ, 0 < t.re → |t.im| ≤ t.re → ‖mellinRemainder t‖ ≤ C * ‖t‖ ^ 2 := by
+  obtain ⟨C, hC⟩ := norm_logGenFun_sub_le (δ := π / 4) (by positivity)
+  exact ⟨C, fun t ht h ↦ hC t ht (by linarith [abs_arg_le_pi_div_four h])⟩
+
 end Expansion
 
 end Nat.HardyRamanujan

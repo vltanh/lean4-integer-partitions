@@ -18,6 +18,7 @@ public import IntegerPartitions.ErdosLehner.SieveSums
 public import IntegerPartitions.ErdosLehner.SplitParts
 public import IntegerPartitions.EulerRecurrence.Basic
 public import IntegerPartitions.HardyRamanujan.Basic
+public import IntegerPartitions.HardyRamanujan.Central
 public import IntegerPartitions.HardyRamanujan.Circle
 public import IntegerPartitions.HardyRamanujan.Concentration
 public import IntegerPartitions.HardyRamanujan.GenFun
@@ -25,6 +26,7 @@ public import IntegerPartitions.HardyRamanujan.LogGenFun
 public import IntegerPartitions.HardyRamanujan.MellinExpansion
 public import IntegerPartitions.HardyRamanujan.Modular
 public import IntegerPartitions.HardyRamanujan.ModularCentral
+public import IntegerPartitions.HardyRamanujan.ModularProof
 public import IntegerPartitions.HardyRamanujan.Parameters
 public import IntegerPartitions.HardyRamanujan.Tails
 public import IntegerPartitions.Recurrence.Basic

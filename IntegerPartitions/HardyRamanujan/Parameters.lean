@@ -162,6 +162,153 @@ theorem two_mul_saddleN (n : ℕ) : 2 * saddleN n = π * √(2 * n / 3) := by
 
 end Parameters
 
+/-! ### Flajolet and Sedgewick's circle -/
+
+/-- The circle of Flajolet and Sedgewick, `|q| = 1 - π/√(6n)` (their (65)), is `|q| = e^{-t'}`
+with `t' = -log(1 - π/√(6n))`. -/
+noncomputable def circleExp (n : ℕ) : ℝ := -Real.log (1 - saddle n)
+
+/-- `N₁ = π²/(6t')`, the main part of `log P(e^{-t'})` by (67). -/
+noncomputable def circleN (n : ℕ) : ℝ := π ^ 2 / (6 * circleExp n)
+
+section Circle
+
+variable {n : ℕ}
+
+/-- `t = π/√(6n) ≤ 1/2` for `n ≥ 7`. -/
+theorem saddle_le_half (hn : 7 ≤ n) : saddle n ≤ 1 / 2 := by
+  have hn' : (7 : ℝ) ≤ n := by exact_mod_cast hn
+  have h := saddle_sq (n := n) (by omega)
+  have hπ : π ^ 2 < 10 := by nlinarith [Real.pi_lt_d2, Real.pi_pos]
+  have h2 : saddle n ^ 2 ≤ (1 / 2) ^ 2 := by
+    rw [h, div_le_iff₀ (by positivity)]
+    nlinarith
+  exact (pow_le_pow_iff_left₀ (saddle_pos (by omega)).le (by norm_num) two_ne_zero).1 h2
+
+/-- `e^{-t'} = 1 - π/√(6n)`. -/
+theorem exp_neg_circleExp (hn : 7 ≤ n) : Real.exp (-circleExp n) = 1 - saddle n := by
+  rw [circleExp, neg_neg, Real.exp_log (by linarith [saddle_le_half hn])]
+
+/-- `t ≤ t'`, as `log(1 - t) ≤ -t`. -/
+theorem saddle_le_circleExp (hn : 7 ≤ n) : saddle n ≤ circleExp n := by
+  have h := Real.log_le_sub_one_of_pos (x := 1 - saddle n) (by linarith [saddle_le_half hn])
+  rw [circleExp]
+  linarith
+
+/-- `t' ≤ t + 2t²`, as `log(1 - t) ≥ 1 - 1/(1 - t) = -t/(1 - t)`. -/
+theorem circleExp_le (hn : 7 ≤ n) : circleExp n ≤ saddle n + 2 * saddle n ^ 2 := by
+  have ht := saddle_le_half hn
+  have ht0 := saddle_pos (n := n) (by omega)
+  have h1 : 0 < 1 - saddle n := by linarith
+  have h := Real.one_sub_inv_le_log_of_pos h1
+  rw [circleExp]
+  have h2 : 1 - (1 - saddle n)⁻¹ = -(saddle n / (1 - saddle n)) := by
+    field_simp; ring
+  have h3 : saddle n / (1 - saddle n) ≤ saddle n + 2 * saddle n ^ 2 := by
+    rw [div_le_iff₀ h1]
+    nlinarith
+  linarith
+
+/-- `θ₀ ≤ t'`. -/
+theorem centralAngle_le_circleExp (hn : 7 ≤ n) : centralAngle n ≤ circleExp n :=
+  (centralAngle_le_saddle (by omega)).trans (saddle_le_circleExp hn)
+
+theorem circleExp_pos (hn : 7 ≤ n) : 0 < circleExp n :=
+  (saddle_pos (by omega)).trans_le (saddle_le_circleExp hn)
+
+theorem circleExp_le_one (hn : 7 ≤ n) : circleExp n ≤ 1 := by
+  have := circleExp_le hn
+  have := saddle_le_half hn
+  nlinarith [saddle_pos (n := n) (by omega)]
+
+theorem circleN_pos (hn : 7 ≤ n) : 0 < circleN n := by
+  have := circleExp_pos hn
+  unfold circleN
+  positivity
+
+/-- `π² = 6 t' N₁`. -/
+theorem pi_sq_eq_circleExp_mul_circleN (hn : 7 ≤ n) : π ^ 2 = 6 * circleExp n * circleN n := by
+  have := circleExp_pos hn
+  unfold circleN
+  field_simp
+
+/-- `0 ≤ nt' - N₁ ≤ π²`: with `6nt² = π²`, `nt' - π²/(6t') = n(t'² - t²)/t'`. -/
+theorem circleN_le_and_sub_le (hn : 7 ≤ n) :
+    circleN n ≤ n * circleExp n ∧ n * circleExp n - circleN n ≤ π ^ 2 := by
+  have ht0 := saddle_pos (n := n) (by omega)
+  have h1 := saddle_le_circleExp hn
+  have h2 := circleExp_le hn
+  have hh := saddle_le_half hn
+  have hc := circleExp_pos hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hsq : 6 * n * saddle n ^ 2 = π ^ 2 := by
+    rw [saddle_sq (by omega)]; field_simp
+  unfold circleN
+  constructor
+  · rw [div_le_iff₀ (by positivity)]
+    nlinarith [mul_le_mul h1 h1 ht0.le hc.le]
+  · have key : n * circleExp n - π ^ 2 / (6 * circleExp n) =
+        (6 * n * circleExp n ^ 2 - π ^ 2) / (6 * circleExp n) := by
+      field_simp
+    rw [key, div_le_iff₀ (by positivity)]
+    have h3 : (circleExp n - saddle n) * (circleExp n + saddle n) ≤ 2 * saddle n ^ 2 *
+        (2 * circleExp n) :=
+      mul_le_mul (by linarith) (by linarith) (by linarith) (by positivity)
+    have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 6 * n)
+    have h5 : 0 ≤ π ^ 2 * circleExp n := by positivity
+    nlinarith
+
+/-- `0 ≤ N₁ + nt' - 2N ≤ π² t`: with `6nt² = π²`, `N₁ + nt' - 2nt = n(t' - t)²/t'`. -/
+theorem circleN_add_sub_le (hn : 7 ≤ n) :
+    2 * saddleN n ≤ circleN n + n * circleExp n ∧
+      circleN n + n * circleExp n - 2 * saddleN n ≤ π ^ 2 * saddle n := by
+  have ht0 := saddle_pos (n := n) (by omega)
+  have h1 := saddle_le_circleExp hn
+  have h2 := circleExp_le hn
+  have hh := saddle_le_half hn
+  have hc := circleExp_pos hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hsq : 6 * n * saddle n ^ 2 = π ^ 2 := by
+    rw [saddle_sq (by omega)]; field_simp
+  have key : circleN n + n * circleExp n - 2 * saddleN n =
+      n * (circleExp n - saddle n) ^ 2 / circleExp n := by
+    unfold circleN saddleN
+    rw [← hsq]
+    field_simp
+    ring
+  have hd : 0 ≤ circleExp n - saddle n := by linarith
+  constructor
+  · have : 0 ≤ n * (circleExp n - saddle n) ^ 2 / circleExp n := by positivity
+    linarith
+  · rw [key, div_le_iff₀ hc]
+    have h3 : (circleExp n - saddle n) ^ 2 ≤ (2 * saddle n ^ 2) ^ 2 :=
+      pow_le_pow_left₀ hd (by linarith) 2
+    have h4 : n * (2 * saddle n ^ 2) ^ 2 = 2 * π ^ 2 / 3 * saddle n ^ 2 := by
+      rw [← hsq]; ring
+    calc n * (circleExp n - saddle n) ^ 2 ≤ n * (2 * saddle n ^ 2) ^ 2 := by gcongr
+      _ = 2 * π ^ 2 / 3 * saddle n ^ 2 := h4
+      _ ≤ π ^ 2 * saddle n * circleExp n := by
+          have : 0 ≤ π ^ 2 * saddle n := by positivity
+          nlinarith
+
+theorem tendsto_circleExp : Tendsto circleExp atTop (𝓝 0) := by
+  have h2 : Tendsto (fun n ↦ saddle n + 2 * saddle n ^ 2) atTop (𝓝 0) := by
+    simpa using tendsto_saddle.add ((tendsto_saddle.pow 2).const_mul 2)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_saddle h2 ?_ ?_
+  · filter_upwards [eventually_ge_atTop 7] with n hn using saddle_le_circleExp hn
+  · filter_upwards [eventually_ge_atTop 7] with n hn using circleExp_le hn
+
+theorem tendsto_circleN : Tendsto circleN atTop atTop := by
+  have h0 : Tendsto circleExp atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨tendsto_circleExp, (eventually_ge_atTop 7).mono
+      fun n hn ↦ circleExp_pos hn⟩
+  have := (h0.inv_tendsto_nhdsGT_zero).const_mul_atTop (by positivity : (0 : ℝ) < π ^ 2 / 6)
+  refine this.congr' ((eventually_ge_atTop 7).mono fun n hn ↦ ?_)
+  simp only [Pi.inv_apply, circleN]
+  field_simp
+
+end Circle
+
 /-! ### Complex arithmetic on the central arc -/
 
 /-- `Re(a/(1 + is)) = a/(1 + s²)` for real `a` and `s`. -/
