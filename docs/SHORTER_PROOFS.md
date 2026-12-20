@@ -36,7 +36,7 @@ Full references are in [REFERENCES.md](REFERENCES.md).
 | # | Result | Shorter proof | Status |
 | --- | --- | --- | --- |
 | 10 | Canfield's `∫₀^∞ t/(e^t - 1) dt = π²/6` (Comment 17), [`Nat.Szekeres.tendsto_primitive`](../IntegerPartitions/Szekeres/Equation.lean#L196) | `∫₀^v t/(e^t - 1) dt = Li₂(1 - e^(-v))` ([`Real.dilog_one_sub_exp_neg`](../IntegerPartitions/Dilogarithm/Basic.lean#L125)) and `Li₂(z) → Li₂(1) = π²/6` as `z → 1⁻` by Abel's theorem ([`Real.tendsto_dilog_nhdsLT_one`](../IntegerPartitions/Dilogarithm/Basic.lean#L110)), in place of the termwise integration of `∑_{m ≥ 1} t e^(-mt)` | in the library, not used |
-| 11 | Canfield's Step 7 and Comment 15, which use `v = u² + O(u⁴)` for small `u` | `v ≥ u² - u⁴` for every `u > 0` by the argument of Comment 19, `v ≥ log(1 + u²) ≥ 1 - 1/(1 + u²)` ([`Nat.Szekeres.IsSolution.sq_sub_le`](../IntegerPartitions/Szekeres/Estimates.lean#L390)), with `v ≤ u²`, in place of Comment 7's expansion `v = u² - u⁴/4 + O(u⁶)` | in the library, not used |
+| 11 | Canfield's Step 7 and Comment 15, which use `v = u² + O(u⁴)` for small `u` | `v ≥ u² - u⁴` for every `u > 0` by the argument of Comment 19, `v ≥ log(1 + u²) ≥ 1 - 1/(1 + u²)` ([`Nat.Szekeres.IsSolution.sq_sub_le`](../IntegerPartitions/Szekeres/Estimates.lean#L393)), with `v ≤ u²`, in place of Comment 7's expansion `v = u² - u⁴/4 + O(u⁶)` | in the library, not used |
 | 12 | Step 21 | the elementary bound `p(ν) ≤ exp(π √(2ν/3))` ([`Nat.partitionNumber_le_exp`](../IntegerPartitions/UpperBound/Basic.lean#L158)) in place of the bound drawn from the induction hypothesis | sketch |
 | 13 | Steps 15 and 19 | the inequality `Δ ≥ (α - β)(1 - e^(-v))/n` of Step 19 holds for every `u`, so that Step 15 is a special case of it | sketch |
 

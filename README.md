@@ -159,7 +159,7 @@ the argument used instead.
 - Canfield, Comment 7: the right side of (1.3) is `v + v²/4 + O(v³)` ("readily seen"), which "can
   be inverted" to `v = u² - u⁴/4 + O(u⁶)`; by `e^t = 1 + t + t²/2 + O(t³)` under the integral, and
   the inversion of (1.3) with `v ≤ u²`
-  ([`Nat.Szekeres.IsSolution.abs_sub_sq_add_le`](IntegerPartitions/Szekeres/Estimates.lean#L404)).
+  ([`Nat.Szekeres.IsSolution.abs_sub_sq_add_le`](IntegerPartitions/Szekeres/Estimates.lean#L407)).
 - Canfield, Comment 7: the expansions of `a`, `a'` and `a''` "by the Reversion Theorem" (cited, not
   proved); by Mathlib's analytic inverse function theorem applied to `u² = φ(v)`.
 - Canfield, Step 8: Stirling's formula with Robbins's bound (cited);

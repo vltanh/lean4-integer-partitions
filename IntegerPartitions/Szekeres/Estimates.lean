@@ -11,16 +11,19 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 For a solution `V` of Canfield's (1.3), with `v = V u`, `q = e^v - 1`, `E = e^v - 1 - u²/2`:
 
-* bounds valid for all `u > 0`, used for the Taylor remainders of Canfield's Comments 13 and 17:
-  `|g''| ≤ 2/u`, `|g'''| ≤ 14/u²`, `|a'| ≤ 4/u + 2`, `|a''| ≤ 306 (1 + 1/u²)`, and
-  `u^k e^{-v}` bounded;
+* bounds valid for all `u > 0`: `|g''| ≤ 2/u`, `|g'''| ≤ 14/u²`, `|a'| ≤ 4/u + 2`,
+  `|a''| ≤ 306 (1 + 1/u²)`, and `u^k e^{-v}` bounded. They give (3.6) for `a'`, `a''` away from
+  `u = 0` and (3.6) for `g''`, `g'''` for `u ≥ 1`, and they are the bounds of the shorter route to
+  Steps 13 to 18 in `IntegerPartitions/Szekeres/Taylor.lean`;
 * Canfield's Comment 7 for small `u`: the right side of (1.3) is `v + v²/4 + O(v³)`
   (`abs_sq_div_primitive_sub_le`), inverted to `v = u² - u⁴/4 + O(u⁶)` (`abs_sub_sq_add_le`), so
   that `u² - u⁴ ≤ v ≤ u²` for small `u`; and (3.6) for `g`, `g = -2u log u + 2u + O(u³)` (the
   estimates of `a`, `a'`, `a''` come from the Reversion Theorem, in
-  `IntegerPartitions.Szekeres.Reversion`);
+  `IntegerPartitions.Szekeres.Reversion`, and those of `g''`, `g'''` are in
+  `IntegerPartitions.Szekeres.Comments`);
 * Canfield's (3.7), (3.8) for large `u` (Comment 17): `g` increases to `c3 = 2π/√6`,
-  `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on `[1, ∞)`.
+  `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on `[1, ∞)` (the rest
+  of (3.8), for `g''`, `g'''` and `a''`, is in `IntegerPartitions.Szekeres.Comments`).
 
 All bounds rest on Comment 19, `u² ≤ e^v - 1`, with `v ≤ u²`, `v ≤ q`, `v² ≤ 2q`, `v² e^v ≤ q²`,
 `q/2 ≤ E`, `u²/2 ≤ E`.

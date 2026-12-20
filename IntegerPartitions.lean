@@ -24,6 +24,7 @@ public import IntegerPartitions.HardyRamanujan.Tails
 public import IntegerPartitions.Recurrence.Basic
 public import IntegerPartitions.Szekeres.BaseCase
 public import IntegerPartitions.Szekeres.Basic
+public import IntegerPartitions.Szekeres.Comments
 public import IntegerPartitions.Szekeres.Compositions
 public import IntegerPartitions.Szekeres.Derivatives
 public import IntegerPartitions.Szekeres.Equation

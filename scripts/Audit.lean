@@ -30,6 +30,7 @@ import all IntegerPartitions.HardyRamanujan.Tails
 import all IntegerPartitions.Recurrence.Basic
 import all IntegerPartitions.Szekeres.BaseCase
 import all IntegerPartitions.Szekeres.Basic
+import all IntegerPartitions.Szekeres.Comments
 import all IntegerPartitions.Szekeres.Compositions
 import all IntegerPartitions.Szekeres.Derivatives
 import all IntegerPartitions.Szekeres.Equation

@@ -1,6 +1,7 @@
 module
 
 public import IntegerPartitions.Szekeres.BaseCase
+public import IntegerPartitions.Szekeres.Comments
 public import IntegerPartitions.Szekeres.LargeParts
 import IntegerPartitions.Recurrence.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
