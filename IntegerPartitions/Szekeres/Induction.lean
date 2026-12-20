@@ -14,7 +14,8 @@ induction: on an initial segment `m^{δ1} ≤ n ≤ m^{δ2}` from the base case 
 18, using the lower bounds of the crucial difference `α e^{-g'}/n - β e^{-v} n/m` for small
 `u ≤ ε0` (Step 15) and large `u ≥ ε0` (Step 19); and for `n > 25 √m log m` by his Lemma (Step 21).
 With `α = 1/3 + ε`, `β = 1/3`, `δ2 = 1/4` and `δ1 = β/(1 + α)` (Step 22) this gives
-`b(m, n) = O(m^{-1/6+ε})` for `n ≥ m^{1/6}`.
+`b(m, n) = O(m^{-1/6+ε})` for `n ≥ m^{1/6}`. (Canfield's Comments 17-20 say `u ≤ ε0`; the range
+treated there is `u ≥ ε0`.)
 
 ## Main statements
 

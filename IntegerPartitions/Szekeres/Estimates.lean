@@ -392,7 +392,12 @@ lemma abs_G_sub_le (hu : 0 < u) (hu1 : u ≤ 1 / 2) :
 
 /-- **Canfield's (3.6) for `a`** (Comment 7), in the weaker form `a = -log 2π + O(u²)`:
 `|a(u) + log 2π| ≤ 6u²` for `0 < u ≤ 1/4`. Here `a + log 2π = log(v/u²) - ½ log(2D/u²)` with
-`D = 1 - (1 + u²/2) e^{-v} ∈ [(u²/2)(1 - 4u²), (u²/2)(1 + u²)]` and `v/u² ∈ [1 - u², 1]`. -/
+`D = 1 - (1 + u²/2) e^{-v} ∈ [(u²/2)(1 - 4u²), (u²/2)(1 + u²)]` and `v/u² ∈ [1 - u², 1]`.
+
+Departure from the source: Canfield's (3.6) states `a = -log 2π + O(u⁴)`, `a' = O(u³)` and
+`a'' = O(u²)`, from the Reversion Theorem (Knopp, Ch. 5, §21). The proof uses this weaker bound
+and `|a'| ≤ 4/u + 2`, `|a''| ≤ 306 (1 + 1/u²)` (`abs_ad1_le`, `abs_ad2_le`), read off the explicit
+formulas; they suffice for Steps 8 and 13. -/
 lemma abs_A_add_le (hu : 0 < u) (hu1 : u ≤ 1 / 4) :
     |A V u + Real.log (2 * π)| ≤ 6 * u ^ 2 := by
   have hv := hV.pos hu

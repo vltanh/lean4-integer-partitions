@@ -17,8 +17,8 @@ bound on `b(ν, ν)`.
 
 Canfield states (iii) as `q(m, n)/q(m, k1) = 1 + O(C m⁻²⁴)`, dividing by
 `q(m, k1) = m⁻¹ exp(√m g(u1) + O(1))`; this needs `1 + b(m, k1)` bounded below, which the
-induction provides only for `m` beyond a bound depending on `C`. Here (iii) is used in the additive
-form `|q(m, n) - q(m, k1)|/Φ(m, n) = O(C m⁻²⁹)`, which needs no lower bound for `q(m, k1)`, and the
+induction provides only for `m` beyond a bound depending on `C`. Departure from the source: (iii)
+is used in the additive form `|q(m, n) - q(m, k1)|/Φ(m, n) = O(C m⁻²⁹)`, which needs no lower bound for `q(m, k1)`, and the
 Lemma reads `|b(m, n) - b(m, k1)| ≤ K (C + |b(m, k1)|) m⁻²⁴`.
 
 ## References
@@ -434,7 +434,7 @@ include hV
 
 /-- The last step of Canfield's Lemma in additive form: from
 `b(m, n) - b(m, k) = (q(m, n) - q(m, k))/Φ(m, n) + (1 + b(m, k))(Φ(m, k)/Φ(m, n) - 1)` and bounds
-on the two terms. -/
+on its terms. -/
 lemma combine_le {m n k : ℕ} {C K : ℝ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hk : 1 ≤ k) (hC : 1 ≤ C)
     (hK : 0 ≤ K)
     (hq0 : 0 ≤ (partitionNumberAtMost m n : ℝ) - partitionNumberAtMost m k)

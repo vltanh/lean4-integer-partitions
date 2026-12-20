@@ -27,6 +27,13 @@ uniformly for `n ≤ 25 √m log m` (`Nat.Szekeres.IsSolution.T_expansion`).
 The expansion of `(m - n)^{1/2} g(n (m - n)^{-1/2})` in (3.1) is carried out in the variable
 `r = (1 - n/m)^{1/2}`, as a Taylor expansion of `ρ ↦ ρ g(u/ρ)` at `ρ = 1`.
 
+Departure from the source: Comments 13 and 17 are proved together, with remainders bounded for
+all `u ≤ 25 log m` through the bounds `|g''| ≤ 2/u`, `|g'''| ≤ 14/u²`, `|a'| ≤ 4/u + 2`,
+`|a''| ≤ 306 (1 + 1/u²)` valid for every `u > 0`; for `u ≥ ε0` they are coarser than Comment
+17's `O(u⁴/m)` and `O(u² e^{-v}/m)`. The product expansion then has error `O(1/m)` for all these
+`u`. Canfield's Step 18 writes `O(u e^{-v}/m)`, but its term `e^{-g'} O(n⁻²)` is of order `1/m`
+for `u ≥ ε0`; an error `O(1/m)` is what Step 20's condition `(1 - α)/2 < 1 - β` requires.
+
 ## References
 
 * E. R. Canfield, *From recursions to asymptotics: on Szekeres' formula for the number of
@@ -130,7 +137,9 @@ lemma inv_sqrt_one_sub_bounds {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) :
       rw [mul_pow, hr]; nlinarith [pow_nonneg hx0 3, pow_nonneg hx0 4, pow_nonneg hx0 5]
     exact (pow_le_pow_iff_left₀ zero_le_one (by positivity) two_ne_zero).1 h
 
-/-- `-log(1 - x) = x + O(x²)`: `|-log(1 - x) - x| ≤ 2x²` for `x ≤ 1/2`. -/
+/-- `-log(1 - x) = x + O(x²)`: `|-log(1 - x) - x| ≤ 2x²` for `x ≤ 1/2`. At `x = n/m` and
+`x = 1/n` this is Canfield's Step 12: `(m/(m - n))^β = exp(βn/m + O(n²/m²))` and
+`((n - 1)/n)^α = exp(-α/n + O(n⁻²))`. -/
 lemma abs_neg_log_one_sub_sub_le {x : ℝ} (hx : x ≤ 1 / 2) :
     |-Real.log (1 - x) - x| ≤ 2 * x ^ 2 := by
   have h1 := neg_log_one_sub_le (t := x) (by linarith)

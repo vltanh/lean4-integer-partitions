@@ -28,13 +28,15 @@ number of partitions of `M` into `n` distinct parts, which is `q(M - C(n+1, 2), 
 
 `C(M - 1, n - 1) - n² C(M - 2, n - 2) ≤ n! q(m, n) ≤ C(M - 1, n - 1)`.
 
-Comment 5 states the count for `q(M - C(n+1, 2), n)`; it is applied here at the shifted
-`M = m + C(n+1, 2)`, so that it bounds `q(m, n)` itself.
+Comment 5 counts `q(M - C(n+1, 2), n)`, and Step 5 then states the result for `q(m, n)`
+(a gap of the source); the count is applied here at the shifted `M = m + C(n+1, 2)`, so that it
+bounds `q(m, n)` itself, and the binomial coefficients are compared in Step 5.
 
-For the repeated parts, Canfield bounds the compositions with `c_i = c_j` by
-`∑_h C(M - 2h - 1, n - 3) ≤ C(M - 2, n - 2)`; here the same bound `C(M - 2, n - 2)` comes from the
-injection that deletes `c_j` and replaces `c_i` by `2c_i - 1`, onto compositions of `M - 1` into
-`n - 1` parts.
+Departure from the source: for the repeated parts, Canfield bounds the compositions with
+`c_i = c_j` by `∑_h C(M - 2h - 1, n - 3) ≤ C(M - 2, n - 2)`; here the same bound
+`C(M - 2, n - 2)` comes from the injection that deletes `c_j` and replaces `c_i` by `2c_i - 1`,
+onto compositions of `M - 1` into `n - 1` parts, and the ordered pairs `(i, j)` give `n²` in
+place of `C(n, 2)`.
 
 ## References
 
