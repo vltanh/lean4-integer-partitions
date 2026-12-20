@@ -23,6 +23,7 @@ public import IntegerPartitions.HardyRamanujan.Circle
 public import IntegerPartitions.HardyRamanujan.Concentration
 public import IntegerPartitions.HardyRamanujan.GenFun
 public import IntegerPartitions.HardyRamanujan.LogGenFun
+public import IntegerPartitions.HardyRamanujan.MellinExpansion
 public import IntegerPartitions.HardyRamanujan.Modular
 public import IntegerPartitions.HardyRamanujan.Tails
 public import IntegerPartitions.Recurrence.Basic
