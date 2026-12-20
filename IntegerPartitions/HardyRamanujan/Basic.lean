@@ -11,7 +11,19 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-! # The Hardy-Ramanujan asymptotic formula
 
-`p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞` (Hardy and Ramanujan, 1918, formula (1.41)).
+`p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞` (Hardy and Ramanujan, 1918, formula (1.41)),
+proved by the saddle-point method of Flajolet and Sedgewick (*Analytic Combinatorics*,
+Section VIII.6, Example VIII.8):
+
+* `HardyRamanujan/GenFun.lean`: Euler's product `P(q) = ∑ p(m) q^m = ∏_{k ≥ 1} (1 - q^k)⁻¹`
+  on the unit disc;
+* `HardyRamanujan/Modular.lean`: the modular transformation
+  `P(e^{-z}) = √(z/2π) exp(π²/(6z) - z/24) P(e^{-4π²/z})`, from Dedekind's eta function;
+* `HardyRamanujan/Circle.lean`: Cauchy's coefficient formula on the circle `|q| = e^{-t}`, and the
+  bound on `|P|` off the real axis;
+* `HardyRamanujan/Central.lean`: the central arc `|θ| ≤ n^{-7/10}`, `t = π/√(6n)`, where the
+  integral tends to a Gaussian integral;
+* `HardyRamanujan/Tails.lean`: the rest of the circle, where the integral is negligible.
 
 ## Main statements
 
@@ -26,6 +38,10 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 * G. H. Hardy, S. Ramanujan, *Asymptotic formulae in combinatory analysis*, Proc. London Math.
   Soc. (2) 17 (1918), 75-115.
+* P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
+  Section VIII.6.
+* S. Brassesco, A. Meyroneinc, *An expansion for the number of partitions of an integer*,
+  Ramanujan J. 51 (2020), 563-592.
 -/
 
 @[expose] public section
@@ -35,7 +51,9 @@ open Filter Real Asymptotics Topology
 namespace Nat
 
 /-- The generating function of the partition numbers on `[0, 1)`:
-`∑ p(m) x^m = ∏_{k ≥ 1} (1 - x^k)⁻¹`. -/
+`∑ p(m) x^m = ∏_{k ≥ 1} (1 - x^k)⁻¹` (Euler's product; Flajolet and Sedgewick, (61)). Mathlib's
+identity of formal power series (`Nat.Partition.hasProd_powerSeriesMk_card_restricted`),
+evaluated at `x` (`Nat.HardyRamanujan.hasProd_inv_one_sub_pow`). -/
 theorem hasSum_partitionNumber_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     HasSum (fun m ↦ (partitionNumber m : ℝ) * x ^ m) (∏' k : ℕ, (1 - x ^ (k + 1))⁻¹) := by
   have hx : ‖x‖ < 1 := by rwa [Real.norm_of_nonneg hx0]
@@ -43,7 +61,9 @@ theorem hasSum_partitionNumber_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
   exact HardyRamanujan.hasSum_genFun hx
 
 /-- The generating function near `x = 1`: `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as
-`t → 0+`. -/
+`t → 0+`. By the modular transformation (Flajolet and Sedgewick, (70); Hardy and Ramanujan,
+(1.42)), the ratio of the two sides is `e^{-t/24} P(e^{-4π²/t})`, which tends to `1`. This is
+Flajolet and Sedgewick's (67) up to `o(1)`. -/
 theorem isEquivalent_tsum_partitionNumber_mul_exp :
     (fun t : ℝ ↦ ∑' m : ℕ, (partitionNumber m : ℝ) * Real.exp (-(m * t))) ~[𝓝[>] 0]
       fun t ↦ √(t / (2 * π)) * Real.exp (π ^ 2 / (6 * t)) := by
@@ -69,7 +89,29 @@ theorem isEquivalent_tsum_partitionNumber_mul_exp :
   rw [mul_right_comm, ← Real.exp_add]
   simp
 
-/-- **The Hardy-Ramanujan formula**: `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞`. -/
+/-- **The Hardy-Ramanujan formula**: `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` as `m → ∞`
+(Hardy and Ramanujan, (1.41)).
+
+The proof is the saddle-point method of Flajolet and Sedgewick, *Analytic Combinatorics*,
+Section VIII.6, Example VIII.8 and Proposition VIII.6. Cauchy's coefficient formula
+(`Nat.HardyRamanujan.integral_genFun_mul_exp`) writes `2π p(n)` as the integral of
+`P(e^{-(t+iθ)}) e^{n(t+iθ)}` over `|θ| ≤ π`, where `t = π/√(6n)` is the approximate saddle point
+of their (65). On the central arc `|θ| ≤ n^{-7/10}` the modular transformation (70) gives the
+central approximation, and the integral is `e^{π√(2n/3)}/(4√3 √π n)` times an integral that tends
+to the Gaussian integral `√π` (`Nat.HardyRamanujan.integral_central`,
+`Nat.HardyRamanujan.tendsto_integral_centralIntegrand`): the tails of the Gaussian are completed
+back. Off the central arc the integrand is exponentially smaller
+(`Nat.HardyRamanujan.tendsto_tailBound_div`).
+
+Departure from the source: the circle has radius `e^{-π/√(6n)}`, the saddle point of the main
+part `π²/(6t) + nt` of (67), instead of `1 - π/√(6n)`. The bound off the central arc does not
+use the transformations of `P` at the other roots of unity, which Flajolet and Sedgewick only
+sketch (near `z = -1`) and which need the eta multiplier system on all of `SL₂(ℤ)`: it comes from
+the exp-log form (62), whose terms each have real part at most their value at `|z|`, and whose
+first factor `exp(z/(1-z))` decreases along the circle as in Example VIII.7
+(`Nat.HardyRamanujan.norm_genFun_exp_le`); this is the bound (4.8) of Brassesco and Meyroneinc
+(2020). The Gaussian approximation of the central integral is taken by dominated convergence in
+the scaled variable `u = θ √(n/t)`. -/
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by

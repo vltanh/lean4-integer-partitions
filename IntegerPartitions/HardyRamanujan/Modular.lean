@@ -64,7 +64,8 @@ private theorem eta_I_mul (z : ℂ) (hz : 0 < z.re) :
   ring
 
 /-- `√(iv) = √i √v` for `Re v > 0`. -/
-private theorem sqrt_I_mul {v : ℂ} (hv : 0 < v.re) : Complex.sqrt (I * v) = Complex.sqrt I * Complex.sqrt v := by
+private theorem sqrt_I_mul {v : ℂ} (hv : 0 < v.re) :
+    Complex.sqrt (I * v) = Complex.sqrt I * Complex.sqrt v := by
   have hv0 : v ≠ 0 := fun h ↦ by simp [h] at hv
   rw [sqrt_eq_exp (mul_ne_zero I_ne_zero hv0), sqrt_eq_exp I_ne_zero, sqrt_eq_exp hv0,
     ← Complex.exp_add, log_mul I_ne_zero hv0]

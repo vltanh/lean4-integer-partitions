@@ -19,7 +19,8 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
   generating function of fragmented permutations of Flajolet and Sedgewick's Example VIII.7.
 * `Nat.HardyRamanujan.norm_genFun_exp_le`: on the circle `w = e^{-(t+iθ)}`,
   `|P(w)| ≤ P(r) exp(-r(1+r)(1-cos θ)/((1-r)((1-r)² + 2r(1-cos θ))))`, `r = e^{-t}`: the modulus
-  of `exp(w/(1-w))` decreases as `|θ|` increases (Flajolet and Sedgewick, p. 563).
+  of `exp(w/(1-w))` decreases as `|θ|` increases (Flajolet and Sedgewick, p. 563). This is the
+  bound (4.8) of Brassesco and Meyroneinc.
 * `Nat.HardyRamanujan.le_concentration`: for `0 < θ₀ ≤ min(t, |θ|)`, `|θ| ≤ π`, the exponent
   above is at least `e^{-t} θ₀²/(π² t³)`.
 

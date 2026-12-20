@@ -128,7 +128,8 @@ theorem centralScale_mul_centralRange (hn : 0 < n) :
 /-- `n^{1/10}`, in which the powers of `n` below are polynomial. -/
 noncomputable def tenthRoot (n : ℕ) : ℝ := (n : ℝ) ^ ((1 : ℝ) / 10)
 
-theorem tenthRoot_pos (hn : 0 < n) : 0 < tenthRoot n := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
+theorem tenthRoot_pos (hn : 0 < n) : 0 < tenthRoot n :=
+  Real.rpow_pos_of_pos (by exact_mod_cast hn) _
 
 theorem tenthRoot_nonneg (n : ℕ) : 0 ≤ tenthRoot n := Real.rpow_nonneg (Nat.cast_nonneg _) _
 
@@ -165,7 +166,8 @@ theorem centralAngle_le_saddle (hn : 0 < n) : centralAngle n ≤ saddle n := by
     rw [Real.sqrt_lt' Real.pi_pos]
     nlinarith [Real.pi_gt_three]
   have h60 : 0 < √6 := by positivity
-  rw [div_div, inv_le_iff_one_le_mul₀ (by positivity), div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+  rw [div_div, inv_le_iff_one_le_mul₀ (by positivity), div_mul_eq_mul_div,
+    le_div_iff₀ (by positivity)]
   have : tenthRoot n ^ 5 ≤ tenthRoot n ^ 7 := pow_le_pow_right₀ hw1 (by norm_num)
   nlinarith [pow_pos hw 5]
 
@@ -203,7 +205,8 @@ theorem centralRange_sq (hn : 0 < n) : centralRange n ^ 2 = √6 * tenthRoot n /
 
 theorem tendsto_centralRange : Tendsto centralRange atTop atTop := by
   have h : Tendsto (fun n ↦ √(√6 * tenthRoot n / π)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp (((tendsto_tenthRoot).const_mul_atTop (by positivity)).atTop_div_const
+    Real.tendsto_sqrt_atTop.comp
+      (((tendsto_tenthRoot).const_mul_atTop (by positivity)).atTop_div_const
       Real.pi_pos)
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn

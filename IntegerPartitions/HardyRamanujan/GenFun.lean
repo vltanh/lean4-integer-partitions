@@ -67,7 +67,8 @@ private theorem coeff_factor (i m : ℕ) :
 /-- The partial products of Euler's product. -/
 private noncomputable def partialProd (K : ℕ) : ℕ⟦X⟧ := ∏ i ∈ range K, factor i
 
-private theorem coeff_partialProd_mono (m K : ℕ) : coeff m (partialProd K) ≤ coeff m (partialProd (K + 1)) := by
+private theorem coeff_partialProd_mono (m K : ℕ) :
+    coeff m (partialProd K) ≤ coeff m (partialProd (K + 1)) := by
   simp only [partialProd]
   rw [prod_range_succ, coeff_mul]
   calc coeff m (∏ i ∈ range K, factor i)
@@ -87,7 +88,8 @@ private theorem eventually_coeff_partialProd (m : ℕ) :
 
 private theorem coeff_partialProd_le (m K : ℕ) : coeff m (partialProd K) ≤ partitionNumber m := by
   obtain ⟨K', hK'⟩ := (eventually_coeff_partialProd m).exists_forall_of_atTop
-  have hmono : Monotone fun K ↦ coeff m (partialProd K) := monotone_nat_of_le_succ (coeff_partialProd_mono m)
+  have hmono : Monotone fun K ↦ coeff m (partialProd K) :=
+    monotone_nat_of_le_succ (coeff_partialProd_mono m)
   calc coeff m (partialProd K) ≤ coeff m (partialProd (max K K')) := hmono (le_max_left _ _)
     _ = partitionNumber m := hK' _ (le_max_right _ _)
 
@@ -95,7 +97,8 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- A power series with natural coefficients converges absolutely at `q`, with the given sum. -/
 private def EvalAt (A : ℕ⟦X⟧) (q : 𝕜) (a : 𝕜) : Prop :=
-  Summable (fun m ↦ ((coeff m A : ℕ) : ℝ) * ‖q‖ ^ m) ∧ HasSum (fun m ↦ ((coeff m A : ℕ) : 𝕜) * q ^ m) a
+  Summable (fun m ↦ ((coeff m A : ℕ) : ℝ) * ‖q‖ ^ m) ∧
+    HasSum (fun m ↦ ((coeff m A : ℕ) : 𝕜) * q ^ m) a
 
 private theorem hasSum_factor {R : Type*} [RCLike R] (i : ℕ) {q : R} (hq : ‖q ^ (i + 1)‖ < 1) :
     HasSum (fun m ↦ ((coeff m (factor i) : ℕ) : R) * q ^ m) (1 - q ^ (i + 1))⁻¹ := by
@@ -120,8 +123,8 @@ private theorem evalAt_factor {q : 𝕜} (hq : ‖q‖ < 1) (i : ℕ) :
 
 private theorem coeff_mul_mul_pow {R : Type*} [CommSemiring R] (A B : ℕ⟦X⟧) (x : R) (m : ℕ) :
     ((coeff m (A * B) : ℕ) : R) * x ^ m =
-      ∑ p ∈ antidiagonal m, (((coeff p.1 A : ℕ) : R) * x ^ p.1) * (((coeff p.2 B : ℕ) : R) * x ^ p.2)
-      := by
+      ∑ p ∈ antidiagonal m,
+        (((coeff p.1 A : ℕ) : R) * x ^ p.1) * (((coeff p.2 B : ℕ) : R) * x ^ p.2) := by
   rw [coeff_mul, Nat.cast_sum, sum_mul]
   refine sum_congr rfl fun p hp ↦ ?_
   rw [mem_antidiagonal] at hp
