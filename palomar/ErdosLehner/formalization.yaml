@@ -127,7 +127,10 @@ fidelity:
     at most n, which they recall as easily seen (p. 335), by conjugation of Ferrers diagrams.
     Theorem 4.1: the case s = n/2 of (4.43), which the paper omits, is bounded by the injection of
     (4.44); Lemma 4.2 has the constant 1/4 that its proof gives, not the 1/2 of its statement,
-    since the proof drops the factor 1/2 of (4.41) when it combines (4.41) and (4.45); the number of
+    since the proof drops the factor 1/2 of (4.41) when it combines (4.41) and (4.45); Corollary
+    4.3 bounds the partitions into fewer than n parts, q(m, n - 1), by one application of Lemma
+    4.2, where the source sums the iterates of Lemma 4.2 over t >= 1, which counts them more than
+    once; the number of
     compositions with a repeated part, which the paper does not write out, is Canfield's count
     (Comment 5).
 

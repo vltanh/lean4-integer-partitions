@@ -15,7 +15,9 @@ binomial coefficient `C(m-1, n-1)` counts the compositions of `m` into `n` posit
 `n!` the orders of `n` distinct parts.
 
 The proof is that of Erdős and Lehner. By Lemma 4.2 (`Nat.FewParts.mul_partitionNumberAtMost_le`),
-the partitions into fewer than `n` parts are few (Corollary 4.3); by Lemma 4.4
+the partitions into fewer than `n` parts are few (Corollary 4.3: they number `q(m, n - 1)`, at
+most `4n²/m` times `q(m, n)` by one application of Lemma 4.2, where the source bounds them by
+`∑_{t ≥ 1} p_{n-t}(m)`, a sum that counts each of them more than once); by Lemma 4.4
 (`Nat.FewParts.card_repeatedParts_le`), so are the partitions into `n` parts not all distinct; a
 partition into `n` distinct parts gives `n!` compositions, and by Lemma 4.5
 (`Nat.FewParts.card_compositions`) there are `C(m-1, n-1)` compositions, of which few have a

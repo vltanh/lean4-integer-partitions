@@ -49,7 +49,7 @@ noncomputable def A (V : ℝ → ℝ) (u : ℝ) : ℝ :=
 noncomputable def den (V : ℝ → ℝ) (u : ℝ) : ℝ :=
   Real.exp (V u) - 1 - u ^ 2 / 2
 
-/-- `v' = v (e^v - 1)/(uE)`. -/
+/-- `v' = v (e^v - 1)/(uE)`, Canfield's `v' = v/u + (uv/2)/(e^v - 1 - u²/2)` (3.4) rearranged. -/
 noncomputable def vd (V : ℝ → ℝ) (u : ℝ) : ℝ :=
   V u * (Real.exp (V u) - 1) / (u * den V u)
 

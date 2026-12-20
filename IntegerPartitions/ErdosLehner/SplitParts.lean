@@ -386,8 +386,8 @@ theorem sum_sum_toFinset_eq (m k : ℕ) :
 `k = o(m^(1/3))` used), `m q(m, k)` is at most four times the sum of the distinct parts of the
 partitions of `m` into at most `k` parts. In (4.43), the terms of a part `s` other than the first
 are `q(m - u s, k - u) ≤ q(m - s, k - u + 1)` for `u ≥ 2`; for `2s < m`, (4.31) bounds their sum
-by twice the first term `q(m - s, k - 1)` (the source's "less than `3 p_{k-2}(n-s)`"), and for
-`2s ≥ m` only `u = 2` remains.
+by twice the first term `q(m - s, k - 1)` (the source states "less than `3 p_{k-2}(n-s)`", and its
+computation gives the bound `2 p_{k-2}(n-s)` proved here), and for `2s ≥ m` only `u = 2` remains.
 
 Departure from the source: the source says that for `s ≥ m/2` the right member of (4.43) reduces
 to its first term; for `2s = m` the term `q(0, k - 2) = 1` of `u = 2` remains, and it is bounded by
