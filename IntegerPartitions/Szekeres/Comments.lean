@@ -31,9 +31,11 @@ in the generic form of `Nat.Szekeres.IsSolution.abs_L1_sub_le` and
   `A1 = O(u)`, `A2 = O(1/u)` and `e^{-g'} = O(u²)` for small `u`, and `A1 = O(u²)`,
   `A2 = O(u² e^{-v})` for large `u` (`Nat.Szekeres.IsSolution.T_expansion`).
 
-The expansions are split at `u = 2` rather than at Canfield's `ε0` of Step 15: (3.6) holds
-uniformly for bounded `u` and (3.8) for `u` bounded away from `0`, so either comment applies near
-`ε0`, and the product expansion that the induction uses has the same form on both sides.
+Departure from the source: the expansions are split at `u = 2` rather than at Canfield's `ε0` of
+Step 15, which depends on `α` and `β`. (3.6) holds uniformly for bounded `u` and (3.8) for `u`
+bounded away from `0`, so either comment applies near `ε0`, and the product expansion that the
+induction uses has the same form on both sides; Steps 15 and 19 themselves split at `ε0`
+(`Nat.Szekeres.IsSolution.crucial_small`, `Nat.Szekeres.IsSolution.crucial_large`).
 
 Departure from the source: Canfield's Step 18 writes the error `O(u e^{-v}/m)`, but its term
 `e^{-g'} O(n⁻²)` is `α(α - 1) e^{-g'}/(2u² m)` to leading order, of order `1/m` for bounded
