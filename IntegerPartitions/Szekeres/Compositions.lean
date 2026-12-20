@@ -11,7 +11,11 @@ import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Multiset.Sort
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -21,22 +25,18 @@ import Mathlib.Tactic.Ring
 
 A composition of `M` into `n` positive parts `c_i` is the tuple `d = c - 1 : Fin n → ℕ` with
 `∑ d = M - n`; there are `C(M - 1, n - 1)` of them. Canfield's Comment 5 (after Erdős and Lehner)
-splits them into those with a repeated part, at most `C(n, 2) C(M - 2, n - 2)` (here bounded by
-`n² C(M - 2, n - 2)`, counting ordered pairs), and those with distinct parts, `n!` times the
+splits them into those with a repeated part, at most
+`C(n, 2) ∑_{h ≥ 1} C(M - 2h - 1, n - 3) ≤ C(n, 2) C(M - 2, n - 2)` (fix the pair of positions and
+the repeated value `h`, then use `C(M - 2h - 1, n - 3) ≤ C(M - 2 - h, n - 3)` and the hockey-stick
+identity), and those with distinct parts, `n!` times the
 number of partitions of `M` into `n` distinct parts, which is `q(M - C(n+1, 2), n)` (subtract
 `1, 2, …, n` from the parts in increasing order). Applied at `M = m + C(n+1, 2)`:
 
-`C(M - 1, n - 1) - n² C(M - 2, n - 2) ≤ n! q(m, n) ≤ C(M - 1, n - 1)`.
+`C(M - 1, n - 1) - C(n, 2) C(M - 2, n - 2) ≤ n! q(m, n) ≤ C(M - 1, n - 1)`.
 
 Comment 5 counts `q(M - C(n+1, 2), n)`, and Step 5 then states the result for `q(m, n)`
 (a gap of the source); the count is applied here at the shifted `M = m + C(n+1, 2)`, so that it
 bounds `q(m, n)` itself, and the binomial coefficients are compared in Step 5.
-
-Departure from the source: for the repeated parts, Canfield bounds the compositions with
-`c_i = c_j` by `∑_h C(M - 2h - 1, n - 3) ≤ C(M - 2, n - 2)`; here the same bound
-`C(M - 2, n - 2)` comes from the injection that deletes `c_j` and replaces `c_i` by `2c_i - 1`,
-onto compositions of `M - 1` into `n - 1` parts, and the ordered pairs `(i, j)` give `n²` in
-place of `C(n, 2)`.
 
 ## References
 
@@ -74,68 +74,145 @@ lemma card_tuples {n S : ℕ} (hn : 1 ≤ n) : #(tuples n S) = (S + n - 1).choos
     show n + S - 1 = (n - 1) + S by omega, ← Nat.choose_symm_add,
     show (n - 1) + S = S + n - 1 by omega]
 
-/-- The compositions with `c_i = c_j` (`i ≠ j`) inject into the compositions with one part less:
-delete `d_j` and double `d_i`. -/
-lemma card_filter_eq_le (k S : ℕ) {i j : Fin (k + 1)} (hij : i ≠ j) :
-    #((tuples (k + 1) S).filter (fun d ↦ d i = d j)) ≤ #(tuples k S) := by
+/-- `∑_{k < n} k = C(n, 2)`. -/
+lemma sum_fin_val (n : ℕ) : ∑ k : Fin n, (k : ℕ) = n.choose 2 := by
+  rw [Fin.sum_univ_eq_sum_range (fun k ↦ k), sum_range_id, Nat.choose_two_right]
+
+/-- For `i ≠ j` and a value `h`, a composition with `d_i = d_j = h` is determined by its other
+`n - 2` entries, which sum to `S - 2h`: such compositions number at most the `(n - 2)`-tuples
+with sum `S - 2h`, `C(M - 2h - 1, n - 3)` in Canfield's notation (`M = S + n`, `c = d + 1`). -/
+lemma card_filter_eq_eq_le (k S h : ℕ) {i j : Fin (k + 2)} (hij : i ≠ j) :
+    #((tuples (k + 2) S).filter (fun d ↦ d i = h ∧ d j = h)) ≤ #(tuples k (S - 2 * h)) := by
   classical
   obtain ⟨i', hi'⟩ := Fin.exists_succAbove_eq hij
-  refine card_le_card_of_injOn
-    (fun d ↦ Function.update (fun t ↦ d (j.succAbove t)) i' (2 * d i)) ?_ ?_
+  refine card_le_card_of_injOn (fun d t ↦ d (j.succAbove (i'.succAbove t))) ?_ ?_
   · intro d hd
     simp only [coe_filter, Set.mem_ofPred_eq, mem_coe, mem_tuples] at hd ⊢
-    obtain ⟨hsum, heq⟩ := hd
+    obtain ⟨hs, hdi, hdj⟩ := hd
     have h1 := Fin.sum_univ_succAbove d j
-    have h2 := sum_update_of_mem (mem_univ i') (fun t ↦ d (j.succAbove t)) (2 * d i)
-    have h3 := add_sum_erase univ (fun t ↦ d (j.succAbove t)) (mem_univ i')
-    rw [sdiff_singleton_eq_erase] at h2
-    simp only [hi'] at h3
+    have h2 := Fin.sum_univ_succAbove (fun t ↦ d (j.succAbove t)) i'
+    simp only [hi'] at h2
+    have key : ∑ t, d (j.succAbove (i'.succAbove t)) + 2 * h = S := by
+      rw [← hs, h1, h2, hdi, hdj]; ring
     omega
   · intro d hd e he hde
     simp only [coe_filter, Set.mem_ofPred_eq, mem_tuples] at hd he
-    have hi : d i = e i := by
-      have := congrFun hde i'
-      simp only [Function.update_self] at this
-      omega
-    funext k
-    by_cases hkj : k = j
-    · rw [hkj, ← hd.2, ← he.2, hi]
-    · by_cases hki : k = i
-      · rw [hki, hi]
-      · obtain ⟨k', hk'⟩ := Fin.exists_succAbove_eq hkj
-        have hk'i : k' ≠ i' := by
-          rintro rfl; exact hki (hk'.symm.trans hi')
-        have := congrFun hde k'
-        simp only [Function.update_of_ne hk'i, hk'] at this
+    funext t
+    by_cases htj : t = j
+    · rw [htj, hd.2.2, he.2.2]
+    · obtain ⟨t', ht'⟩ := Fin.exists_succAbove_eq htj
+      by_cases hti : t' = i'
+      · rw [← ht', hti, hi', hd.2.1, he.2.1]
+      · obtain ⟨s, hs⟩ := Fin.exists_succAbove_eq hti
+        have := congrFun hde s
+        simp only at this
+        rw [← ht', ← hs]
         exact this
 
-/-- **The compositions with a repeated part** (Canfield's Comment 5): at most
-`n² C(S + n - 2, n - 2)` among the `C(S + n - 1, n - 1)` compositions of `S + n`. -/
-lemma card_not_injective_le (n S : ℕ) :
-    #((tuples n S).filter (fun d ↦ ¬ Function.Injective d)) ≤ n * n * #(tuples (n - 1) S) := by
+/-- For `n = 2`, at most one composition has `c_1 = c_2` (Canfield's count with
+`C(M - 2, 0) = 1`). -/
+lemma card_filter_eq_le_two (S : ℕ) {i j : Fin 2} (hij : i ≠ j) :
+    #((tuples 2 S).filter (fun d ↦ d i = d j)) ≤ 1 := by
   classical
-  rcases n with _ | k
-  · have : (tuples 0 S).filter (fun d ↦ ¬ Function.Injective d) = ∅ :=
-      filter_false_of_mem fun d _ ↦ not_not.2 (Function.injective_of_subsingleton d)
+  refine card_le_one.2 fun d hd e he ↦ ?_
+  simp only [mem_filter, mem_tuples] at hd he
+  rw [Fin.sum_univ_two] at hd he
+  funext t
+  fin_cases i <;> fin_cases j <;> fin_cases t <;> simp_all <;> omega
+
+/-- **Canfield's count for one pair** (Comment 5): for `i ≠ j`, the compositions of
+`M = S + n` into `n ≥ 2` parts with `c_i = c_j` number at most
+`∑_{h ≥ 1} C(M - 2h - 1, n - 3) ≤ ∑_{h ≥ 1} C(M - 2 - h, n - 3) = C(M - 2, n - 2)`: sum over the
+repeated value (`card_filter_eq_eq_le`), then the hockey-stick identity. In the variables
+`d = c - 1`, `C(M - 2, n - 2)` is the number of `(n - 1)`-tuples with sum `S`. -/
+lemma card_filter_eq_le (k S : ℕ) {i j : Fin (k + 2)} (hij : i ≠ j) :
+    #((tuples (k + 2) S).filter (fun d ↦ d i = d j)) ≤ #(tuples (k + 1) S) := by
+  classical
+  rcases k with _ | k
+  · rw [card_tuples le_rfl, show S + (0 + 1) - 1 = S by omega, Nat.choose_zero_right]
+    exact card_filter_eq_le_two S hij
+  have hsub : (tuples (k + 3) S).filter (fun d ↦ d i = d j) ⊆
+      (range (S + 1)).biUnion
+        (fun h ↦ (tuples (k + 3) S).filter (fun d ↦ d i = h ∧ d j = h)) := by
+    intro d hd
+    rw [mem_filter, mem_tuples] at hd
+    have hle : d i ≤ S := hd.1 ▸ single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
+    exact mem_biUnion.2 ⟨d i, mem_range.2 (by omega),
+      mem_filter.2 ⟨mem_tuples.2 hd.1, rfl, hd.2.symm⟩⟩
+  refine (card_le_card hsub).trans (card_biUnion_le.trans ?_)
+  have hval : ∀ h ∈ range (S + 1),
+      #((tuples (k + 3) S).filter (fun d ↦ d i = h ∧ d j = h)) ≤ (S - h + k).choose k := by
+    intro h _
+    by_cases h2 : 2 * h ≤ S
+    · refine (card_filter_eq_eq_le (k + 1) S h hij).trans ?_
+      rw [card_tuples (by omega), show k + 1 - 1 = k by omega]
+      exact Nat.choose_le_choose k (by omega)
+    · refine le_trans (le_of_eq (card_eq_zero.2 (filter_false_of_mem fun d hd ↦ ?_))) (Nat.zero_le _)
+      rw [mem_tuples] at hd
+      rintro ⟨hdi, hdj⟩
+      have h1 := Fin.sum_univ_succAbove d j
+      obtain ⟨i', hi'⟩ := Fin.exists_succAbove_eq hij
+      have h3 := single_le_sum (f := fun t ↦ d (j.succAbove t)) (fun _ _ ↦ Nat.zero_le _)
+        (mem_univ i')
+      simp only [hi'] at h3
+      have key : d j + d i ≤ ∑ t, d t := by rw [h1]; exact Nat.add_le_add_left h3 _
+      rw [hdi, hdj, hd] at key
+      omega
+  refine (sum_le_sum hval).trans (le_of_eq ?_)
+  rw [card_tuples (by omega), show S + (k + 1 + 1) - 1 = S + k + 1 by omega,
+    show k + 1 + 1 - 1 = k + 1 by omega]
+  have h1 := sum_range_reflect (fun h ↦ (h + k).choose k) (S + 1)
+  have h2 := sum_Ico_eq_sum_range (fun m ↦ m.choose k) k (S + k + 1)
+  rw [show S + k + 1 - k = S + 1 by omega] at h2
+  calc ∑ h ∈ range (S + 1), (S - h + k).choose k = ∑ h ∈ range (S + 1), (h + k).choose k := by
+        rw [← h1]
+        refine sum_congr rfl fun h _ ↦ ?_
+        rw [show S + 1 - 1 - h = S - h by omega]
+    _ = ∑ m ∈ Ico k (S + k + 1), m.choose k := by
+        rw [h2]; exact sum_congr rfl fun h _ ↦ by rw [add_comm]
+    _ = ∑ m ∈ Icc k (S + k), m.choose k := by rw [Finset.Ico_add_one_right_eq_Icc]
+    _ = (S + k + 1).choose (k + 1) := Nat.sum_Icc_choose (S + k) k
+
+/-- The pairs `i < j` in `Fin n` number `C(n, 2)`. -/
+lemma card_pairs_lt (n : ℕ) :
+    #((univ : Finset (Fin n × Fin n)).filter (fun p ↦ p.1 < p.2)) = n.choose 2 := by
+  classical
+  rw [← sum_fin_val n, card_filter, Fintype.sum_prod_type_right]
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [← card_filter, filter_gt_eq_Iio, Fin.card_Iio]
+
+/-- **The compositions with a repeated part** (Canfield's Comment 5): at most
+`C(n, 2) C(S + n - 2, n - 2)` among the `C(S + n - 1, n - 1)` compositions of `S + n`, one
+`C(S + n - 2, n - 2)` for each pair of positions (`card_filter_eq_le`). -/
+lemma card_not_injective_le (n S : ℕ) :
+    #((tuples n S).filter (fun d ↦ ¬ Function.Injective d)) ≤
+      n.choose 2 * #(tuples (n - 1) S) := by
+  classical
+  rcases Nat.lt_or_ge n 2 with hn | hn
+  · have : (tuples n S).filter (fun d ↦ ¬ Function.Injective d) = ∅ :=
+      filter_false_of_mem fun d _ ↦ not_not.2 fun a b _ ↦ by
+        have := a.2; have := b.2; exact Fin.ext (by omega)
     simp [this]
-  · have hsub : (tuples (k + 1) S).filter (fun d ↦ ¬ Function.Injective d) ⊆
-        ((univ : Finset (Fin (k + 1) × Fin (k + 1))).filter (fun p ↦ p.1 ≠ p.2)).biUnion
-          (fun p ↦ (tuples (k + 1) S).filter (fun d ↦ d p.1 = d p.2)) := by
-      intro d hd
-      rw [mem_filter] at hd
-      obtain ⟨hd, hni⟩ := hd
-      simp only [Function.Injective, not_forall] at hni
-      obtain ⟨a, b, hab, hne⟩ := hni
-      exact mem_biUnion.2 ⟨(a, b), mem_filter.2 ⟨mem_univ _, hne⟩, mem_filter.2 ⟨hd, hab⟩⟩
-    refine (card_le_card hsub).trans (card_biUnion_le.trans ?_)
-    calc ∑ p ∈ (univ : Finset (Fin (k + 1) × Fin (k + 1))).filter (fun p ↦ p.1 ≠ p.2),
-          #((tuples (k + 1) S).filter (fun d ↦ d p.1 = d p.2))
-        ≤ ∑ _p ∈ (univ : Finset (Fin (k + 1) × Fin (k + 1))).filter (fun p ↦ p.1 ≠ p.2),
-          #(tuples k S) := sum_le_sum fun p hp ↦ card_filter_eq_le k S (mem_filter.1 hp).2
-      _ ≤ (k + 1) * (k + 1) * #(tuples (k + 1 - 1) S) := by
-          rw [sum_const, smul_eq_mul, Nat.add_sub_cancel]
-          refine Nat.mul_le_mul_right _ ((card_filter_le _ _).trans ?_)
-          simp
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+  have hsub : (tuples (k + 2) S).filter (fun d ↦ ¬ Function.Injective d) ⊆
+      ((univ : Finset (Fin (k + 2) × Fin (k + 2))).filter (fun p ↦ p.1 < p.2)).biUnion
+        (fun p ↦ (tuples (k + 2) S).filter (fun d ↦ d p.1 = d p.2)) := by
+    intro d hd
+    rw [mem_filter] at hd
+    obtain ⟨hd, hni⟩ := hd
+    simp only [Function.Injective, not_forall] at hni
+    obtain ⟨a, b, hab, hne⟩ := hni
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact mem_biUnion.2 ⟨(a, b), mem_filter.2 ⟨mem_univ _, h⟩, mem_filter.2 ⟨hd, hab⟩⟩
+    · exact mem_biUnion.2 ⟨(b, a), mem_filter.2 ⟨mem_univ _, h⟩, mem_filter.2 ⟨hd, hab.symm⟩⟩
+  refine (card_le_card hsub).trans (card_biUnion_le.trans ?_)
+  calc ∑ p ∈ (univ : Finset (Fin (k + 2) × Fin (k + 2))).filter (fun p ↦ p.1 < p.2),
+        #((tuples (k + 2) S).filter (fun d ↦ d p.1 = d p.2))
+      ≤ ∑ _p ∈ (univ : Finset (Fin (k + 2) × Fin (k + 2))).filter (fun p ↦ p.1 < p.2),
+        #(tuples (k + 1) S) :=
+        sum_le_sum fun p hp ↦ card_filter_eq_le k S (mem_filter.1 hp).2.ne
+    _ = (k + 2).choose 2 * #(tuples (k + 2 - 1) S) := by
+        rw [sum_const, smul_eq_mul, card_pairs_lt, show k + 2 - 1 = k + 1 by omega]
 
 /-- **Sorting** (Canfield's Comment 5): a composition with distinct parts is a strictly increasing
 tuple composed with a permutation, in exactly one way, so they number `n!` times the strictly
@@ -172,10 +249,6 @@ lemma card_injective (n S : ℕ) :
     rw [hστ]
   rw [← himg, card_image_of_injOn hinj, card_product, card_univ, Fintype.card_perm,
     Fintype.card_fin]
-
-/-- `∑_{k < n} k = C(n, 2)`. -/
-lemma sum_fin_val (n : ℕ) : ∑ k : Fin n, (k : ℕ) = n.choose 2 := by
-  rw [Fin.sum_univ_eq_sum_range (fun k ↦ k), sum_range_id, Nat.choose_two_right]
 
 /-- A strictly increasing `d : Fin n → ℕ` grows at least as fast as the index. -/
 lemma strictMono_add_le {n : ℕ} {d : Fin n → ℕ} (hd : StrictMono d) {i j : Fin n} (hij : i ≤ j) :
@@ -371,6 +444,10 @@ theorem partitionNumberAtMost_bounds (m n : ℕ) (hn : 1 ≤ n) :
     have hrep := card_not_injective_le n S
     rw [card_tuples (by omega : 1 ≤ n - 1), show S + (n - 1) - 1 = S + n - 2 by omega,
       show n - 1 - 1 = n - 2 by omega] at hrep
+    have hc2 : n.choose 2 ≤ n * n := by
+      rw [Nat.choose_two_right]; exact (Nat.div_le_self _ _).trans (Nat.mul_le_mul_left _ (by omega))
+    have hrep' : #((tuples n S).filter (fun d ↦ ¬ Function.Injective d)) ≤
+        n * n * (S + n - 2).choose (n - 2) := hrep.trans (Nat.mul_le_mul_right _ hc2)
     have hid := Nat.add_one_mul_choose_eq (S + n - 2) (n - 2)
     rw [show S + n - 2 + 1 = S + n - 1 by omega, show n - 2 + 1 = n - 1 by omega] at hid
     have hpos : (0 : ℝ) < (S : ℝ) + n - 1 := by
@@ -379,7 +456,8 @@ theorem partitionNumberAtMost_bounds (m n : ℕ) (hn : 1 ≤ n) :
     have hreal : ((S + n - 1).choose (n - 1) : ℝ) ≤
         n ! * partitionNumberAtMost m n + n * n * (S + n - 2).choose (n - 2) := by
       exact_mod_cast (show (S + n - 1).choose (n - 1) ≤
-        n ! * partitionNumberAtMost m n + n * n * (S + n - 2).choose (n - 2) by omega)
+        n ! * partitionNumberAtMost m n + n * n * (S + n - 2).choose (n - 2) by
+          have := hrep'; omega)
     have hidr : ((S : ℝ) + n - 1) * (S + n - 2).choose (n - 2) =
         (S + n - 1).choose (n - 1) * ((n : ℝ) - 1) := by
       have := congrArg (fun k : ℕ ↦ (k : ℝ)) hid
