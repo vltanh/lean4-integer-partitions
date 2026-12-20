@@ -12,8 +12,9 @@ Flajolet and Sedgewick's (67),
 
 `L(t) = log P(e^{-t}) = π²/(6t) + ½ log t - log √(2π) - t/24 + O(t²)`,
 
-from the poles of `L*(s) = Γ(s) ζ(s) ζ(s+1)` at `s = 1, 0, -1`, and its extension to the sectors
-`|arg t| ≤ π/2 - δ` (their Example VIII.8 (i), with Appendix B.7 and p. 248).
+from the poles of `L*(s) = Γ(s) ζ(s) ζ(s+1)` at `s = 1, 0, -1`, its extension to the sectors
+`|arg t| ≤ π/2 - δ`, and their (68), the same expansion in `w = 1 - e^{-t}` (their Example VIII.8
+(i), with Appendix B.7 and p. 248).
 
 * The continuation of `L*`. With `Λ` the completed zeta function, `E(s) = s(s-1)Λ(s)` (twice
   Riemann's `ξ`) is entire with `E(1-s) = E(s)`, and `Γ(s) = Γℝ(s) Γℝ(s+1) (2π)^s/2` gives
@@ -26,24 +27,31 @@ from the poles of `L*(s) = Γ(s) ζ(s) ζ(s+1)` at `s = 1, 0, -1`, and its exten
   `F(s) cos(πs/2)/(s+3)⁶`, with the a priori bound from `Λ₀` bounded on vertical strips.
 * Residues (the dictionary (48)): for `Re t > 0`, the integral of `t^{-s} L*(s)` around the
   rectangle `[-2, 2] × [-T, T]` is `2πi` times `π²/(6t) + ½ (log t - log 2π) - t/24`, by
-  partial fractions and Cauchy's formula on a rectangle; as `T → ∞` the horizontal sides vanish,
-  since `|t^{-s}| ≤ |t|^{-Re s} e^{|arg t| |Im s|}` and `|arg t| < π/2`.
-* The inversion integral on `Re s = 2` (`Nat.HardyRamanujan.logGenFun_eq_integral`) is then the
-  sum of the residues and of the integral on `Re s = -2`, which is at most `C_δ |t|²` for
-  `|arg t| ≤ π/2 - δ`.
+  partial fractions and Cauchy's formula on a rectangle. The residue at the double pole `0` comes
+  from `F(0) = 1` and `F'(0) = 0` (`F` is even), and those at `±1` from `F(±1) = E(1) E(2) = π/3`.
+  As `T → ∞` the horizontal sides vanish, since `|t^{-s}| ≤ |t|^{-Re s} e^{|arg t| |Im s|}` and
+  `|arg t| < π/2`.
+* The inversion integral on `Re s = 2` (`Nat.HardyRamanujan.logGenFun_eq_integral`), for every `t`
+  with `Re t > 0`, is then the sum of the residues and of the integral on `Re s = -2`, which is at
+  most `C_δ |t|²` for `|arg t| ≤ π/2 - δ`: the inversion integral and the residue calculation
+  extend to the complex `t` of the sector, as Flajolet and Sedgewick state.
+* (68) follows from (67) with `w = t - t²/2 + O(t³)`.
 
 ## Main statements
 
 * `Nat.HardyRamanujan.Gamma_mul_riemannZeta_mul_riemannZeta`: the continuation of `L*`.
+* `Nat.HardyRamanujan.exists_norm_twiceXiProd_le`: the growth of `E(s) E(s+1)` in the strip.
 * `Nat.HardyRamanujan.logGenFun_eq_add_integral`: `L(t)` as the residues plus the integral on the
   line `Re s = -2`, for `Re t > 0`.
 * `Nat.HardyRamanujan.norm_logGenFun_sub_le`: Flajolet and Sedgewick's (67) on the sector
-  `|arg t| ≤ π/2 - δ`, with the error `C_δ |t|²`.
+  `|arg t| ≤ π/2 - δ`, with the error `C_δ |t|²`;
+  `Nat.HardyRamanujan.exists_norm_mellinRemainder_le` is the case `|Im t| ≤ Re t`.
+* `Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`: their (68).
 
 ## References
 
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
-  Section VIII.6, Example VIII.8 (i), (67), p. 248, and Appendix B.7, (47)-(48).
+  Section VIII.6, Example VIII.8 (i), (67), (68), p. 248, and Appendix B.7, (47)-(48).
 -/
 
 @[expose] public section

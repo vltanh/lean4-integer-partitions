@@ -7,35 +7,33 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-! # The central arc of the saddle-point integral for `p(n)`
+/-! # The central arc by the modular transformation
 
-Flajolet and Sedgewick's saddle-point analysis of `p(n)` (Section VIII.6, Example VIII.8)
-integrates `P(q) q^{-n-1}` over the circle `|q| = 1 - π/√(6n)` (their (65)). The circle here is
-`|q| = e^{-t}`, `t = π/√(6n)`, the saddle point of `π²/(6t) + nt`, which is the main part of
-`log P(e^{-t}) + nt` by their (67) (a departure recorded in `Nat.isEquivalent_partitionNumber`).
-On the central arc `|θ| ≤ θ₀ = n^{-7/10}` (their choice, as in Example VIII.7), the modular
-transformation (70) gives `P(e^{-z})` exactly. With `N = π²/(6t) = nt`, `θ = c u`, `c = t/√N`
-and `s = u/√N`, so that `z = t + iθ = t(1 + is)`,
+The central arc of the saddle-point integral for `p(n)` with the modular transformation (70) in
+place of Flajolet and Sedgewick's expansion (67), on the circle `|q| = e^{-t}`, `t = π/√(6n)`,
+which is the saddle point of `π²/(6t) + nt`; the proofs of `Nat.HardyRamanujan.Modular` use it, and
+those of `Nat.isEquivalent_partitionNumber` do not. On the central arc `|θ| ≤ θ₀ = n^{-7/10}`,
+(70) gives `P(e^{-z})` exactly. With `N = π²/(6t) = nt`, `θ = c u`, `c = t/√N` and `s = u/√N`,
+so that `z = t + iθ = t(1 + is)`,
 
 `P(e^{-z}) e^{nz} = √(t/2π) e^{2N} · √(1 + is) exp(-u²/(1 + is)) e^{-z/24} P(e^{-4π²/z})`,
 
 since `π²/(6z) + nz = 2N - u²/(1 + is)`. As `n → ∞` the last factor tends to `e^{-u²}`, and
 it is at most a constant times `e^{-u²/2}` on the central range `|u| ≤ U = θ₀/c`, where
 `|s| ≤ θ₀/t ≤ 1`. By dominated convergence its integral over the central range tends to
-`∫ e^{-u²} du = √π`: the Gaussian approximation of the central integral, with its tails
-completed back.
+`∫ e^{-u²} du = √π`, and the prefactor is exactly the main term of the Hardy-Ramanujan formula.
 
 ## Main statements
 
-* `Nat.HardyRamanujan.integral_central`: the central integral in the scaled variable.
-* `Nat.HardyRamanujan.tendsto_integral_centralIntegrand`: its limit `√π`.
-* `Nat.HardyRamanujan.centralScale_mul_sqrt_mul_exp`: the prefactor
+* `Nat.HardyRamanujan.Modular.integral_central`: the central integral in the scaled variable.
+* `Nat.HardyRamanujan.Modular.tendsto_integral_centralIntegrand`: its limit `√π`.
+* `Nat.HardyRamanujan.Modular.centralScale_mul_sqrt_mul_exp`: the prefactor
   `c √(t/2π) e^{2N} = 2√π e^{π√(2n/3)}/(4√3 n)`.
 
 ## References
 
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
-  Section VIII.6, Example VIII.8, and Example VIII.7.
+  Section VIII.6, (70) and Example VIII.8, and Example VIII.7.
 -/
 
 @[expose] public section

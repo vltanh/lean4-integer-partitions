@@ -1,17 +1,19 @@
 module
 
-public import IntegerPartitions.HardyRamanujan.ModularCentral
+public import IntegerPartitions.HardyRamanujan.Modular
+public import IntegerPartitions.HardyRamanujan.Parameters
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-! # A bound off the central arc without the modular transformation
 
-Another proof that the tails of the saddle-point integral for `p(n)` are negligible, which the
-proof of the Hardy-Ramanujan formula (`Nat.isEquivalent_partitionNumber`, by Flajolet and
-Sedgewick's bound in `IntegerPartitions/HardyRamanujan/Tails.lean`) does not use. Its first step
-is that of Brassesco and Meyroneinc's proof of their (4.8); the rest is an estimate of this
-library.
+Another proof that the tails of the saddle-point integral for `p(n)` on the circle
+`|q| = e^{-π/√(6n)}` are negligible, in place of Flajolet and Sedgewick's bound from the modular
+transformation (`Nat.HardyRamanujan.Modular.norm_integral_tail_le`); the proofs of
+`Nat.isEquivalent_partitionNumber` and of `Nat.HardyRamanujan.Modular.isEquivalent_partitionNumber`
+do not use it. Its first step is that of Brassesco and Meyroneinc's proof of their (4.8); the rest
+is an estimate of this library.
 
 * `Nat.HardyRamanujan.norm_genFun_le_exp`: for `|w| = r < 1`,
   `|P(w)| ≤ P(r) exp(Re(w/(1-w)) - r/(1-r))`. By the exp-log form

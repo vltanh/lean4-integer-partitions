@@ -8,16 +8,17 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-! # The parameters of the saddle-point integral for `p(n)`
 
 Flajolet and Sedgewick's saddle-point analysis of `p(n)` (Section VIII.6, Example VIII.8)
-integrates `P(q) q^{-n-1}` over a circle near `|q| = 1 - π/√(6n)` (their (65)) and splits it at
-the angle `θ₀ = n^{-7/10}` (their choice, as in Example VIII.7). This file holds the parameters
-that do not depend on the exact radius: `t = π/√(6n)`, `N = nt = π²/(6t)` (so that
-`2N = π√(2n/3)`), `θ₀` and `n^{1/10}`, and three identities of complex arithmetic used on the
-central arc.
+integrates `P(q) q^{-n-1}` over the circle `|q| = 1 - π/√(6n)` (their (65)) and splits it at the
+angle `θ₀ = n^{-7/10}` (their choice, as in Example VIII.7). This file holds the parameters:
+`t = π/√(6n)`, `N = nt = π²/(6t)` (so that `2N = π√(2n/3)`), `θ₀` and `n^{1/10}`; the exponent
+`t' = -log(1 - t)` of their circle `|q| = e^{-t'}` and `N₁ = π²/(6t')`, with `t ≤ t' ≤ t + 2t²`,
+`0 ≤ nt' - N₁ ≤ π²` and `0 ≤ N₁ + nt' - 2N ≤ π² t` for `n ≥ 7`; and three identities of complex
+arithmetic used on the central arc.
 
 ## References
 
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
-  Section VIII.6, Example VIII.8, and Example VIII.7.
+  Section VIII.6, Example VIII.8, (65), and Example VIII.7.
 -/
 
 @[expose] public section
@@ -27,7 +28,8 @@ open scoped Real
 
 namespace Nat.HardyRamanujan
 
-/-- The saddle point `t = π/√(6n)`: the circle of integration is `|q| = e^{-t}`. -/
+/-- `t = π/√(6n)`, the saddle point of `π²/(6t) + nt`: Flajolet and Sedgewick's circle is
+`|q| = 1 - t` (their (65)). -/
 noncomputable def saddle (n : ℕ) : ℝ := π / √(6 * n)
 
 /-- `N = nt`, which is `π²/(6t)` (`pi_sq_eq_saddle_mul_saddleN`). -/

@@ -15,27 +15,31 @@ and `|P(z')| ≤ P(|z'|)`, where `|z'| = e^{-A}`, `A = 4π²t/(t² + θ²)`. The
 presents no major difficulty. The extension is made here at every angle with the upper half of
 their (63), `log P(x) ≤ (π²/6) x/(1 - x)` (`Nat.HardyRamanujan.genFun_le_exp`), in place of (68),
 which is an asymptotic as `|z'| → 1` while `|z'|` tends to `0` near the central arc:
-`log P(e^{-A}) ≤ (π²/6)/(e^A - 1) ≤ π²/(6A)`. With `N = π²/(6t) = nt`, `s = t² + θ²` and
-`θ₀ = n^{-7/10} ≤ |θ| ≤ π` this gives
+`log P(e^{-A}) ≤ (π²/6)/(e^A - 1) ≤ π²/(6A)`. On a circle `|q| = e^{-t}`, `0 < t ≤ π`, with
+`N = π²/(6t)`, `s = t² + θ²` and `0 < θ₀ ≤ min(t, |θ|)`, `|θ| ≤ π`, this gives
 
-`|P(e^{-z}) e^{nz}| ≤ exp(N t²/s + s/(24t) + N) ≤ exp(2N - π²θ₀²/(24t³) + t/12)`,
+`|P(e^{-z}) e^{nz}| ≤ exp(N t²/s + s/(24t) + nt) ≤ exp(N - π²θ₀²/(24t³) + t/12 + nt)`,
 
-the deficit against `e^{2N}` being at least `N θ₀²/(2t²)` for `|θ| ≤ t` and `N/2` for `|θ| ≥ t`.
-As `θ₀²/t³ = 6√6 n^{1/10}/π³`, the tails are `O(n exp(-c n^{1/10}))` times
-`e^{π√(2n/3)}/n`, so they are negligible against the main term, as Flajolet and Sedgewick require
-of the non-central region.
+the deficit against `e^{N + nt}` being at least `N θ₀²/(2t²)` for `|θ| ≤ t` and `N/2` for
+`|θ| ≥ t`. On Flajolet and Sedgewick's circle, `e^{-t'} = 1 - π/√(6n)`, `N₁ = π²/(6t')`, the main
+term is `e^{π√(2n/3)}/n` up to a constant, `N₁ + nt'` exceeds `π√(2n/3)` by at most `π²/2`,
+`t' ≤ 2π/√(6n)` and `θ₀²/(π/√(6n))³ = 6√6 n^{1/10}/π³` for `θ₀ = n^{-7/10}`: the tails are
+`O(n exp(-c n^{1/10}))` times `e^{π√(2n/3)}/n`, negligible against the main term, as Flajolet and
+Sedgewick require of the non-central region.
 
 ## Main statements
 
 * `Nat.HardyRamanujan.norm_genFun_exp_le_modular`: the bound on `|P|` off the real axis from
   (70).
-* `Nat.HardyRamanujan.norm_integral_tail_le`: the two tails are at most `π T_n` each.
+* `Nat.HardyRamanujan.norm_integral_tail_le_exp`: the two tails on the circle `|q| = e^{-t}`.
+* `Nat.HardyRamanujan.norm_integral_tail_le`: on Flajolet and Sedgewick's circle, the two tails
+  are at most `π T_n` each.
 * `Nat.HardyRamanujan.tendsto_tailBound_div`: `T_n / (e^{π√(2n/3)}/(4√3 n)) → 0`.
 
 ## References
 
 * P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009,
-  Section VIII.6, (63), (70) and Example VIII.8, (ii).
+  Section VIII.6, (63), (65), (70) and Example VIII.8, (ii).
 -/
 
 @[expose] public section

@@ -144,11 +144,21 @@ transformation (70) relates `P(e^{-z})` to `P(z')`, `z' = e^{-4π²/z}`, and `|P
 (`Nat.HardyRamanujan.norm_integral_tail_le`), so that the integrand is exponentially smaller there
 (`Nat.HardyRamanujan.tendsto_tailBound_div`).
 
-Completion of the source: Flajolet and Sedgewick write step (ii) out for `z → -1`, bounding
-`P(|z'|)` by (68), and state that the extension to an arbitrary angle presents no major
-difficulty. The extension is made at every angle with the upper half of their (63),
-`log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)` (`Nat.HardyRamanujan.norm_genFun_exp_le_modular`):
-(68) is an asymptotic as `|z'| → 1`, while near the central arc `|z'|` tends to `0`. -/
+Completions of the source. Flajolet and Sedgewick state that (67) extends to the sectors
+`|arg t| ≤ π/2 - δ` because the Mellin inversion integral and the residue calculations extend
+to complex `t`, with a pointer to their Appendix B.7 and to Flajolet, Gourdon and Dumas (1995);
+here the inversion integral is taken for complex `t` through the Mellin transform `(1/t)^s L*(s)`
+of `x ↦ L(xt)` (`Nat.HardyRamanujan.logGenFun_eq_integral`), and the shift of its line, past the
+poles, uses the growth of `L*` along vertical lines, which Appendix B.7 assumes and which is
+proved here from the functional equation of `ζ`, the decay of `Γ` and the Phragmén-Lindelöf
+principle (`Nat.HardyRamanujan.exists_norm_twiceXiProd_le`). On the central arc, (67) is applied
+in the variable `t = -log q` of the circle; (68), its form in `1 - q`, is proved as well
+(`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`). They write step (ii) out for
+`z → -1`, bounding `P(|z'|)` by (68), and state that the extension to an arbitrary angle
+presents no major difficulty. The extension is made at every angle with the upper half of their
+(63), `log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)`
+(`Nat.HardyRamanujan.norm_genFun_exp_le_modular`): (68) is an asymptotic as `|z'| → 1`, while
+near the central arc `|z'|` tends to `0`. -/
 theorem isEquivalent_partitionNumber :
     (fun m : ℕ ↦ (partitionNumber m : ℝ)) ~[atTop]
       fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) := by
