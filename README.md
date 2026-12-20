@@ -1,20 +1,27 @@
 # Integer partitions in Lean 4
 
-Status: in progress. The statements are being written; most proofs are still `sorry`.
+Status: every theorem below is proved, except Szekeres's formula, whose proof (by Canfield's
+argument) is in progress. The proofs use only `propext`, `Classical.choice` and `Quot.sound`.
 
 A Lean 4 package, built on Mathlib, about the partition function `p(m)` and the number
-`q(m, n)` of partitions of `m` into at most `n` parts. It is planned to prove:
+`q(m, n)` of partitions of `m` into at most `n` parts.
 
-- the recurrence `q(m, n) = q(m, n - 1) + q(m - n, n)` with its boundary values, and the
-  conjugation bijection between partitions into at most `n` parts and partitions into parts of size
-  at most `n`;
-- Euler's recurrence `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)` over the generalized pentagonal
-  numbers, from the pentagonal number theorem;
-- the elementary bound `log p(m) ≤ π √(2m/3)`, hence `q(m, n) ≤ p(m) ≤ exp(π √(2m/3))`;
-- the Hardy-Ramanujan asymptotic `p(m) ~ exp(π √(2m/3)) / (4 √3 m)`;
-- Szekeres's asymptotic formula for `q(m, n)`, in terms of the real dilogarithm;
-- the theorems of Erdős and Lehner on `q(m, n)`: the asymptotic `q(m, n) ~ C(m-1, n-1)/n!` for
-  `n = o(m^(1/3))`, and the limit law of the number of parts of a random partition.
+| Theorem | Lean | Argument |
+| --- | --- | --- |
+| `q(m, n) = q(m, n - 1) + q(m - n, n)` for `1 ≤ n ≤ m`, with the boundary values | `Nat.partitionNumberAtMost_eq_add` | Canfield 1997, Step 1 and Comment 1 |
+| partitions into at most `n` parts and into parts at most `n` are in bijection | `Nat.Partition.atMostPartsEquivRestricted` | conjugation of Ferrers diagrams |
+| `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)` | `Nat.partitionNumber_eq_sum_pentagonal` | Mathlib's pentagonal number theorem and partition generating function |
+| `log p(m) ≤ π √(2m/3)` | `Nat.partitionNumber_le_exp` | the generating-function bound |
+| `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` (Hardy-Ramanujan) | `Nat.isEquivalent_partitionNumber` | saddle point, Flajolet and Sedgewick 2009, Sec. VIII.6, with Mathlib's transformation of Dedekind's eta function; the bound off the central arc, which Flajolet and Sedgewick only sketch, is that of Brassesco and Meyroneinc 2020, (4.8) |
+| the real dilogarithm and Landen's identity | `Real.dilog`, `Real.dilog_one_sub_exp_add_dilog_one_sub_exp_neg` | termwise integration; substitution |
+| `q(m, n) ~ C(m - 1, n - 1)/n!` for `n = o(m^(1/3))` | `Nat.erdosLehner_fewParts` | Erdős and Lehner 1941, Sec. 4, with Canfield 1997, Comment 5, for the compositions with a repeated part |
+| the limit law of the number of parts | `Nat.tendsto_partitionNumberAtMost_div_partitionNumber` | Erdős and Lehner 1941, Secs. 1-3, with Bonferroni's inequalities |
+| Szekeres's asymptotic formula for `q(m, n)`, `n ≥ m^(1/6)` | `Nat.partitionNumberAtMost_szekeres` | Canfield 1997 (in progress) |
+
+Departures from the sources, each written in the docstring of its theorem: in Erdős and Lehner's
+limit law, the sum is split at `√m log² m` rather than at `m^(3/4)`, where the error is `O(1)`, not
+`o(1)`; in their few-parts theorem, the case `s = n/2` of (4.43), which the paper omits, is bounded
+by the injection of (4.44), and Lemma 4.2 is stated with the constant its proof gives.
 
 ## Layout
 
