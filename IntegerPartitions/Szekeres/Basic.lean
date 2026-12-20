@@ -9,6 +9,7 @@ import Mathlib.Analysis.Convex.Slope
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Order.IntermediateValue
+import IntegerPartitions.Szekeres.Formula
 
 /-! # Szekeres's asymptotic formula for `q(m, n)`
 
@@ -223,14 +224,19 @@ theorem szekeresV_eq_mul_sqrt_dilog_one_sub_exp {u : ℝ} (hu : 0 < u) :
     dilog (1 - Real.exp (-szekeresV u)) by linarith]
   exact szekeresV_eq hu
 
+/-- `v(u)` solves Canfield's equation (1.3), so that the proof of `Nat.Szekeres.IsSolution.szekeres`
+applies to it. -/
+private lemma szekeres_isSolution : Szekeres.IsSolution szekeresV := fun _u hu ↦
+  ⟨szekeresV_pos hu, sq_mul_integral_szekeresV hu⟩
+
 /-- **Szekeres's formula** (Canfield's Theorem): for every `ε > 0`, uniformly for `n ≥ m^(1/6)`,
 `q(m, n) = (f(u)/m) exp(√m g(u) + O(m^(-1/6+ε)))` with `u = n/√m`. -/
 theorem partitionNumberAtMost_szekeres {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → (m : ℝ) ^ (1 / 6 : ℝ) ≤ n →
       ∃ E : ℝ, |E| ≤ C * (m : ℝ) ^ (-1 / 6 + ε) ∧
         (partitionNumberAtMost m n : ℝ) =
-          szekeresF (n / √m) / m * Real.exp (√m * szekeresG (n / √m) + E) := by
-  sorry
+          szekeresF (n / √m) / m * Real.exp (√m * szekeresG (n / √m) + E) :=
+  szekeres_isSolution.szekeres hε
 
 /-- Szekeres's formula uniformly for `n ≥ 1`, with the error `O(m^(-1/6+ε) + 1/n)` (Canfield's
 remark after his Theorem). -/
@@ -238,14 +244,14 @@ theorem partitionNumberAtMost_szekeres_of_one_le {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n →
       ∃ E : ℝ, |E| ≤ C * ((m : ℝ) ^ (-1 / 6 + ε) + 1 / n) ∧
         (partitionNumberAtMost m n : ℝ) =
-          szekeresF (n / √m) / m * Real.exp (√m * szekeresG (n / √m) + E) := by
-  sorry
+          szekeresF (n / √m) / m * Real.exp (√m * szekeresG (n / √m) + E) :=
+  szekeres_isSolution.szekeres_of_one_le hε
 
 /-- Szekeres's formula as an asymptotic equivalence: along any `n(m)` with `n(m) ≥ m^(1/6)`,
 `q(m, n(m)) ~ (f(u)/m) exp(√m g(u))`, `u = n(m)/√m`. -/
 theorem isEquivalent_partitionNumberAtMost_szekeres {k : ℕ → ℕ} (hk : ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (1 / 6 : ℝ) ≤ k m) :
     (fun m : ℕ ↦ (partitionNumberAtMost m (k m) : ℝ)) ~[atTop]
-      fun m : ℕ ↦ szekeresF (k m / √m) / m * Real.exp (√m * szekeresG (k m / √m)) := by
-  sorry
+      fun m : ℕ ↦ szekeresF (k m / √m) / m * Real.exp (√m * szekeresG (k m / √m)) :=
+  szekeres_isSolution.isEquivalent hk
 
 end Nat
