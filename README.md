@@ -156,6 +156,10 @@ the argument used instead.
 - Canfield, Comment 19: `t/(e^t - 1)` decreases on `(0, ∞)` (stated); by the convexity of `exp`.
 - Canfield, Comment 19: `v²/∫₀^v t/(e^t - 1) dt` increases (asserted); the mean of a decreasing
   function over `[0, v]` does not increase, so this is `v` times a nondecreasing positive function.
+- Canfield, Comment 7: the right side of (1.3) is `v + v²/4 + O(v³)` ("readily seen"), which "can
+  be inverted" to `v = u² - u⁴/4 + O(u⁶)`; by `e^t = 1 + t + t²/2 + O(t³)` under the integral, and
+  the inversion of (1.3) with `v ≤ u²`
+  ([`Nat.Szekeres.IsSolution.abs_sub_sq_add_le`](IntegerPartitions/Szekeres/Estimates.lean#L404)).
 - Canfield, Comment 7: the expansions of `a`, `a'` and `a''` "by the Reversion Theorem" (cited, not
   proved); by Mathlib's analytic inverse function theorem applied to `u² = φ(v)`.
 - Canfield, Step 8: Stirling's formula with Robbins's bound (cited);

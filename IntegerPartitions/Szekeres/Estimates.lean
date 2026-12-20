@@ -2,6 +2,8 @@ module
 
 public import IntegerPartitions.Szekeres.Derivatives
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
@@ -12,9 +14,11 @@ For a solution `V` of Canfield's (1.3), with `v = V u`, `q = e^v - 1`, `E = e^v 
 * bounds valid for all `u > 0`, used for the Taylor remainders of Canfield's Comments 13 and 17:
   `|g''| ≤ 2/u`, `|g'''| ≤ 14/u²`, `|a'| ≤ 4/u + 2`, `|a''| ≤ 306 (1 + 1/u²)`, and
   `u^k e^{-v}` bounded;
-* Canfield's (3.6) for small `u` (Comment 7): `u² - u⁴ ≤ v ≤ u²`,
-  `g = -2u log u + 2u + O(u³)` (the estimates of `a`, `a'`, `a''` come from the Reversion Theorem,
-  in `IntegerPartitions.Szekeres.Reversion`);
+* Canfield's Comment 7 for small `u`: the right side of (1.3) is `v + v²/4 + O(v³)`
+  (`abs_sq_div_primitive_sub_le`), inverted to `v = u² - u⁴/4 + O(u⁶)` (`abs_sub_sq_add_le`), so
+  that `u² - u⁴ ≤ v ≤ u²` for small `u`; and (3.6) for `g`, `g = -2u log u + 2u + O(u³)` (the
+  estimates of `a`, `a'`, `a''` come from the Reversion Theorem, in
+  `IntegerPartitions.Szekeres.Reversion`);
 * Canfield's (3.7), (3.8) for large `u` (Comment 17): `g` increases to `c3 = 2π/√6`,
   `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on `[1, ∞)`.
 
@@ -52,6 +56,84 @@ lemma exp_neg_le_quadratic {x : ℝ} (hx : 0 ≤ x) : Real.exp (-x) ≤ 1 - x + 
   have h := Real.quadratic_le_exp_of_nonneg hx
   rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos x)]
   nlinarith [sq_nonneg (x ^ 2), sq_nonneg x]
+
+/-- `t/(e^t - 1) = 1 - t/2 + O(t²)`: `|t/(e^t - 1) - (1 - t/2)| ≤ t²/2` for `0 < t ≤ 1`, from
+`e^t = 1 + t + t²/2 + O(t³)` (`Real.exp_bound`). -/
+lemma abs_div_exp_sub_one_sub_le {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) :
+    |t / (Real.exp t - 1) - (1 - t / 2)| ≤ t ^ 2 / 2 := by
+  have hb := Real.exp_bound (x := t) (by rw [abs_of_pos ht]; exact ht1) (n := 3) (by norm_num)
+  have hsum : ∑ m ∈ Finset.range 3, t ^ m / (m.factorial : ℝ) = 1 + t + t ^ 2 / 2 := by
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]
+    norm_num
+  rw [hsum, abs_of_pos ht] at hb
+  set R := Real.exp t - 1 - t - t ^ 2 / 2 with hR
+  have hR' : |R| ≤ 2 * t ^ 3 / 9 := by
+    rw [hR, show Real.exp t - 1 - t - t ^ 2 / 2 = Real.exp t - (1 + t + t ^ 2 / 2) by ring]
+    refine hb.trans_eq ?_
+    norm_num
+    ring
+  have hq : t ≤ Real.exp t - 1 := by linarith [Real.add_one_le_exp t]
+  have hq0 : 0 < Real.exp t - 1 := ht.trans_le hq
+  have e : t / (Real.exp t - 1) - (1 - t / 2) =
+      (t ^ 3 / 4 - R * (1 - t / 2)) / (Real.exp t - 1) := by
+    rw [hR]; field_simp; ring
+  rw [e, abs_div, abs_of_pos hq0, div_le_iff₀ hq0]
+  have h1 : |t ^ 3 / 4 - R * (1 - t / 2)| ≤ t ^ 3 / 2 := by
+    have : |R * (1 - t / 2)| ≤ 2 * t ^ 3 / 9 := by
+      rw [abs_mul, abs_of_nonneg (by linarith : (0:ℝ) ≤ 1 - t / 2)]
+      calc |R| * (1 - t / 2) ≤ |R| * 1 := by gcongr; linarith
+        _ ≤ 2 * t ^ 3 / 9 := by linarith
+    calc |t ^ 3 / 4 - R * (1 - t / 2)| ≤ |t ^ 3 / 4| + |R * (1 - t / 2)| := abs_sub _ _
+      _ ≤ t ^ 3 / 4 + 2 * t ^ 3 / 9 := by rw [abs_of_nonneg (by positivity)]; linarith
+      _ ≤ t ^ 3 / 2 := by nlinarith [pow_pos ht 3]
+  calc |t ^ 3 / 4 - R * (1 - t / 2)| ≤ t ^ 3 / 2 := h1
+    _ = t ^ 2 / 2 * t := by ring
+    _ ≤ t ^ 2 / 2 * (Real.exp t - 1) := by gcongr
+
+/-- `∫₀^v t/(e^t - 1) dt = v - v²/4 + O(v³)`: within `v³/6` of `v - v²/4` for `0 ≤ v ≤ 1`. -/
+lemma abs_primitive_sub_le {v : ℝ} (hv : 0 ≤ v) (hv1 : v ≤ 1) :
+    |primitive v - (v - v ^ 2 / 4)| ≤ v ^ 3 / 6 := by
+  have hpoly : ∫ t in (0 : ℝ)..v, (1 - t / 2) = v - v ^ 2 / 4 := by
+    simp [intervalIntegral.integral_sub, intervalIntegral.integral_div]; ring
+  have hint : IntervalIntegrable (fun t : ℝ ↦ 1 - t / 2) MeasureTheory.volume 0 v := by
+    apply Continuous.intervalIntegrable; fun_prop
+  rw [← hpoly, primitive, ← intervalIntegral.integral_sub
+    (dilog_intervalIntegrable_div_exp_sub_one 0 v) hint]
+  have hb : ∀ t ∈ Ioc (0 : ℝ) v, ‖t / (Real.exp t - 1) - (1 - t / 2)‖ ≤ t ^ 2 / 2 := fun t ht ↦
+    abs_div_exp_sub_one_sub_le ht.1 (ht.2.trans hv1)
+  refine (intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume) hv
+    (MeasureTheory.ae_of_all _ hb) (by apply Continuous.intervalIntegrable; fun_prop)).trans_eq ?_
+  simp [intervalIntegral.integral_div, integral_pow]; ring
+
+/-- **The right side of (1.3)** (Canfield, Comment 7): `v²/∫₀^v t/(e^t - 1) dt = v + v²/4 + O(v³)`,
+within `v³/2` of `v + v²/4` for `0 < v ≤ 1`. With `I = ∫₀^v = v - v²/4 + ε`, `|ε| ≤ v³/6`
+(`abs_primitive_sub_le`), `v²/I - v - v²/4 = (v⁴/16 - (v + v²/4) ε)/I` and `I ≥ 7v/12`. -/
+lemma abs_sq_div_primitive_sub_le {v : ℝ} (hv : 0 < v) (hv1 : v ≤ 1) :
+    |v ^ 2 / primitive v - (v + v ^ 2 / 4)| ≤ v ^ 3 / 2 := by
+  have h := abs_primitive_sub_le hv.le hv1
+  set I := primitive v
+  set ε := I - (v - v ^ 2 / 4) with hε
+  have hv2 : v ^ 2 ≤ v := by nlinarith
+  have hv3 : v ^ 3 ≤ v ^ 2 := by nlinarith [pow_pos hv 2]
+  have hI : 7 * v / 12 ≤ I := by
+    have := (abs_le.1 h).1
+    linarith
+  have hI0 : 0 < I := by linarith
+  have e : v ^ 2 / I - (v + v ^ 2 / 4) = (v ^ 4 / 16 - (v + v ^ 2 / 4) * ε) / I := by
+    rw [hε]; field_simp; ring
+  rw [e, abs_div, abs_of_pos hI0, div_le_iff₀ hI0]
+  have hnum : |v ^ 4 / 16 - (v + v ^ 2 / 4) * ε| ≤ 13 * v ^ 4 / 48 := by
+    have h2 : |(v + v ^ 2 / 4) * ε| ≤ 5 / 4 * v * (v ^ 3 / 6) := by
+      rw [abs_mul, abs_of_pos (by positivity)]
+      exact mul_le_mul (by linarith) h (abs_nonneg _) (by positivity)
+    calc |v ^ 4 / 16 - (v + v ^ 2 / 4) * ε| ≤ |v ^ 4 / 16| + |(v + v ^ 2 / 4) * ε| :=
+          abs_sub _ _
+      _ ≤ v ^ 4 / 16 + 5 / 4 * v * (v ^ 3 / 6) := by
+          rw [abs_of_nonneg (by positivity)]; linarith
+      _ = 13 * v ^ 4 / 48 := by ring
+  calc |v ^ 4 / 16 - (v + v ^ 2 / 4) * ε| ≤ 13 * v ^ 4 / 48 := hnum
+    _ ≤ v ^ 3 / 2 * (7 * v / 12) := by nlinarith [pow_pos hv 4]
+    _ ≤ v ^ 3 / 2 * I := by gcongr
 
 namespace IsSolution
 
@@ -302,7 +384,9 @@ lemma abs_ad2_le (hu : 0 < u) : |ad2 V u| ≤ 306 * (1 + 1 / u ^ 2) := by
     field_simp; ring
   linarith
 
-/-- `v ≥ u² - u⁴`, from `v ≥ log(1 + u²) ≥ 1 - 1/(1 + u²)` (Comment 7). -/
+/-- `v ≥ u² - u⁴` for every `u > 0`, by the argument of Canfield's Comment 19: `e^v - 1 ≥ u²`, so
+`v ≥ log(1 + u²) ≥ 1 - 1/(1 + u²)`. The proofs that follow Canfield take this bound for small
+`u` from Comment 7's expansion instead (`sq_sub_le_of_sq_le`). -/
 lemma sq_sub_le (hu : 0 < u) : u ^ 2 - u ^ 4 ≤ V u := by
   have h := Real.one_sub_inv_le_log_of_pos (by positivity : (0 : ℝ) < 1 + u ^ 2)
   have h2 := hV.log_le hu
@@ -311,6 +395,56 @@ lemma sq_sub_le (hu : 0 < u) : u ^ 2 - u ^ 4 ≤ V u := by
     rw [this, le_div_iff₀ (by positivity)]
     nlinarith [pow_nonneg (sq_nonneg u) 3]
   linarith
+
+/-- **Canfield's `v = u² - u⁴/4 + O(u⁶)`** (Comment 7): `|v - (u² - u⁴/4)| ≤ u⁶` for
+`0 < u ≤ 1`. "The right side of the equation (1.3) is readily seen to be `v + v²/4 + O(v³)`; this
+can be inverted": by (1.3), `u² = v + v²/4 + δ` with `|δ| ≤ v³/2` (`abs_sq_div_primitive_sub_le`,
+at `v ≤ u² ≤ 1`), so that `0 ≤ u² - v = v²/4 + δ ≤ 3u⁴/4` and
+`v - (u² - u⁴/4) = -(v² - u⁴)/4 - δ`, with `|v² - u⁴| = (u² - v)(u² + v) ≤ 3u⁶/2`. -/
+lemma abs_sub_sq_add_le (hu : 0 < u) (hu1 : u ≤ 1) :
+    |V u - (u ^ 2 - u ^ 4 / 4)| ≤ u ^ 6 := by
+  have hv := hV.pos hu
+  have hvu := hV.le_sq hu
+  have hu2 : u ^ 2 ≤ 1 := by nlinarith
+  have hv1 : V u ≤ 1 := hvu.trans hu2
+  have h := abs_sq_div_primitive_sub_le hv hv1
+  rw [hV.sq_div_primitive hu] at h
+  set v := V u
+  set δ := u ^ 2 - (v + v ^ 2 / 4) with hδ
+  have hv2 : v ^ 2 ≤ u ^ 4 := by
+    have := pow_le_pow_left₀ hv.le hvu 2; rw [← pow_mul] at this; exact this
+  have hv3 : v ^ 3 ≤ u ^ 6 := by
+    have := pow_le_pow_left₀ hv.le hvu 3; rw [← pow_mul] at this; exact this
+  have hδ' : |δ| ≤ u ^ 6 / 2 := h.trans (by linarith)
+  have hu46 : u ^ 6 ≤ u ^ 4 := by
+    have : u ^ 6 = u ^ 4 * u ^ 2 := by ring
+    rw [this]; nlinarith [pow_pos hu 4]
+  have hd0 : 0 ≤ u ^ 2 - v := by linarith
+  have hd : u ^ 2 - v ≤ 3 * u ^ 4 / 4 := by
+    have : u ^ 2 - v = v ^ 2 / 4 + δ := by rw [hδ]; ring
+    rw [this]; linarith [(abs_le.1 hδ').2]
+  have hsq : |v ^ 2 - u ^ 4| ≤ 3 * u ^ 6 / 2 := by
+    have e : v ^ 2 - u ^ 4 = -((u ^ 2 - v) * (u ^ 2 + v)) := by ring
+    rw [e, abs_neg, abs_of_nonneg (mul_nonneg hd0 (by positivity))]
+    calc (u ^ 2 - v) * (u ^ 2 + v) ≤ (3 * u ^ 4 / 4) * (2 * u ^ 2) :=
+          mul_le_mul hd (by linarith) (by positivity) (by positivity)
+      _ = 3 * u ^ 6 / 2 := by ring
+  have e : v - (u ^ 2 - u ^ 4 / 4) = -(v ^ 2 - u ^ 4) / 4 - δ := by rw [hδ]; ring
+  rw [e]
+  calc |-(v ^ 2 - u ^ 4) / 4 - δ| ≤ |-(v ^ 2 - u ^ 4) / 4| + |δ| := abs_sub _ _
+    _ = |v ^ 2 - u ^ 4| / 4 + |δ| := by rw [abs_div, abs_neg]; norm_num
+    _ ≤ 3 * u ^ 6 / 2 / 4 + u ^ 6 / 2 := by gcongr
+    _ ≤ u ^ 6 := by nlinarith [pow_pos hu 6]
+
+/-- `u² - u⁴ ≤ v` for `u² ≤ 1/4`, from Canfield's `v = u² - u⁴/4 + O(u⁶)` (Comment 7,
+`abs_sub_sq_add_le`): `v ≥ u² - u⁴/4 - u⁶` and `u⁶ ≤ u⁴/4`. -/
+lemma sq_sub_le_of_sq_le (hu : 0 < u) (hu2 : u ^ 2 ≤ 1 / 4) : u ^ 2 - u ^ 4 ≤ V u := by
+  have hu1 : u ≤ 1 := by nlinarith
+  have h := (abs_le.1 (hV.abs_sub_sq_add_le hu hu1)).1
+  have : u ^ 6 ≤ u ^ 4 / 4 := by
+    have e : u ^ 6 = u ^ 4 * u ^ 2 := by ring
+    rw [e]; nlinarith [pow_pos hu 4]
+  linarith [pow_pos hu 4]
 
 /-- `u^k e^{-v}` is bounded on `(0, ∞)`: for `u ≥ 1`, `v ≥ u log 2` and
 `(u log 2)^k/k! ≤ e^{u log 2}`. -/
@@ -340,11 +474,12 @@ lemma pow_mul_exp_neg_le (k : ℕ) :
       _ ≤ 1 + k ! / Real.log 2 ^ k := by rw [h4]; linarith
 
 /-- **Canfield's (3.6) for `g`** (Comment 7): `|g(u) - (2u - 2u log u)| ≤ 5u³` for
-`0 < u ≤ 1/2`, from `u² - u⁴ ≤ v ≤ u²` and `v - v²/2 ≤ 1 - e^{-v} ≤ v`. -/
+`0 < u ≤ 1/2`, from `v = u² + O(u⁴)` (`sq_sub_le_of_sq_le`, `le_sq`) and
+`v - v²/2 ≤ 1 - e^{-v} ≤ v`. -/
 lemma abs_G_sub_le (hu : 0 < u) (hu1 : u ≤ 1 / 2) :
     |G V u - (2 * u - 2 * u * Real.log u)| ≤ 5 * u ^ 3 := by
   have hv := hV.pos hu
-  have hlo := hV.sq_sub_le hu
+  have hlo := hV.sq_sub_le_of_sq_le hu (by nlinarith)
   have hhi := hV.le_sq hu
   have hu2 : u ^ 2 ≤ 1 / 4 := by nlinarith
   have e1 := Real.one_sub_le_exp_neg (V u)

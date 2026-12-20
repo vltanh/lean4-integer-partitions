@@ -272,10 +272,10 @@ theorem initial_segment {α β δ1 : ℝ} (hα0 : 0 ≤ α) (hα3 : α ≤ 3) (h
 `e^{-v} ≤ 1` (Comment 15). Multiplied by `1/√m`, this is
 `α e^{-g'}/n - β e^{-v} n/m ≥ ((α - β)/2) u/√m`. -/
 lemma crucial_small {α β u : ℝ} (hβ0 : 0 ≤ β) (hu : 0 < u) (hu2 : 4 * α * u ^ 2 ≤ α - β)
-    (hα0 : 0 ≤ α) :
+    (hα0 : 0 < α) :
     (α - β) / 2 * u ≤ α * (1 - Real.exp (-V u)) / u - β * Real.exp (-V u) * u := by
   have hv := hV.pos hu
-  have hlo := hV.sq_sub_le hu
+  have hlo := hV.sq_sub_le_of_sq_le hu (by nlinarith)
   have hhi := hV.le_sq hu
   have e2 := exp_neg_le_quadratic hv.le
   have he1 : Real.exp (-V u) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hv.le)
@@ -283,7 +283,7 @@ lemma crucial_small {α β u : ℝ} (hβ0 : 0 ≤ β) (hu : 0 < u) (hu2 : 4 * α
   have h1e : u ^ 2 - 2 * u ^ 4 ≤ 1 - Real.exp (-V u) := by nlinarith
   have k1 : α * (u - 2 * u ^ 3) ≤ α * (1 - Real.exp (-V u)) / u := by
     rw [le_div_iff₀ hu]
-    nlinarith [mul_le_mul_of_nonneg_left h1e hα0]
+    nlinarith [mul_le_mul_of_nonneg_left h1e hα0.le]
   have k2 : β * Real.exp (-V u) * u ≤ β * u := by
     have := mul_le_mul_of_nonneg_left he1 (mul_nonneg hβ0 hu.le); nlinarith
   nlinarith [mul_le_mul_of_nonneg_right hu2 hu.le]
@@ -373,7 +373,7 @@ lemma key_ineq {α β Kp C e0 c1 : ℝ} {m n : ℕ} (hα0 : 0 < α) (hβ0 : 0 �
     rw [hu]; field_simp; rw [Real.sq_sqrt hm'.le]
   have h1n_u : 1 / (n : ℝ) = 1 / √(m : ℝ) / u := by rw [hu]; field_simp
   rcases le_or_gt (4 * α * u ^ 2) (α - β) with hsmall | hlarge
-  · have hcs := hV.crucial_small hβ0 hu0 hsmall hα0.le
+  · have hcs := hV.crucial_small hβ0 hu0 hsmall hα0
     have hΔ' : (α - β) / 2 * (n / m) ≤ Δ := by
       rw [hΔu, hnm_u]
       have := mul_le_mul_of_nonneg_left hcs (by positivity : (0 : ℝ) ≤ 1 / √(m : ℝ))
