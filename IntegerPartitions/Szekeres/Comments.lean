@@ -7,11 +7,13 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-! # Canfield's Comments 13 and 17: the expansions of `T1` and `T2` for small and large `u`
 
 Canfield fills the ellipses of his expansions (3.1) and (3.2) of `T1` and `T2` by Taylor's formula
-with remainder, separately for small `u` (Comment 13, with the estimates (3.6) of Comment 7) and
-for large `u` (Comment 17, with the estimates (3.8)), and multiplies the results out with Step 12
-in Steps 14 and 18. This module follows that division: Taylor's formula with remainder is applied
-in the generic form of `Nat.Szekeres.IsSolution.abs_L1_sub_le` and
-`Nat.Szekeres.IsSolution.abs_L2_sub_le`, with the bounds that each comment uses.
+with remainder, separately for small `u ≤ ε0` (Comment 13, with the estimates (3.6) of Comment 7)
+and for large `u ≥ ε0` (Comment 17, with the estimates (3.8)), where `ε0` is the threshold of
+Step 15, and multiplies the results out with Step 12 in Steps 14 and 18. This module follows that
+division: Taylor's formula with remainder is applied in the generic form of
+`Nat.Szekeres.IsSolution.abs_L1_sub_le` and `Nat.Szekeres.IsSolution.abs_L2_sub_le`, with the
+bounds that each comment uses, and the constants of each side depend on `ε0`, as Canfield's
+big-oh terms are uniform for `u ≤ ε0` and for `u ≥ ε0`.
 
 * (3.6): `g'' = -2/u + O(u)` and `g''' = 2/u² + O(1)`, from (3.4) and Comment 7's
   `v = u² - u⁴/4 + O(u⁶)` (`Nat.Szekeres.IsSolution.abs_gd2_add_le`,
@@ -19,23 +21,17 @@ in the generic form of `Nat.Szekeres.IsSolution.abs_L1_sub_le` and
   Theorem near `u = 0` (`Nat.Szekeres.IsSolution.reversion_estimates`) and, for `u` bounded away
   from `0`, from `|a'| ≤ 4/u + 2` and `|a''| ≤ 306(1 + 1/u²)`
   (`Nat.Szekeres.IsSolution.abs_ad_le_small`).
-* (3.8), for `u ≥ 1`: `g'', g''' = O(e^{-v})` and `a'' = O(u² e^{-v})`, from (3.4) with
-  `v/u ≤ π/√6` and `e^v - 1 - u²/2 ≥ e^v/4`; `a' = O(u² e^{-v})` is
-  `Nat.Szekeres.IsSolution.abs_ad1_le_exp`.
-* Comment 13, for `u ≤ 2`: `log T1 = -v + A1/√m + O(u²/m)` and
+* (3.8), for `u ≥ ε0`: `g'', g''' = O(e^{-v})` and `a', a'' = O(u² e^{-v})`, from (3.4) with
+  `v/u ≤ π/√6` and `e^v - 1 - u²/2 ≥ c e^v`, `c = (1 - e^{-v(ε0)})/2`
+  (`Nat.Szekeres.IsSolution.exists_mul_exp_le_den`).
+* Comment 13, for `u ≤ ε0`: `log T1 = -v + A1/√m + O(u²/m)` and
   `log T2 = -g' + A2/√m + O(u^{-2}/m)` (`Nat.Szekeres.IsSolution.comment13`).
-* Comment 17, for `u ≥ 2`: `log T1 = -v + A1/√m + O(u⁴/m)` and
+* Comment 17, for `u ≥ ε0`: `log T1 = -v + A1/√m + O(u⁴/m)` and
   `log T2 = -g' + A2/√m + O(u² e^{-v}/m)` (`Nat.Szekeres.IsSolution.comment17`).
 * Steps 14 and 18: the product expansion
   `T1 (m/(m - n))^β + T2 ((n - 1)/n)^α = 1 + β e^{-v} n/m - α e^{-g'}/n + O(1/m)`, with
-  `A1 = O(u)`, `A2 = O(1/u)` and `e^{-g'} = O(u²)` for small `u`, and `A1 = O(u²)`,
-  `A2 = O(u² e^{-v})` for large `u` (`Nat.Szekeres.IsSolution.T_expansion`).
-
-Departure from the source: the expansions are split at `u = 2` rather than at Canfield's `ε0` of
-Step 15, which depends on `α` and `β`. (3.6) holds uniformly for bounded `u` and (3.8) for `u`
-bounded away from `0`, so either comment applies near `ε0`, and the product expansion that the
-induction uses has the same form on both sides; Steps 15 and 19 themselves split at `ε0`
-(`Nat.Szekeres.IsSolution.crucial_small`, `Nat.Szekeres.IsSolution.crucial_large`).
+  `A1 = O(u)`, `A2 = O(1/u)` and `e^{-g'} = O(u²)` for `u ≤ ε0` (Step 14), and `A1 = O(u²)`,
+  `A2 = O(u² e^{-v})` for `u ≥ ε0` (Step 18) (`Nat.Szekeres.IsSolution.T_expansion`).
 
 Departure from the source: Canfield's Step 18 writes the error `O(u e^{-v}/m)`, but its term
 `e^{-g'} O(n⁻²)` is `α(α - 1) e^{-g'}/(2u² m)` to leading order, of order `1/m` for bounded
@@ -309,85 +305,150 @@ lemma abs_gd3_sub_le (hu : 0 < u) : |gd3 V u - 2 / u ^ 2| ≤ 1356 := by
 
 /-! ### Canfield's (3.8) -/
 
-/-- For `u ≥ 1`, `e^v - 1 - u²/2 ≥ e^v/4`, as `v ≥ log 2`. -/
-lemma exp_div_four_le_den (hu1 : 1 ≤ u) : Real.exp (V u) / 4 ≤ den V u := by
-  have hu : 0 < u := one_pos.trans_le hu1
-  have h1 := hV.half_le_den hu
-  have hl2 : Real.log 2 ≤ V u :=
-    (le_mul_of_one_le_right (Real.log_pos one_lt_two).le hu1).trans (hV.mul_le hu1)
-  have hP2 : 2 ≤ Real.exp (V u) := by
-    have := Real.exp_le_exp.2 hl2; rwa [Real.exp_log two_pos] at this
-  linarith
-
 /-- `v/u ≤ 2`, from `v ≤ (π/√6) u`. -/
 lemma div_le_two (hu : 0 < u) : V u / u ≤ 2 := by
   rw [div_le_iff₀ hu]
   nlinarith [hV.le_mul hu, pi_div_sqrt_six_le_two]
 
-/-- **Canfield's (3.8) for `g''`**: `|g''| ≤ 8 e^{-v}` for `u ≥ 1`. -/
-lemma abs_gd2_le_exp (hu1 : 1 ≤ u) : |gd2 V u| ≤ 8 * Real.exp (-V u) := by
-  have hu : 0 < u := one_pos.trans_le hu1
-  have hE := hV.den_pos hu
-  have hE4 := hV.exp_div_four_le_den hu1
-  have hv := hV.pos hu
-  have hvu := hV.div_le_two hu
-  have hP : Real.exp (-V u) * Real.exp (V u) = 1 := by rw [← Real.exp_add]; simp
-  rw [gd2, abs_neg, abs_of_pos (_root_.div_pos hv (mul_pos hu hE)),
-    show V u / (u * den V u) = V u / u / den V u by field_simp, div_le_iff₀ hE]
-  calc V u / u ≤ 2 := hvu
-    _ = 8 * Real.exp (-V u) * (Real.exp (V u) / 4) := by linear_combination (-2) * hP
-    _ ≤ 8 * Real.exp (-V u) * den V u := by gcongr
+/-- `e^{-v(t)} ≤ e^{-v(u)}` for `0 < u ≤ t`, as `v` increases. -/
+lemma exp_neg_le_of_le {t : ℝ} (hu : 0 < u) (hut : u ≤ t) :
+    Real.exp (-V t) ≤ Real.exp (-V u) :=
+  Real.exp_le_exp.2 (neg_le_neg (hV.strictMonoOn.monotoneOn hu (hu.trans_le hut) hut))
 
-/-- **Canfield's (3.8) for `g'''`**: `|g'''| ≤ 280 e^{-v}` for `u ≥ 1`: with `E ≥ e^v/4`,
-`e^v v² (e^v - 1)/(u²E³) ≤ 4 e^{2v}/E³ ≤ 256 e^{-v}` and `3v/(2E²) ≤ 24 v e^{-2v} ≤ 24 e^{-v}`. -/
-lemma abs_gd3_le_exp (hu1 : 1 ≤ u) : |gd3 V u| ≤ 280 * Real.exp (-V u) := by
-  have hu : 0 < u := one_pos.trans_le hu1
-  have hE := hV.den_pos hu
-  have hE4 := hV.exp_div_four_le_den hu1
-  have hv := hV.pos hu
-  have hvu := hV.div_le_two hu
+/-- The lower bound behind (3.8): for `ε0 > 0` and `u ≥ ε0`, `e^v - 1 - u²/2 ≥ c e^v` with
+`c = (1 - e^{-v(ε0)})/2 > 0`, from `E ≥ (e^v - 1)/2` (Comment 19's `e^v - 1 ≥ u²`) and
+`v ≥ v(ε0)`. Canfield: for `u ≥ ε0` the ratio `v/u` is confined to an interval `[η, M]` with
+`0 < η`, and this with (1.2) and (3.4) gives (3.8). -/
+lemma exists_mul_exp_le_den {ε0 : ℝ} (hε : 0 < ε0) :
+    ∃ c, 0 < c ∧ ∀ u, ε0 ≤ u → c * Real.exp (V u) ≤ den V u := by
+  refine ⟨(1 - Real.exp (-V ε0)) / 2, by linarith [hV.one_sub_exp_neg_pos hε], fun u hu ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have h1 := hV.half_le_den hu0
+  have h2 := hV.exp_neg_le_of_le hε hu
   have hX := Real.exp_pos (V u)
-  have hY := Real.exp_pos (-V u)
   have hP : Real.exp (-V u) * Real.exp (V u) = 1 := by rw [← Real.exp_add]; simp
+  nlinarith [mul_le_mul_of_nonneg_right h2 hX.le]
+
+/-- **Canfield's (3.8) for `g''`**: for `ε0 > 0` there is `K` with `|g''| ≤ K e^{-v}` for
+`u ≥ ε0`: `|g''| = (v/u)/E ≤ 2/E` and `E ≥ c e^v` (`exists_mul_exp_le_den`). -/
+lemma abs_gd2_le_exp {ε0 : ℝ} (hε : 0 < ε0) :
+    ∃ K, 0 ≤ K ∧ ∀ u, ε0 ≤ u → |gd2 V u| ≤ K * Real.exp (-V u) := by
+  obtain ⟨c, hc, hcE⟩ := hV.exists_mul_exp_le_den hε
+  refine ⟨2 / c, by positivity, fun u hu ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hE := hV.den_pos hu0
+  have hcu := hcE u hu
+  have hv := hV.pos hu0
+  have hvu := hV.div_le_two hu0
+  have hX := Real.exp_pos (V u)
+  rw [gd2, abs_neg, abs_of_pos (_root_.div_pos hv (mul_pos hu0 hE)),
+    show V u / (u * den V u) = V u / u / den V u by field_simp, div_le_iff₀ hE, Real.exp_neg]
+  calc V u / u ≤ 2 := hvu
+    _ = 2 / c * (Real.exp (V u))⁻¹ * (c * Real.exp (V u)) := by field_simp
+    _ ≤ 2 / c * (Real.exp (V u))⁻¹ * den V u := by gcongr
+
+/-- **Canfield's (3.8) for `g'''`**: for `ε0 > 0` there is `K` with `|g'''| ≤ K e^{-v}` for
+`u ≥ ε0`: with `E ≥ c e^v` (`exists_mul_exp_le_den`) and `v/u ≤ 2`,
+`e^v v² (e^v - 1)/(u²E³) ≤ 4 e^{2v}/E³ ≤ (4/c³) e^{-v}` and `3v/(2E²) ≤ (2/c²) e^{-v}`. -/
+lemma abs_gd3_le_exp {ε0 : ℝ} (hε : 0 < ε0) :
+    ∃ K, 0 ≤ K ∧ ∀ u, ε0 ≤ u → |gd3 V u| ≤ K * Real.exp (-V u) := by
+  obtain ⟨c, hc, hcE⟩ := hV.exists_mul_exp_le_den hε
+  refine ⟨4 / c ^ 3 + 2 / c ^ 2, by positivity, fun u hu ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hE := hV.den_pos hu0
+  have hcu := hcE u hu
+  have hv := hV.pos hu0
+  have hvu := hV.div_le_two hu0
+  have hX := Real.exp_pos (V u)
   have hvX : V u ≤ Real.exp (V u) := by linarith [Real.add_one_le_exp (V u)]
-  set X := Real.exp (V u)
-  set E := den V u
-  have hq : X - 1 ≤ X := by linarith
-  have hq0 : 0 ≤ X - 1 := by linarith [Real.one_lt_exp_iff.2 hv]
-  have t1 : X * V u ^ 2 * (X - 1) / (u ^ 2 * E ^ 3) ≤ 256 * Real.exp (-V u) := by
-    have hE3 : X ^ 3 / 64 ≤ E ^ 3 := by
-      have := pow_le_pow_left₀ (by positivity) hE4 3; nlinarith
+  have hq0 : 0 ≤ Real.exp (V u) - 1 := by linarith [Real.one_lt_exp_iff.2 hv]
+  have hvu2 : V u ^ 2 ≤ 4 * u ^ 2 := by
+    have h := mul_le_mul_of_nonneg_right hvu hu0.le
+    rw [div_mul_cancel₀ _ hu0.ne'] at h
+    nlinarith
+  rw [gd3, Real.exp_neg]
+  set X := Real.exp (V u) with hXdef
+  set E := den V u with hEdef
+  have t1 : X * V u ^ 2 * (X - 1) / (u ^ 2 * E ^ 3) ≤ 4 / c ^ 3 * X⁻¹ := by
+    have hE3 : (c * X) ^ 3 ≤ E ^ 3 := pow_le_pow_left₀ (by positivity) hcu 3
     rw [div_le_iff₀ (by positivity)]
-    have hvu2 : V u ^ 2 ≤ 4 * u ^ 2 := by
-      have := mul_le_mul_of_nonneg_right hvu hu.le
-      rw [div_mul_cancel₀ _ hu.ne'] at this
-      nlinarith [hv]
-    calc X * V u ^ 2 * (X - 1) ≤ X * (4 * u ^ 2) * X := by gcongr
-      _ = 256 * Real.exp (-V u) * (u ^ 2 * (X ^ 3 / 64)) := by
-          linear_combination (-4 * u ^ 2 * X ^ 2) * hP
-      _ ≤ 256 * Real.exp (-V u) * (u ^ 2 * E ^ 3) := by gcongr
-  have t2 : 3 * V u / (2 * E ^ 2) ≤ 24 * Real.exp (-V u) := by
-    have hE2 : X ^ 2 / 16 ≤ E ^ 2 := by
-      have := pow_le_pow_left₀ (by positivity) hE4 2; nlinarith
+    calc X * V u ^ 2 * (X - 1) ≤ X * (4 * u ^ 2) * X := by gcongr; linarith
+      _ = 4 / c ^ 3 * X⁻¹ * (u ^ 2 * (c * X) ^ 3) := by field_simp
+      _ ≤ 4 / c ^ 3 * X⁻¹ * (u ^ 2 * E ^ 3) := by gcongr
+  have t2 : 3 * V u / (2 * E ^ 2) ≤ 2 / c ^ 2 * X⁻¹ := by
+    have hE2 : (c * X) ^ 2 ≤ E ^ 2 := pow_le_pow_left₀ (by positivity) hcu 2
     rw [div_le_iff₀ (by positivity)]
-    calc 3 * V u ≤ 3 * X := by gcongr
-      _ = 24 * Real.exp (-V u) * (2 * (X ^ 2 / 16)) := by linear_combination (-3 * X) * hP
-      _ ≤ 24 * Real.exp (-V u) * (2 * E ^ 2) := by gcongr
+    calc 3 * V u ≤ 4 * X := by linarith
+      _ = 2 / c ^ 2 * X⁻¹ * (2 * (c * X) ^ 2) := by field_simp; ring
+      _ ≤ 2 / c ^ 2 * X⁻¹ * (2 * E ^ 2) := by gcongr
   have t1' : 0 ≤ X * V u ^ 2 * (X - 1) / (u ^ 2 * E ^ 3) := by positivity
   have t2' : 0 ≤ 3 * V u / (2 * E ^ 2) := by positivity
-  rw [gd3, abs_le]
+  have hsum : (4 / c ^ 3 + 2 / c ^ 2) * X⁻¹ = 4 / c ^ 3 * X⁻¹ + 2 / c ^ 2 * X⁻¹ := by ring
+  rw [hsum, abs_le]
   constructor <;> linarith
 
-/-- The numerator of `a''` for `u ≥ 1`: `|adNum(u, v, e^v - 1)| ≤ (300 + 100C) u⁴ e^{3v}` when
-`u², u³, u⁴ ≤ C e^v`, as `v ≤ 2u`: each monomial `q^i u^j v^k` has `i ≤ 3`, and its excess over
-`u⁴` is paid by the factors `e^v` missing from `e^{3v}`. -/
-lemma abs_adNum_le_exp {C : ℝ} (hu1 : 1 ≤ u) (h2 : u ^ 2 ≤ C * Real.exp (V u))
-    (h3 : u ^ 3 ≤ C * Real.exp (V u)) (h4 : u ^ 4 ≤ C * Real.exp (V u)) :
-    |adNum u (V u) (Real.exp (V u) - 1)| ≤ (300 + 100 * C) * u ^ 4 * Real.exp (V u) ^ 3 := by
-  have hu : 0 < u := one_pos.trans_le hu1
-  have hv := hV.pos hu
+/-- **Canfield's (3.8) for `a'`**: for `ε0 > 0` there is `K` with `|a'| ≤ K u² e^{-v}` for
+`u ≥ ε0`. In `a' = u/E - (2 + u²) v (e^v - 1)/(4uE²)`, `u/E ≤ u/(c e^v)` and, with
+`e^v - 1 ≤ 2E` and `v/u ≤ 2`, the second term is at most `(2 + u²)/(c e^v)`
+(`exists_mul_exp_le_den`); and `u ≤ u²/ε0`, `1 ≤ u²/ε0²`. -/
+lemma abs_ad1_le_exp_of_le {ε0 : ℝ} (hε : 0 < ε0) :
+    ∃ K, 0 ≤ K ∧ ∀ u, ε0 ≤ u → |ad1 V u| ≤ K * u ^ 2 * Real.exp (-V u) := by
+  obtain ⟨c, hc, hcE⟩ := hV.exists_mul_exp_le_den hε
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  refine ⟨(i + 2 * i ^ 2 + 1) / c, by positivity, fun u hu ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
+  have hE := hV.den_pos hu0
+  have hcu := hcE u hu
+  have hv := hV.pos hu0
+  have h1 := hV.half_le_den hu0
   have hv2 : V u ≤ 2 * u := by
-    have := hV.div_le_two hu; rw [div_le_iff₀ hu] at this; linarith
+    have := hV.div_le_two hu0; rw [div_le_iff₀ hu0] at this; linarith
+  have hX := Real.exp_pos (V u)
+  have hq0 : 0 ≤ Real.exp (V u) - 1 := by linarith [Real.one_lt_exp_iff.2 hv]
+  rw [ad1, Real.exp_neg]
+  set X := Real.exp (V u) with hXdef
+  set E := den V u with hEdef
+  have t1 : u / E ≤ i / c * u ^ 2 * X⁻¹ := by
+    rw [div_le_iff₀ hE]
+    calc u ≤ u * (u * i) := le_mul_of_one_le_right hu0.le hui
+      _ = i / c * u ^ 2 * X⁻¹ * (c * X) := by field_simp
+      _ ≤ i / c * u ^ 2 * X⁻¹ * E := by gcongr
+  have t2 : (2 + u ^ 2) * V u * (X - 1) / (4 * u * E ^ 2) ≤
+      (2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ := by
+    have hq2 : X - 1 ≤ 2 * E := by linarith
+    have hu2 : 2 + u ^ 2 ≤ (2 * i ^ 2 + 1) * u ^ 2 := by
+      have : 1 ≤ (u * i) ^ 2 := one_le_pow₀ hui
+      nlinarith
+    rw [div_le_iff₀ (by positivity)]
+    calc (2 + u ^ 2) * V u * (X - 1) ≤ ((2 * i ^ 2 + 1) * u ^ 2) * (2 * u) * (2 * E) := by
+          gcongr
+      _ = (2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ * (4 * u * E) * (c * X) := by field_simp; ring
+      _ ≤ (2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ * (4 * u * E) * E := by gcongr
+      _ = (2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ * (4 * u * E ^ 2) := by ring
+  have t1' : 0 ≤ u / E := by positivity
+  have t2' : 0 ≤ (2 + u ^ 2) * V u * (X - 1) / (4 * u * E ^ 2) := by positivity
+  have hsum : (i + 2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ =
+      i / c * u ^ 2 * X⁻¹ + (2 * i ^ 2 + 1) / c * u ^ 2 * X⁻¹ := by ring
+  rw [hsum, abs_le]
+  constructor <;> linarith
+
+/-- The numerator of `a''` for `u ≥ ε0 > 0`: with `i = 1/ε0`,
+`|adNum(u, v, e^v - 1)| ≤ (300 + 100C)(1 + i)² u⁴ e^{3v}` when `u², u³, u⁴ ≤ C e^v`, as
+`v ≤ 2u`: each monomial `q^k u^j v^l` has `k ≤ 3`, its excess over `u⁴` is paid by the factors
+`e^v` missing from `e^{3v}`, and its lack by `1 ≤ ui`. -/
+lemma abs_adNum_le_exp {ε0 C : ℝ} (hε : 0 < ε0) (hu : ε0 ≤ u) (h2 : u ^ 2 ≤ C * Real.exp (V u))
+    (h3 : u ^ 3 ≤ C * Real.exp (V u)) (h4 : u ^ 4 ≤ C * Real.exp (V u)) :
+    |adNum u (V u) (Real.exp (V u) - 1)| ≤
+      (300 + 100 * C) * (1 + 1 / ε0) ^ 2 * u ^ 4 * Real.exp (V u) ^ 3 := by
+  have hu0 : 0 < u := hε.trans_le hu
+  have hv := hV.pos hu0
+  have hv2 : V u ≤ 2 * u := by
+    have := hV.div_le_two hu0; rw [div_le_iff₀ hu0] at this; linarith
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
   set X := Real.exp (V u) with hXdef
   set q := X - 1 with hqdef
   set v := V u
@@ -399,84 +460,88 @@ lemma abs_adNum_le_exp {C : ℝ} (hu1 : 1 ≤ u) (h2 : u ^ 2 ≤ C * Real.exp (V
   have hq2 : q ^ 2 ≤ X ^ 2 := pow_le_pow_left₀ hq0 hqX 2
   have hq3 : q ^ 3 ≤ X ^ 3 := pow_le_pow_left₀ hq0 hqX 3
   have hvv : v ^ 2 ≤ 4 * u ^ 2 := by nlinarith
-  have hu24 : u ^ 2 ≤ u ^ 4 := pow_le_pow_right₀ hu1 (by norm_num)
-  have hu34 : u ^ 3 ≤ u ^ 4 := pow_le_pow_right₀ hu1 (by norm_num)
   have hX23 : X ^ 2 ≤ X ^ 3 := pow_le_pow_right₀ hX1 (by norm_num)
   have hX13 : X ≤ X ^ 3 := by
     calc X = X ^ 1 := (pow_one X).symm
       _ ≤ X ^ 3 := pow_le_pow_right₀ hX1 (by norm_num)
-  have hu4 : 0 ≤ u ^ 4 := by positivity
-  have hP : 0 ≤ u ^ 4 * X ^ 3 := by positivity
-  have hCP : 0 ≤ C * (u ^ 4 * X ^ 3) := by positivity
-  have m1 : q ^ 3 * u ^ 2 * v ^ 2 ≤ 4 * (u ^ 4 * X ^ 3) := by
+  -- the powers of `u` below `u⁴`, by `1 ≤ ui`
+  have hu1i : u ≤ i * u ^ 2 := by nlinarith
+  have hu3i : u ^ 3 ≤ i * u ^ 4 := by nlinarith [pow_pos hu0 3]
+  have hu2i : u ^ 2 ≤ i ^ 2 * u ^ 4 := by
+    have : 1 ≤ (u * i) ^ 2 := one_le_pow₀ hui
+    nlinarith [pow_pos hu0 2]
+  set a := u ^ 4 * X ^ 3 with ha
+  have ha0 : 0 ≤ a := by positivity
+  have m1 : q ^ 3 * u ^ 2 * v ^ 2 ≤ 4 * a := by
     calc q ^ 3 * u ^ 2 * v ^ 2 ≤ X ^ 3 * u ^ 2 * (4 * u ^ 2) := by gcongr
-      _ = 4 * (u ^ 4 * X ^ 3) := by ring
-  have m2 : q ^ 3 * u ^ 2 * v ≤ 2 * (u ^ 4 * X ^ 3) := by
+      _ = 4 * a := by ring
+  have m2 : q ^ 3 * u ^ 2 * v ≤ 2 * (i * a) := by
     calc q ^ 3 * u ^ 2 * v ≤ X ^ 3 * u ^ 2 * (2 * u) := by gcongr
       _ = 2 * (u ^ 3 * X ^ 3) := by ring
-      _ ≤ 2 * (u ^ 4 * X ^ 3) := by gcongr
-  have m3 : q ^ 3 * u ^ 2 ≤ u ^ 4 * X ^ 3 := by
-    calc q ^ 3 * u ^ 2 ≤ X ^ 3 * u ^ 4 := by gcongr
-      _ = u ^ 4 * X ^ 3 := by ring
-  have m4 : q ^ 3 * v ^ 2 ≤ 4 * (u ^ 4 * X ^ 3) := by
-    calc q ^ 3 * v ^ 2 ≤ X ^ 3 * (4 * u ^ 4) := by gcongr; linarith
-      _ = 4 * (u ^ 4 * X ^ 3) := by ring
-  have m5 : q ^ 2 * u ^ 4 * v ^ 2 ≤ 4 * (C * (u ^ 4 * X ^ 3)) := by
+      _ ≤ 2 * (i * u ^ 4 * X ^ 3) := by gcongr
+      _ = 2 * (i * a) := by ring
+  have m3 : q ^ 3 * u ^ 2 ≤ i ^ 2 * a := by
+    calc q ^ 3 * u ^ 2 ≤ X ^ 3 * (i ^ 2 * u ^ 4) := by gcongr
+      _ = i ^ 2 * a := by ring
+  have m4 : q ^ 3 * v ^ 2 ≤ 4 * (i ^ 2 * a) := by
+    calc q ^ 3 * v ^ 2 ≤ X ^ 3 * (4 * (i ^ 2 * u ^ 4)) := by gcongr; linarith
+      _ = 4 * (i ^ 2 * a) := by ring
+  have m5 : q ^ 2 * u ^ 4 * v ^ 2 ≤ 4 * (C * a) := by
     calc q ^ 2 * u ^ 4 * v ^ 2 ≤ X ^ 2 * u ^ 4 * (4 * u ^ 2) := by gcongr
       _ ≤ X ^ 2 * u ^ 4 * (4 * (C * X)) := by gcongr
-      _ = 4 * (C * (u ^ 4 * X ^ 3)) := by ring
-  have m6 : q ^ 2 * u ^ 4 * v ≤ 2 * (C * (u ^ 4 * X ^ 3)) := by
-    calc q ^ 2 * u ^ 4 * v ≤ X ^ 2 * u ^ 4 * (2 * u ^ 2) := by
-          gcongr; nlinarith
-      _ ≤ X ^ 2 * u ^ 4 * (2 * (C * X)) := by gcongr
-      _ = 2 * (C * (u ^ 4 * X ^ 3)) := by ring
-  have m7 : q ^ 2 * u ^ 4 ≤ u ^ 4 * X ^ 3 := by
+      _ = 4 * (C * a) := by ring
+  have m6 : q ^ 2 * u ^ 4 * v ≤ 2 * (C * (i * a)) := by
+    calc q ^ 2 * u ^ 4 * v ≤ X ^ 2 * u ^ 4 * (2 * (i * u ^ 2)) := by gcongr; linarith
+      _ ≤ X ^ 2 * u ^ 4 * (2 * (i * (C * X))) := by gcongr
+      _ = 2 * (C * (i * a)) := by ring
+  have m7 : q ^ 2 * u ^ 4 ≤ a := by
     calc q ^ 2 * u ^ 4 ≤ X ^ 3 * u ^ 4 := by gcongr; exact hq2.trans hX23
-      _ = u ^ 4 * X ^ 3 := by ring
-  have m8 : q ^ 2 * u ^ 2 * v ^ 2 ≤ 4 * (u ^ 4 * X ^ 3) := by
+      _ = a := by ring
+  have m8 : q ^ 2 * u ^ 2 * v ^ 2 ≤ 4 * a := by
     calc q ^ 2 * u ^ 2 * v ^ 2 ≤ X ^ 3 * u ^ 2 * (4 * u ^ 2) := by
           gcongr; exact hq2.trans hX23
-      _ = 4 * (u ^ 4 * X ^ 3) := by ring
-  have m9 : q ^ 2 * u ^ 2 * v ≤ 2 * (u ^ 4 * X ^ 3) := by
+      _ = 4 * a := by ring
+  have m9 : q ^ 2 * u ^ 2 * v ≤ 2 * (i * a) := by
     calc q ^ 2 * u ^ 2 * v ≤ X ^ 3 * u ^ 2 * (2 * u) := by gcongr; exact hq2.trans hX23
       _ = 2 * (u ^ 3 * X ^ 3) := by ring
-      _ ≤ 2 * (u ^ 4 * X ^ 3) := by gcongr
-  have m10 : q ^ 2 * v ^ 2 ≤ 4 * (u ^ 4 * X ^ 3) := by
-    calc q ^ 2 * v ^ 2 ≤ X ^ 3 * (4 * u ^ 4) := by
+      _ ≤ 2 * (i * u ^ 4 * X ^ 3) := by gcongr
+      _ = 2 * (i * a) := by ring
+  have m10 : q ^ 2 * v ^ 2 ≤ 4 * (i ^ 2 * a) := by
+    calc q ^ 2 * v ^ 2 ≤ X ^ 3 * (4 * (i ^ 2 * u ^ 4)) := by
           gcongr
           · exact hq2.trans hX23
           · linarith
-      _ = 4 * (u ^ 4 * X ^ 3) := by ring
-  have m11 : q * u ^ 6 * v ≤ 2 * (C * (u ^ 4 * X ^ 3)) := by
+      _ = 4 * (i ^ 2 * a) := by ring
+  have m11 : q * u ^ 6 * v ≤ 2 * (C * a) := by
     calc q * u ^ 6 * v ≤ X * u ^ 6 * (2 * u) := by gcongr
       _ = 2 * (u ^ 4 * (u ^ 3 * X)) := by ring
       _ ≤ 2 * (u ^ 4 * (C * X * X)) := by gcongr
-      _ ≤ 2 * (C * (u ^ 4 * X ^ 3)) := by
+      _ ≤ 2 * (C * a) := by
           have : C * X * X ≤ C * X ^ 3 := by nlinarith
-          nlinarith
-  have m12 : q * u ^ 6 ≤ C * (u ^ 4 * X ^ 3) := by
+          rw [ha]; nlinarith
+  have m12 : q * u ^ 6 ≤ C * a := by
     calc q * u ^ 6 ≤ X * (u ^ 4 * u ^ 2) := by rw [← pow_add]; gcongr
       _ ≤ X * (u ^ 4 * (C * X)) := by gcongr
       _ = C * (u ^ 4 * X ^ 2) := by ring
-      _ ≤ C * (u ^ 4 * X ^ 3) := by gcongr
-  have m13 : q * u ^ 4 * v ^ 2 ≤ 4 * (C * (u ^ 4 * X ^ 3)) := by
+      _ ≤ C * a := by rw [ha]; gcongr
+  have m13 : q * u ^ 4 * v ^ 2 ≤ 4 * (C * a) := by
     calc q * u ^ 4 * v ^ 2 ≤ X * u ^ 4 * (4 * u ^ 2) := by gcongr
       _ ≤ X * u ^ 4 * (4 * (C * X)) := by gcongr
       _ = 4 * (C * (u ^ 4 * X ^ 2)) := by ring
-      _ ≤ 4 * (C * (u ^ 4 * X ^ 3)) := by gcongr
-  have m14 : q * u ^ 4 * v ≤ 2 * (C * (u ^ 4 * X ^ 3)) := by
-    calc q * u ^ 4 * v ≤ X * u ^ 4 * (2 * u ^ 2) := by gcongr; nlinarith
-      _ ≤ X * u ^ 4 * (2 * (C * X)) := by gcongr
-      _ = 2 * (C * (u ^ 4 * X ^ 2)) := by ring
-      _ ≤ 2 * (C * (u ^ 4 * X ^ 3)) := by gcongr
-  have m15 : q * u ^ 2 * v ^ 2 ≤ 4 * (u ^ 4 * X ^ 3) := by
+      _ ≤ 4 * (C * a) := by rw [ha]; gcongr
+  have m14 : q * u ^ 4 * v ≤ 2 * (C * (i * a)) := by
+    calc q * u ^ 4 * v ≤ X * u ^ 4 * (2 * (i * u ^ 2)) := by gcongr; linarith
+      _ ≤ X * u ^ 4 * (2 * (i * (C * X))) := by gcongr
+      _ = 2 * (C * (i * (u ^ 4 * X ^ 2))) := by ring
+      _ ≤ 2 * (C * (i * a)) := by rw [ha]; gcongr
+  have m15 : q * u ^ 2 * v ^ 2 ≤ 4 * a := by
     calc q * u ^ 2 * v ^ 2 ≤ X ^ 3 * u ^ 2 * (4 * u ^ 2) := by gcongr; exact hqX.trans hX13
-      _ = 4 * (u ^ 4 * X ^ 3) := by ring
-  have m16 : u ^ 8 ≤ C * (u ^ 4 * X ^ 3) := by
+      _ = 4 * a := by ring
+  have m16 : u ^ 8 ≤ C * a := by
     calc u ^ 8 = u ^ 4 * u ^ 4 := by ring
       _ ≤ u ^ 4 * (C * X) := by gcongr
       _ ≤ u ^ 4 * (C * X ^ 3) := by gcongr
-      _ = C * (u ^ 4 * X ^ 3) := by ring
+      _ = C * a := by ring
   have n1 : 0 ≤ q ^ 3 * u ^ 2 * v ^ 2 := by positivity
   have n2 : 0 ≤ q ^ 3 * u ^ 2 * v := by positivity
   have n3 : 0 ≤ q ^ 3 * u ^ 2 := by positivity
@@ -493,52 +558,56 @@ lemma abs_adNum_le_exp {C : ℝ} (hu1 : 1 ≤ u) (h2 : u ^ 2 ≤ C * Real.exp (V
   have n14 : 0 ≤ q * u ^ 4 * v := by positivity
   have n15 : 0 ≤ q * u ^ 2 * v ^ 2 := by positivity
   have n16 : 0 ≤ u ^ 8 := by positivity
-  have hfin : (300 + 100 * C) * u ^ 4 * X ^ 3 =
-      300 * (u ^ 4 * X ^ 3) + 100 * (C * (u ^ 4 * X ^ 3)) := by ring
+  have p1 : 0 ≤ i * a := by positivity
+  have p2 : 0 ≤ i ^ 2 * a := by positivity
+  have p3 : 0 ≤ C * a := by positivity
+  have p4 : 0 ≤ C * (i * a) := by positivity
+  have p5 : 0 ≤ C * (i ^ 2 * a) := by positivity
+  have hfin : (300 + 100 * C) * (1 + i) ^ 2 * u ^ 4 * X ^ 3 =
+      300 * a + 600 * (i * a) + 300 * (i ^ 2 * a) + 100 * (C * a) + 200 * (C * (i * a)) +
+        100 * (C * (i ^ 2 * a)) := by rw [ha]; ring
   rw [hfin, adNum, abs_le]
   constructor <;> linarith
 
-/-- **Canfield's (3.8) for `a''`**: there is `K` with `|a''| ≤ K u² e^{-v}` for `u ≥ 1`: with
-`E ≥ e^v/4`, `|a''| = |adNum|/(16u²E⁴) ≤ 16 (300 + 100C) u² e^{-v}` (`abs_adNum_le_exp`). -/
-theorem abs_ad2_le_exp : ∃ K : ℝ, 0 ≤ K ∧ ∀ u, 1 ≤ u →
+/-- **Canfield's (3.8) for `a''`**: for `ε0 > 0` there is `K` with `|a''| ≤ K u² e^{-v}` for
+`u ≥ ε0`: `|a''| = |adNum|/(16u²E⁴)`, with `E ≥ c e^v` (`exists_mul_exp_le_den`) and
+`abs_adNum_le_exp`. -/
+theorem abs_ad2_le_exp {ε0 : ℝ} (hε : 0 < ε0) : ∃ K : ℝ, 0 ≤ K ∧ ∀ u, ε0 ≤ u →
     |ad2 V u| ≤ K * u ^ 2 * Real.exp (-V u) := by
+  obtain ⟨c, hc, hcE⟩ := hV.exists_mul_exp_le_den hε
   obtain ⟨C2, hC2⟩ := hV.pow_mul_exp_neg_le 2
   obtain ⟨C3, hC3⟩ := hV.pow_mul_exp_neg_le 3
   obtain ⟨C4, hC4⟩ := hV.pow_mul_exp_neg_le 4
   set C := max (max C2 C3) (max C4 0) with hCdef
   have hC0 : 0 ≤ C := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨16 * (300 + 100 * C), by positivity, fun u hu1 ↦ ?_⟩
-  have hu : 0 < u := one_pos.trans_le hu1
+  set L := (300 + 100 * C) * (1 + 1 / ε0) ^ 2
+  have hL : 0 ≤ L := by positivity
+  refine ⟨L / c ^ 4, by positivity, fun u hu ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
   have hX := Real.exp_pos (V u)
   have hP : Real.exp (-V u) * Real.exp (V u) = 1 := by rw [← Real.exp_add]; simp
   have hk : ∀ k Ck, (∀ u, 0 < u → u ^ k * Real.exp (-V u) ≤ Ck) → Ck ≤ C →
       u ^ k ≤ C * Real.exp (V u) := fun k Ck h hCk ↦ by
-    have := h u hu
+    have := h u hu0
     calc u ^ k = u ^ k * Real.exp (-V u) * Real.exp (V u) := by rw [mul_assoc, hP, mul_one]
       _ ≤ C * Real.exp (V u) := by gcongr; exact this.trans hCk
   have h2 := hk 2 C2 hC2 ((le_max_left _ _).trans (le_max_left _ _))
   have h3 := hk 3 C3 hC3 ((le_max_right _ _).trans (le_max_left _ _))
   have h4 := hk 4 C4 hC4 ((le_max_left _ _).trans (le_max_right _ _))
-  have hN := hV.abs_adNum_le_exp hu1 h2 h3 h4
-  have hE := hV.den_pos hu
-  have hE4 := hV.exp_div_four_le_den hu1
-  have hE44 : Real.exp (V u) ^ 4 / 256 ≤ den V u ^ 4 := by
-    have := pow_le_pow_left₀ (by positivity) hE4 4; nlinarith
+  have hN := hV.abs_adNum_le_exp hε hu h2 h3 h4
+  have hE := hV.den_pos hu0
+  have hE4 : (c * Real.exp (V u)) ^ 4 ≤ den V u ^ 4 := pow_le_pow_left₀ (by positivity) (hcE u hu) 4
   rw [ad2, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 16 * u ^ 2 * den V u ^ 4),
-    div_le_iff₀ (by positivity)]
-  calc |adNum u (V u) (Real.exp (V u) - 1)| ≤ (300 + 100 * C) * u ^ 4 * Real.exp (V u) ^ 3 := hN
-    _ = 16 * (300 + 100 * C) * u ^ 2 * Real.exp (-V u) *
-          (16 * u ^ 2 * (Real.exp (V u) ^ 4 / 256)) := by
-        linear_combination (-(300 + 100 * C) * u ^ 4 * Real.exp (V u) ^ 3) * hP
-    _ ≤ 16 * (300 + 100 * C) * u ^ 2 * Real.exp (-V u) * (16 * u ^ 2 * den V u ^ 4) := by
-        gcongr
+    div_le_iff₀ (by positivity), Real.exp_neg]
+  calc |adNum u (V u) (Real.exp (V u) - 1)| ≤ L * u ^ 4 * Real.exp (V u) ^ 3 := hN
+    _ ≤ 16 * (L * u ^ 4 * Real.exp (V u) ^ 3) := by
+        have : 0 ≤ L * u ^ 4 * Real.exp (V u) ^ 3 := by positivity
+        linarith
+    _ = L / c ^ 4 * u ^ 2 * (Real.exp (V u))⁻¹ * (16 * u ^ 2 * (c * Real.exp (V u)) ^ 4) := by
+        field_simp
+    _ ≤ L / c ^ 4 * u ^ 2 * (Real.exp (V u))⁻¹ * (16 * u ^ 2 * den V u ^ 4) := by gcongr
 
 /-! ### `e^{-v}` along the intervals of Taylor's formula -/
-
-/-- `e^{-v(t)} ≤ e^{-v(u)}` for `0 < u ≤ t`, as `v` increases. -/
-lemma exp_neg_le_of_le {t : ℝ} (hu : 0 < u) (hut : u ≤ t) :
-    Real.exp (-V t) ≤ Real.exp (-V u) :=
-  Real.exp_le_exp.2 (neg_le_neg (hV.strictMonoOn.monotoneOn hu (hu.trans_le hut) hut))
 
 /-- `e^{-v(t)} ≤ e^{4(u - t)} e^{-v(u)}` for `0 < t ≤ u`: `v' ≤ 2v/u ≤ 4`, so that
 `v(u) - v(t) ≤ 4(u - t)`. -/
@@ -564,11 +633,12 @@ lemma exp_neg_le_of_ge {t : ℝ} (ht : 0 < t) (htu : t ≤ u) :
 /-! ### Comment 13: small `u` -/
 
 /-- **Canfield's Comment 13** (Step 13): with the bounds (3.6), `g'' = -2/u + O(u)`,
-`g''' = 2/u² + O(1)`, `a' = O(u³)`, `a'' = O(u²)`, there is `K` such that for `0 < u ≤ 2` and
-`0 < s ≤ u/100`, `|log T1 - (-v + s A1)| ≤ K u² s²` and `|log T2 - (-g' + s A2)| ≤ K s²/u²`:
-Canfield's `T1 = e^{-v}(1 + A1/√m + O(u²/m))` and `T2 = e^{-g'}(1 + A2/√m + O(u^{-2}/m))`, with
-`s = 1/√m`. -/
-theorem comment13 : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 0 < u → u ≤ 2 → 0 < s → s ≤ u / 100 →
+`g''' = 2/u² + O(1)`, `a' = O(u³)`, `a'' = O(u²)`, there is `K`, depending on `ε0`, such that for
+`0 < u ≤ ε0`, `0 < s ≤ u/100` and `us ≤ 1/2`, `|log T1 - (-v + s A1)| ≤ K u² s²` and
+`|log T2 - (-g' + s A2)| ≤ K s²/u²`: Canfield's `T1 = e^{-v}(1 + A1/√m + O(u²/m))` and
+`T2 = e^{-g'}(1 + A2/√m + O(u^{-2}/m))`, uniformly for `u ≤ ε0`, with `s = 1/√m`. -/
+theorem comment13 (ε0 : ℝ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 0 < u → u ≤ ε0 → 0 < s →
+    s ≤ u / 100 → u * s ≤ 1 / 2 →
     |L1 V u s - (-V u + s * A1 V u)| ≤ K * u ^ 2 * s ^ 2 ∧
       |L2 V u s - (-gd1 V u + s * A2 V u)| ≤ K / u ^ 2 * s ^ 2 := by
   obtain ⟨Ka, hKa0, hKa⟩ := hV.abs_ad_le_small
@@ -586,9 +656,12 @@ theorem comment13 : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 0 < u → u ≤ 2 �
       rwa [sub_add_cancel] at this
     rw [abs_of_pos (by positivity : (0 : ℝ) < 2 / w ^ 2)] at this
     linarith
-  refine ⟨713554 + 80 * Ka, by positivity, fun u s hu hu2 hs hsu ↦ ⟨?_, ?_⟩⟩
-  · have hx : u * s ≤ 1 / 2 := by nlinarith
-    have ha2 : ∀ t ∈ Icc u (2 * u), |ad2 V t| ≤ 4 * Ka * u ^ 2 := fun t ht ↦ by
+  -- `u² ≤ B` for `u ≤ ε0`
+  set B := ε0 ^ 2 + 1 with hB
+  have hB1 : 1 ≤ B := by rw [hB]; nlinarith [sq_nonneg ε0]
+  refine ⟨10 + 1356 * B + (5 * Ka + 44556) * B ^ 2, by positivity,
+    fun u s hu hue hs hsu hx ↦ ⟨?_, ?_⟩⟩
+  · have ha2 : ∀ t ∈ Icc u (2 * u), |ad2 V t| ≤ 4 * Ka * u ^ 2 := fun t ht ↦ by
       have ht0 : 0 < t := hu.trans_le ht.1
       refine (hKa t ht0).2.trans ?_
       have : t ^ 2 ≤ (2 * u) ^ 2 := pow_le_pow_left₀ ht0.le ht.2 2
@@ -613,11 +686,13 @@ theorem comment13 : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 0 < u → u ≤ 2 �
         2 * u ^ 2 + (5 * Ka + 44556) * u ^ 6 + 164 * u ^ 4 := by
       field_simp; ring
     rw [e]
-    have hu2' : u ^ 2 ≤ 4 := by nlinarith
-    have h4 : u ^ 4 ≤ 4 * u ^ 2 := by
+    have hu2' : u ^ 2 ≤ B := by rw [hB]; nlinarith
+    have h4 : u ^ 4 ≤ B * u ^ 2 := by
       have := mul_le_mul_of_nonneg_left hu2' (sq_nonneg u); nlinarith
-    have h6 : u ^ 6 ≤ 16 * u ^ 2 := by
-      have := mul_le_mul_of_nonneg_left h4 (sq_nonneg u); nlinarith
+    have h6 : u ^ 6 ≤ B ^ 2 * u ^ 2 := by
+      have := mul_le_mul_of_nonneg_left h4 (sq_nonneg u)
+      have := mul_le_mul_of_nonneg_right hu2' (by positivity : (0 : ℝ) ≤ B * u ^ 2)
+      nlinarith
     have hKa' : 0 ≤ 5 * Ka + 44556 := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h6 hKa', pow_pos hu 2]
   · have hsu2 : 2 * s ≤ u := by linarith
@@ -636,111 +711,127 @@ theorem comment13 : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 0 < u → u ≤ 2 �
         gcongr
         exact ht.2)
     refine h.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg s))
-    have h4 : u ^ 4 ≤ 16 := by
-      have := pow_le_pow_left₀ hu.le hu2 4; norm_num at this; linarith
-    have hu2' : u ^ 2 ≤ 4 := by nlinarith
+    have hu2' : u ^ 2 ≤ B := by rw [hB]; nlinarith
+    have h4 : u ^ 4 ≤ B ^ 2 := by
+      have := pow_le_pow_left₀ (sq_nonneg u) hu2' 2; rwa [← pow_mul] at this
     have e : 8 / u ^ 2 + 1356 + Ka * u ^ 2 = (8 + 1356 * u ^ 2 + Ka * u ^ 4) / u ^ 2 := by
       field_simp
     rw [e, div_le_div_iff_of_pos_right (by positivity)]
-    nlinarith [pow_pos hu 2]
+    nlinarith [mul_le_mul_of_nonneg_left h4 hKa0, pow_pos hu 2]
 
 /-! ### Comment 17: large `u` -/
 
 /-- **Canfield's Comment 17** (Step 17): with the bounds (3.8), `g'', g''' = O(e^{-v})`,
-`a', a'' = O(u² e^{-v})`, there is `K` such that for `u ≥ 2`, `0 < s ≤ u/100` and
-`s (1 + u)⁶ ≤ 1/100`, `|log T1 - (-v + s A1)| ≤ K u⁴ s²` and
+`a', a'' = O(u² e^{-v})` for `u ≥ ε0`, there is `K`, depending on `ε0`, such that for `u ≥ ε0`,
+`0 < s ≤ u/100` and `s (1 + u)⁶ ≤ 1/100`, `|log T1 - (-v + s A1)| ≤ K u⁴ s²` and
 `|log T2 - (-g' + s A2)| ≤ K u² e^{-v} s²`: Canfield's `T1 = e^{-v}(1 + A1/√m + O(u⁴/m))` and
-`T2 = e^{-g'}(1 + A2/√m + O(u² e^{-v}/m))`. Along the intervals of Taylor's formula,
-`e^{-v(t)} ≤ e^{-v(u)}` for `t ≥ u` and `e^{-v(t)} ≤ 3 e^{-v(u)}` for `u - s ≤ t ≤ u` (Canfield:
-"`v(ξ) = v(u) + o(1)`"). -/
-theorem comment17 : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, 2 ≤ u → 0 < s → s ≤ u / 100 →
-    s * (1 + u) ^ 6 ≤ 1 / 100 →
+`T2 = e^{-g'}(1 + A2/√m + O(u² e^{-v}/m))`, uniformly for `u ≥ ε0`. Along the intervals of
+Taylor's formula, `e^{-v(t)} ≤ e^{-v(u)}` for `t ≥ u` and `e^{-v(t)} ≤ 3 e^{-v(u)}` for
+`u - s ≤ t ≤ u` (Canfield: "`v(ξ) = v(u) + o(1)`"), where `t ≥ u/2 ≥ ε0/2`, so that (3.8) for
+`u ≥ ε0/2` applies there. -/
+theorem comment17 {ε0 : ℝ} (hε : 0 < ε0) : ∃ K : ℝ, 0 ≤ K ∧ ∀ u s : ℝ, ε0 ≤ u → 0 < s →
+    s ≤ u / 100 → s * (1 + u) ^ 6 ≤ 1 / 100 →
     |L1 V u s - (-V u + s * A1 V u)| ≤ K * u ^ 4 * s ^ 2 ∧
       |L2 V u s - (-gd1 V u + s * A2 V u)| ≤ K * u ^ 2 * Real.exp (-V u) * s ^ 2 := by
-  obtain ⟨Kb, hKb0, hKb⟩ := hV.abs_ad2_le_exp
+  obtain ⟨Kg2, hKg20, hKg2⟩ := hV.abs_gd2_le_exp hε
+  obtain ⟨Kg3, hKg30, hKg3⟩ := hV.abs_gd3_le_exp hε
+  obtain ⟨Ka1, hKa10, hKa1⟩ := hV.abs_ad1_le_exp_of_le hε
+  obtain ⟨Kb, hKb0, hKb⟩ := hV.abs_ad2_le_exp hε
+  obtain ⟨Kg3', hKg30', hKg3'⟩ := hV.abs_gd3_le_exp (half_pos hε)
+  obtain ⟨Kb', hKb0', hKb'⟩ := hV.abs_ad2_le_exp (half_pos hε)
   obtain ⟨C1', hC1⟩ := hV.pow_mul_exp_neg_le 1
   obtain ⟨C2', hC2⟩ := hV.pow_mul_exp_neg_le 2
   set C1 := max C1' 0
   set C2 := max C2' 0
   have hC10 : 0 ≤ C1 := le_max_right _ _
   have hC20 : 0 ≤ C2 := le_max_right _ _
-  set K1 := 413 + 402 * C1 + (4 * Kb + 8960) * C2
-  set K2 := 210 + 3 * Kb
-  refine ⟨K1 + K2, by positivity, fun u s hu2 hs hsu hs6 ↦ ⟨?_, ?_⟩⟩
-  · have hu : 0 < u := by linarith
-    have hu1 : 1 ≤ u := by linarith
-    have hup : u ≤ (1 + u) ^ 6 := (le_add_of_nonneg_left zero_le_one).trans
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  set K1 := 2 * i ^ 2 + 2 + (Ka1 + 49 * Kg2) * C1 + (4 * Kb + 32 * Kg3) * C2
+  set K2 := 3 * Kg3' * i ^ 2 + 3 * Kb'
+  have hK1 : 0 ≤ K1 := by positivity
+  have hK2 : 0 ≤ K2 := by positivity
+  refine ⟨K1 + K2, by positivity, fun u s hu hs hsu hs6 ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
+  have hui2 : 1 ≤ i ^ 2 * u ^ 2 := by
+    have : 1 ≤ (u * i) ^ 2 := one_le_pow₀ hui
+    nlinarith
+  set e := Real.exp (-V u) with he
+  have he0 : 0 < e := Real.exp_pos _
+  constructor
+  · have hup : u ≤ (1 + u) ^ 6 := (le_add_of_nonneg_left zero_le_one).trans
       ((pow_one (1 + u)).symm.le.trans (pow_le_pow_right₀ (by linarith) (by norm_num)))
     have hx : u * s ≤ 1 / 2 := by nlinarith
-    set e := Real.exp (-V u) with he
-    have he0 : 0 < e := Real.exp_pos _
     have ha2 : ∀ t ∈ Icc u (2 * u), |ad2 V t| ≤ 4 * Kb * u ^ 2 * e := fun t ht ↦ by
-      have ht1 : 1 ≤ t := hu1.trans ht.1
-      refine (hKb t ht1).trans ?_
-      have h1 : t ^ 2 ≤ (2 * u) ^ 2 := pow_le_pow_left₀ (by linarith) ht.2 2
-      have h2 := hV.exp_neg_le_of_le hu ht.1
+      refine (hKb t (hu.trans ht.1)).trans ?_
+      have h1 : t ^ 2 ≤ (2 * u) ^ 2 := pow_le_pow_left₀ (by linarith [ht.1]) ht.2 2
+      have h2 := hV.exp_neg_le_of_le hu0 ht.1
       calc Kb * t ^ 2 * Real.exp (-V t) ≤ Kb * (2 * u) ^ 2 * e := by gcongr
         _ = 4 * Kb * u ^ 2 * e := by ring
-    have hM3 : ∀ ρ ∈ Icc (1 / 2 : ℝ) 1, |Phi3 V u ρ| ≤ (8960 * u ^ 3 + 384 * u ^ 2) * e :=
+    have hM3 : ∀ ρ ∈ Icc (1 / 2 : ℝ) 1, |Phi3 V u ρ| ≤ (32 * Kg3 * u ^ 3 + 48 * Kg2 * u ^ 2) * e :=
       fun ρ hρ ↦ by
         have hρ0 : 0 < ρ := by linarith [hρ.1]
         have hw : u ≤ u / ρ := by rw [le_div_iff₀ hρ0]; nlinarith [hρ.2]
-        have hw1 : 1 ≤ u / ρ := hu1.trans hw
-        have h := abs_Phi3_le_of_bounds (B2 := 8 * e) (B3 := 280 * e) hu hρ.1
-          ((hV.abs_gd2_le_exp hw1).trans (by gcongr; exact hV.exp_neg_le_of_le hu hw))
-          ((hV.abs_gd3_le_exp hw1).trans (by gcongr; exact hV.exp_neg_le_of_le hu hw))
+        have hwe : ε0 ≤ u / ρ := hu.trans hw
+        have hev := hV.exp_neg_le_of_le hu0 hw
+        have h := abs_Phi3_le_of_bounds (B2 := Kg2 * e) (B3 := Kg3 * e) hu0 hρ.1
+          ((hKg2 _ hwe).trans (by gcongr)) ((hKg3 _ hwe).trans (by gcongr))
         refine h.trans_eq ?_
-        rw [he]; ring
-    have h := hV.abs_L1_sub_le hu hs hx ((hV.abs_ad1_le_exp hu1).trans_eq rfl) ha2 hM3
-      (hV.abs_gd2_le_exp hu1)
+        ring
+    have h := hV.abs_L1_sub_le hu0 hs hx (hKa1 u hu) ha2 hM3 (hKg2 u hu)
     refine h.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg s))
     have k1 : u * e ≤ C1 := by
-      have := hC1 u hu; rw [pow_one] at this; exact this.trans (le_max_left _ _)
-    have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu).trans (le_max_left _ _)
-    have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
-    have hu24 : u ^ 2 ≤ u ^ 4 := pow_le_pow_right₀ hu1 (by norm_num)
-    have hu34 : u ^ 3 ≤ u ^ 4 := pow_le_pow_right₀ hu1 (by norm_num)
-    have hu4 : 0 ≤ u ^ 4 := by positivity
-    have e1 : 2 * u ^ 2 + 10 * (1 + u ^ 2) * e * u ^ 3 + 4 * Kb * u ^ 2 * e * u ^ 4 +
-        ((8960 * u ^ 3 + 384 * u ^ 2) * e + 2 * u + u ^ 2 * (8 * e)) * u ^ 3 =
-        2 * u ^ 2 + 2 * u ^ 4 + 10 * (u ^ 3 * e) + 402 * (u ^ 4 * (u * e)) +
-          (4 * Kb + 8960) * (u ^ 4 * (u ^ 2 * e)) := by ring
+      have := hC1 u hu0; rw [pow_one] at this; exact this.trans (le_max_left _ _)
+    have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu0).trans (le_max_left _ _)
+    have e1 : 2 * u ^ 2 + Ka1 * u ^ 2 * e * u ^ 3 + 4 * Kb * u ^ 2 * e * u ^ 4 +
+        ((32 * Kg3 * u ^ 3 + 48 * Kg2 * u ^ 2) * e + 2 * u + u ^ 2 * (Kg2 * e)) * u ^ 3 =
+        2 * u ^ 2 + 2 * u ^ 4 + (Ka1 + 49 * Kg2) * (u ^ 4 * (u * e)) +
+          (4 * Kb + 32 * Kg3) * (u ^ 4 * (u ^ 2 * e)) := by ring
     rw [e1]
-    have t1 : u ^ 3 * e ≤ u ^ 4 := by nlinarith [pow_pos hu 3]
-    have t2 : u ^ 4 * (u * e) ≤ C1 * u ^ 4 := by nlinarith
-    have t3 : u ^ 4 * (u ^ 2 * e) ≤ C2 * u ^ 4 := by nlinarith
-    have t4 : 0 ≤ 4 * Kb + 8960 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left t3 t4]
-  · have hu : 0 < u := by linarith
-    have hu1 : 1 ≤ u := by linarith
-    have hs1 : s ≤ 1 / 100 := by
+    have hu4 : 0 ≤ u ^ 4 := by positivity
+    have t0 : u ^ 2 ≤ i ^ 2 * u ^ 4 := by nlinarith [pow_pos hu0 2]
+    have t1 : u ^ 4 * (u * e) ≤ C1 * u ^ 4 := by nlinarith
+    have t2 : u ^ 4 * (u ^ 2 * e) ≤ C2 * u ^ 4 := by nlinarith
+    have t3 : 0 ≤ Ka1 + 49 * Kg2 := by positivity
+    have t4 : 0 ≤ 4 * Kb + 32 * Kg3 := by positivity
+    have t5 : K1 * u ^ 4 ≤ (K1 + K2) * u ^ 4 := by nlinarith
+    have e2 : K1 * u ^ 4 = 2 * (i ^ 2 * u ^ 4) + 2 * u ^ 4 + (Ka1 + 49 * Kg2) * (C1 * u ^ 4) +
+        (4 * Kb + 32 * Kg3) * (C2 * u ^ 4) := by ring
+    nlinarith [mul_le_mul_of_nonneg_left t1 t3, mul_le_mul_of_nonneg_left t2 t4]
+  · have hs1 : s ≤ 1 / 100 := by
       have : 1 ≤ (1 + u) ^ 6 := one_le_pow₀ (by linarith)
       nlinarith
     have hsu2 : 2 * s ≤ u := by linarith
-    set e := Real.exp (-V u) with he
-    have hmem : ∀ t ∈ Icc (u - s) u, 1 ≤ t ∧ Real.exp (-V t) ≤ 3 * e := fun t ht ↦ by
-      have ht1 : 1 ≤ t := by linarith [ht.1]
-      refine ⟨ht1, (hV.exp_neg_le_of_ge (by linarith) ht.2).trans ?_⟩
+    have hmem : ∀ t ∈ Icc (u - s) u, ε0 / 2 ≤ t ∧ Real.exp (-V t) ≤ 3 * e := fun t ht ↦ by
+      have ht2 : ε0 / 2 ≤ t := by linarith [ht.1]
+      refine ⟨ht2, (hV.exp_neg_le_of_ge (by linarith) ht.2).trans ?_⟩
       gcongr
       calc Real.exp (4 * (u - t)) ≤ Real.exp 1 := Real.exp_le_exp.2 (by linarith [ht.1])
         _ ≤ 3 := by linarith [Real.exp_one_lt_d9]
-    have h := hV.abs_L2_sub_le hs hsu2 (Mg3 := 840 * e) (Ma2 := 3 * Kb * u ^ 2 * e)
+    have h := hV.abs_L2_sub_le hs hsu2 (Mg3 := 3 * Kg3' * e) (Ma2 := 3 * Kb' * u ^ 2 * e)
       (fun t ht ↦ by
         obtain ⟨ht1, hte⟩ := hmem t ht
-        refine (hV.abs_gd3_le_exp ht1).trans ?_
-        linarith)
+        refine (hKg3' t ht1).trans ?_
+        calc Kg3' * Real.exp (-V t) ≤ Kg3' * (3 * e) := by gcongr
+          _ = 3 * Kg3' * e := by ring)
       (fun t ht ↦ by
         obtain ⟨ht1, hte⟩ := hmem t ht
-        refine (hKb t ht1).trans ?_
+        refine (hKb' t ht1).trans ?_
         have htu : t ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ (by linarith) ht.2 2
-        calc Kb * t ^ 2 * Real.exp (-V t) ≤ Kb * u ^ 2 * (3 * e) := by gcongr
-          _ = 3 * Kb * u ^ 2 * e := by ring)
+        calc Kb' * t ^ 2 * Real.exp (-V t) ≤ Kb' * u ^ 2 * (3 * e) := by gcongr
+          _ = 3 * Kb' * u ^ 2 * e := by ring)
     refine h.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg s))
-    have he0 : 0 < e := Real.exp_pos _
-    have h4 : 4 ≤ u ^ 2 := by nlinarith
-    have hK1 : 0 ≤ K1 := by positivity
-    have : 840 * e ≤ 210 * u ^ 2 * e := by nlinarith
-    nlinarith [mul_nonneg hK1 (mul_nonneg (sq_nonneg u) he0.le)]
+    have t1 : 3 * Kg3' * e ≤ 3 * Kg3' * i ^ 2 * (u ^ 2 * e) := by
+      have := mul_le_mul_of_nonneg_left hui2 (by positivity : (0 : ℝ) ≤ 3 * Kg3' * e)
+      nlinarith
+    have t2 : K2 * (u ^ 2 * e) ≤ (K1 + K2) * (u ^ 2 * e) := by
+      have : 0 ≤ u ^ 2 * e := by positivity
+      nlinarith
+    have e2 : K2 * (u ^ 2 * e) = 3 * Kg3' * i ^ 2 * (u ^ 2 * e) + 3 * Kb' * u ^ 2 * e := by ring
+    have e3 : (K1 + K2) * u ^ 2 * e = (K1 + K2) * (u ^ 2 * e) := by ring
+    rw [e3]
+    linarith
 
 /-! ### Steps 14 and 18 -/
 
@@ -807,95 +898,151 @@ lemma abs_T_sub_le {u s α β R1 R2 : ℝ} (hu : 0 < u) (hs : 0 < s) (hx : u * s
         rw [hlin]; congr 1; ring
     _ ≤ _ := key
 
-/-- **Canfield's Step 14**, for `0 < u ≤ 2`: with Comment 13, `A1 = O(u)`, `A2 = O(1/u)` and
-`e^{-g'} = 1 - e^{-v} ≤ u²`, there are `K` and `D ≥ 100` such that, for `0 < s ≤ u/D` and
-`0 ≤ α, β ≤ 1`,
+/-- `A1 = O(u)` for `0 < u ≤ ε0` (Canfield, Comment 14): `A1 = -uv/4 + u⁴g''/8 + u²a'/2 + u`, with
+`v ≤ u²`, (3.6) for `g''` and `a'`, and `u² ≤ ε0² + 1`. -/
+lemma abs_A1_add_le_small (ε0 : ℝ) : ∃ CA : ℝ, 0 ≤ CA ∧ ∀ u β : ℝ, 0 < u → u ≤ ε0 → 0 ≤ β →
+    β ≤ 1 → |A1 V u + β * u| ≤ CA * u := by
+  obtain ⟨Ka, hKa0, hKa⟩ := hV.abs_ad_le_small
+  set B := ε0 ^ 2 + 1 with hB
+  have hB1 : 1 ≤ B := by rw [hB]; linarith [sq_nonneg ε0]
+  have hBB : B ≤ B ^ 2 := by nlinarith
+  refine ⟨2 + B + 2 * B ^ 2 + Ka * B ^ 2, by positivity, fun u β hu hue hβ0 hβ1 ↦ ?_⟩
+  have hu2B : u ^ 2 ≤ B := by
+    have := pow_le_pow_left₀ hu.le hue 2; rw [hB]; linarith
+  have hu3 : u ^ 3 ≤ B * u := by
+    calc u ^ 3 = u * u ^ 2 := by ring
+      _ ≤ u * B := by gcongr
+      _ = B * u := by ring
+  have hu5 : u ^ 5 ≤ B ^ 2 * u := by
+    have hu4 : u ^ 4 ≤ B ^ 2 := by
+      have := pow_le_pow_left₀ (sq_nonneg u) hu2B 2; rwa [← pow_mul] at this
+    calc u ^ 5 = u * u ^ 4 := by ring
+      _ ≤ u * B ^ 2 := by gcongr
+      _ = B ^ 2 * u := by ring
+  have hg : |gd2 V u| ≤ 2 / u + 12 * u := by
+    have h := hV.abs_gd2_add_le hu
+    have : |gd2 V u| ≤ |gd2 V u + 2 / u| + |2 / u| := by
+      simpa using abs_sub (gd2 V u + 2 / u) (2 / u)
+    rw [abs_of_pos (by positivity : (0 : ℝ) < 2 / u)] at this
+    linarith
+  have ha := (hKa u hu).1
+  have hvu := hV.le_sq hu
+  have hv := hV.pos hu
+  have t1 : |u * V u / 4| ≤ B * u := by
+    rw [abs_of_pos (by positivity)]
+    have : u * V u ≤ u * u ^ 2 := by gcongr
+    have e : u * u ^ 2 = u ^ 3 := by ring
+    have : 0 ≤ B * u := by positivity
+    linarith
+  have t2 : |u ^ 4 * gd2 V u / 8| ≤ 2 * B ^ 2 * u := by
+    rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 4), abs_of_pos (by norm_num :
+      (0 : ℝ) < 8), div_le_iff₀ (by norm_num)]
+    have hBu := mul_le_mul_of_nonneg_right hBB hu.le
+    have hB2u : 0 ≤ B ^ 2 * u := by positivity
+    calc u ^ 4 * |gd2 V u| ≤ u ^ 4 * (2 / u + 12 * u) := by gcongr
+      _ = 2 * u ^ 3 + 12 * u ^ 5 := by field_simp
+      _ ≤ 2 * (B * u) + 12 * (B ^ 2 * u) := by gcongr
+      _ ≤ 2 * B ^ 2 * u * 8 := by linarith
+  have t3 : |u ^ 2 * ad1 V u / 2| ≤ Ka * B ^ 2 * u := by
+    rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 2), abs_two,
+      div_le_iff₀ (by norm_num)]
+    have : 0 ≤ Ka * B ^ 2 * u := by positivity
+    calc u ^ 2 * |ad1 V u| ≤ u ^ 2 * (Ka * u ^ 3) := by gcongr
+      _ = Ka * u ^ 5 := by ring
+      _ ≤ Ka * (B ^ 2 * u) := by gcongr
+      _ ≤ Ka * B ^ 2 * u * 2 := by linarith
+  have t4 : |β * u| ≤ u := by
+    rw [abs_mul, abs_of_nonneg hβ0, abs_of_pos hu]; exact mul_le_of_le_one_left hu.le hβ1
+  calc |A1 V u + β * u| = |-(u * V u / 4) + u ^ 4 * gd2 V u / 8 + u ^ 2 * ad1 V u / 2 + u +
+        β * u| := by simp only [A1]
+    _ ≤ |u * V u / 4| + |u ^ 4 * gd2 V u / 8| + |u ^ 2 * ad1 V u / 2| + |u| + |β * u| := by
+        refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
+        refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
+        refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
+        refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
+        rw [abs_neg]
+    _ ≤ B * u + 2 * B ^ 2 * u + Ka * B ^ 2 * u + u + u := by rw [abs_of_pos hu]; linarith
+    _ = (2 + B + 2 * B ^ 2 + Ka * B ^ 2) * u := by ring
+
+/-- `A2 = O(1/u)` for `0 < u ≤ ε0` (Canfield, Comment 14): `A2 = g''/2 - a'`, with (3.6) for `g''`
+and `a'` and `u² ≤ ε0² + 1`; and `α/u ≤ 1/u`. -/
+lemma abs_A2_sub_le_small (ε0 : ℝ) : ∃ CB : ℝ, 0 ≤ CB ∧ ∀ u α : ℝ, 0 < u → u ≤ ε0 → 0 ≤ α →
+    α ≤ 1 → |A2 V u - α / u| ≤ CB / u := by
+  obtain ⟨Ka, hKa0, hKa⟩ := hV.abs_ad_le_small
+  set B := ε0 ^ 2 + 1 with hB
+  refine ⟨2 + 6 * B + Ka * B ^ 2, by positivity, fun u α hu hue hα0 hα1 ↦ ?_⟩
+  have hu2B : u ^ 2 ≤ B := by
+    have := pow_le_pow_left₀ hu.le hue 2; rw [hB]; linarith
+  have hu4 : u ^ 4 ≤ B ^ 2 := by
+    have := pow_le_pow_left₀ (sq_nonneg u) hu2B 2; rwa [← pow_mul] at this
+  have hg : |gd2 V u| ≤ 2 / u + 12 * u := by
+    have h := hV.abs_gd2_add_le hu
+    have : |gd2 V u| ≤ |gd2 V u + 2 / u| + |2 / u| := by
+      simpa using abs_sub (gd2 V u + 2 / u) (2 / u)
+    rw [abs_of_pos (by positivity : (0 : ℝ) < 2 / u)] at this
+    linarith
+  have ha := (hKa u hu).1
+  have t1 : |gd2 V u / 2| ≤ (1 + 6 * B) / u := by
+    rw [abs_div, abs_two, div_le_iff₀ two_pos]
+    calc |gd2 V u| ≤ 2 / u + 12 * u := hg
+      _ = (2 + 12 * u ^ 2) / u := by field_simp
+      _ ≤ (2 + 12 * B) / u := by gcongr
+      _ = (1 + 6 * B) / u * 2 := by ring
+  have t2 : |ad1 V u| ≤ Ka * B ^ 2 / u := by
+    refine ha.trans ?_
+    rw [le_div_iff₀ hu]
+    calc Ka * u ^ 3 * u = Ka * u ^ 4 := by ring
+      _ ≤ Ka * B ^ 2 := by gcongr
+  have t3 : |α / u| ≤ 1 / u := by
+    rw [abs_div, abs_of_nonneg hα0, abs_of_pos hu]; gcongr
+  calc |A2 V u - α / u| ≤ |gd2 V u / 2| + |ad1 V u| + |α / u| := by
+        simp only [A2]
+        exact (abs_sub _ _).trans (_root_.add_le_add (abs_sub _ _) le_rfl)
+    _ ≤ (1 + 6 * B) / u + Ka * B ^ 2 / u + 1 / u := by linarith
+    _ = (2 + 6 * B + Ka * B ^ 2) / u := by ring
+
+/-- **Canfield's Step 14**, for `0 < u ≤ ε0`: with Comment 13, `A1 = O(u)`, `A2 = O(1/u)` (from
+(3.6)) and `e^{-g'} = 1 - e^{-v} ≤ u²`, there are `K` and `D ≥ 100`, depending on `ε0`, such that,
+for `0 < s ≤ u/D` and `0 ≤ α, β ≤ 1`,
 `T1 (1 - us)^{-β} + T2 (1 - s/u)^α = 1 + β e^{-v} us - α e^{-g'} s/u + O(K s²)`. -/
-theorem T_core_small : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : ℝ, 0 < u → u ≤ 2 → 0 < s →
-    s ≤ u / D → 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+theorem T_core_small (ε0 : ℝ) : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : ℝ, 0 < u → u ≤ ε0 →
+    0 < s → s ≤ u / D → 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
     |Real.exp (L1 V u s - β * Real.log (1 - u * s)) +
       Real.exp (L2 V u s + α * Real.log (1 - s / u)) - 1 - β * Real.exp (-V u) * (u * s) +
       α * (1 - Real.exp (-V u)) * (s / u)| ≤ K * s ^ 2 := by
-  obtain ⟨K, hK0, hK⟩ := hV.comment13
-  obtain ⟨Ka, hKa0, hKa⟩ := hV.abs_ad_le_small
-  set CA := 4 + 8 * Ka
-  set CB := 2 + 16 * Ka
-  obtain ⟨D, hD⟩ := exists_nat_ge (100 + 32 * (K + 2) + 8 * CA + 2 * CB)
-  have hD100 : (100 : ℝ) ≤ D := by
-    have : 0 ≤ 32 * (K + 2) + 8 * CA + 2 * CB := by positivity
-    linarith
-  refine ⟨4 * (2 * CA ^ 2 + 3 * (K + 2)) + (2 * CB ^ 2 + 3 * (K + 2)), D,
-    by exact_mod_cast hD100, fun u s α β hu hu2 hs hsD hα0 hα1 hβ0 hβ1 ↦ ?_⟩
+  obtain ⟨K, hK0, hK⟩ := hV.comment13 ε0
+  obtain ⟨CA, hCA, hA1'⟩ := hV.abs_A1_add_le_small ε0
+  obtain ⟨CB, hCB, hA2'⟩ := hV.abs_A2_sub_le_small ε0
+  -- `u² ≤ B` for `u ≤ ε0`
+  set B := ε0 ^ 2 + 1 with hB
+  have hB1 : 1 ≤ B := by rw [hB]; linarith [sq_nonneg ε0]
+  obtain ⟨D, hD⟩ := exists_nat_ge (100 + 2 * B + 2 * (CA * B) + 2 * ((K + 2) * B ^ 2) + 2 * CB +
+    2 * (K + 2))
+  have hCAB : 0 ≤ CA * B := by positivity
+  have hKB : 0 ≤ (K + 2) * B ^ 2 := by positivity
+  have hD100 : (100 : ℝ) ≤ D := by linarith
+  refine ⟨B * (2 * CA ^ 2 + 3 * (K + 2)) + (2 * CB ^ 2 + 3 * (K + 2)), D,
+    by exact_mod_cast hD100, fun u s α β hu hue hs hsD hα0 hα1 hβ0 hβ1 ↦ ?_⟩
   have hD0 : (0 : ℝ) < D := by linarith
+  have hu2B : u ^ 2 ≤ B := by
+    have := pow_le_pow_left₀ hu.le hue 2; rw [hB]; linarith
   have hsD' : s / u ≤ 1 / D := by rw [div_le_iff₀ hu]; rwa [div_mul_eq_mul_div, one_mul]
   have hsu100 : s ≤ u / 100 := hsD.trans (div_le_div_of_nonneg_left hu.le (by norm_num) hD100)
-  obtain ⟨h1, h2⟩ := hK u s hu hu2 hs hsu100
-  have hus : u * s ≤ 4 / D := by
-    have : u * s ≤ u * (u / D) := by gcongr
-    calc u * s ≤ u * (u / D) := this
+  have hus : u * s ≤ B * (1 / D) := by
+    calc u * s ≤ u * (u / D) := by gcongr
       _ = u ^ 2 / D := by ring
-      _ ≤ 4 / D := by gcongr; nlinarith
+      _ ≤ B / D := by gcongr
+      _ = B * (1 / D) := by ring
   have hD1 : 1 / (D : ℝ) ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hD100
-  have hx : u * s ≤ 1 / 2 := by
-    have : 4 / (D : ℝ) ≤ 4 / 100 := by gcongr
-    linarith
+  have hBD : B * (1 / (D : ℝ)) ≤ 1 / 2 := by
+    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
+  have hx : u * s ≤ 1 / 2 := hus.trans hBD
   have hsu : s / u ≤ 1 / 2 := by linarith
+  obtain ⟨h1, h2⟩ := hK u s hu hue hs hsu100 hx
   have hD2 : (1 / (D : ℝ)) ^ 2 ≤ 1 / D := by
     rw [sq]; exact mul_le_of_le_one_left (by positivity) (by linarith)
-  -- `A1 = O(u)` and `A2 = O(1/u)` for `u ≤ 2`
-  have hu4 : u ^ 4 ≤ 16 := by have := pow_le_pow_left₀ hu.le hu2 4; norm_num at this; linarith
-  have hA1 : |A1 V u + β * u| ≤ CA * u := by
-    have hg := hV.abs_gd2_le hu
-    have ha := (hKa u hu).1
-    have hvu := hV.le_sq hu
-    have hv := hV.pos hu
-    have t1 : |u * V u / 4| ≤ u := by
-      rw [abs_of_pos (by positivity)]; nlinarith
-    have t2 : |u ^ 4 * gd2 V u / 8| ≤ u := by
-      rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 4), abs_of_pos (by norm_num :
-        (0 : ℝ) < 8), div_le_iff₀ (by norm_num)]
-      calc u ^ 4 * |gd2 V u| ≤ u ^ 4 * (2 / u) := by gcongr
-        _ = 2 * u ^ 3 := by field_simp
-        _ ≤ u * 8 := by nlinarith
-    have t3 : |u ^ 2 * ad1 V u / 2| ≤ 8 * Ka * u := by
-      rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 2), abs_two,
-        div_le_iff₀ (by norm_num)]
-      calc u ^ 2 * |ad1 V u| ≤ u ^ 2 * (Ka * u ^ 3) := by gcongr
-        _ = Ka * u * u ^ 4 := by ring
-        _ ≤ Ka * u * 16 := by gcongr
-        _ = 8 * Ka * u * 2 := by ring
-    have t4 : |β * u| ≤ u := by
-      rw [abs_mul, abs_of_nonneg hβ0, abs_of_pos hu]; nlinarith
-    calc |A1 V u + β * u| = |-(u * V u / 4) + u ^ 4 * gd2 V u / 8 + u ^ 2 * ad1 V u / 2 + u +
-          β * u| := by simp only [A1]
-      _ ≤ |u * V u / 4| + |u ^ 4 * gd2 V u / 8| + |u ^ 2 * ad1 V u / 2| + |u| + |β * u| := by
-          refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
-          refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
-          refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
-          refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
-          rw [abs_neg]
-      _ ≤ u + u + 8 * Ka * u + u + u := by rw [abs_of_pos hu]; linarith
-      _ = CA * u := by ring
-  have hA2 : |A2 V u - α / u| ≤ CB / u := by
-    have hg := hV.abs_gd2_le hu
-    have ha := (hKa u hu).1
-    have t1 : |gd2 V u / 2| ≤ 1 / u := by
-      rw [abs_div, abs_two]; linarith [show 2 / u / 2 = 1 / u by ring]
-    have t2 : |ad1 V u| ≤ 16 * Ka / u := by
-      refine ha.trans ?_
-      rw [le_div_iff₀ hu]
-      calc Ka * u ^ 3 * u = Ka * u ^ 4 := by ring
-        _ ≤ Ka * 16 := by gcongr
-        _ = 16 * Ka := by ring
-    have t3 : |α / u| ≤ 1 / u := by
-      rw [abs_div, abs_of_nonneg hα0, abs_of_pos hu]; gcongr
-    calc |A2 V u - α / u| ≤ |gd2 V u / 2| + |ad1 V u| + |α / u| := by
-          simp only [A2]
-          exact (abs_sub _ _).trans (_root_.add_le_add (abs_sub _ _) le_rfl)
-      _ ≤ 1 / u + 16 * Ka / u + 1 / u := by linarith
-      _ = CB / u := by ring
-  have hCA : 0 ≤ CA := by positivity
-  have hCB : 0 ≤ CB := by positivity
+  have hA1 := hA1' u β hu hue hβ0 hβ1
+  have hA2 := hA2' u α hu hue hα0 hα1
   -- the remainders
   have hR1 : K * u ^ 2 * s ^ 2 + 2 * (u * s) ^ 2 = (K + 2) * (u * s) ^ 2 := by ring
   have hR2 : K / u ^ 2 * s ^ 2 + 2 * (s / u) ^ 2 = (K + 2) * (s / u) ^ 2 := by
@@ -908,30 +1055,27 @@ theorem T_core_small : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : �
     rw [abs_mul, abs_of_pos hs]
     calc s * |A2 V u - α / u| ≤ s * (CB / u) := by gcongr
       _ = CB * (s / u) := by ring
-  have hus2 : (u * s) ^ 2 ≤ 16 * (1 / D) := by
-    have : (u * s) ^ 2 ≤ (4 / D) ^ 2 := pow_le_pow_left₀ (by positivity) hus 2
-    calc (u * s) ^ 2 ≤ (4 / D) ^ 2 := this
-      _ = 16 * (1 / D) ^ 2 := by ring
-      _ ≤ 16 * (1 / D) := by gcongr
+  have hus2 : (u * s) ^ 2 ≤ B ^ 2 * (1 / D) := by
+    have : (u * s) ^ 2 ≤ (B * (1 / D)) ^ 2 := pow_le_pow_left₀ (by positivity) hus 2
+    calc (u * s) ^ 2 ≤ (B * (1 / D)) ^ 2 := this
+      _ = B ^ 2 * (1 / D) ^ 2 := by ring
+      _ ≤ B ^ 2 * (1 / D) := by gcongr
   have hsu2 : (s / u) ^ 2 ≤ 1 / D := (pow_le_pow_left₀ (by positivity) hsD' 2).trans hD2
-  have hKD : (K + 2) * (1 / (D : ℝ)) ≤ 1 / 32 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]
-    have : 0 ≤ 8 * CA + 2 * CB := by positivity
-    linarith
-  have hCAD : CA * (1 / (D : ℝ)) ≤ 1 / 8 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]
-    have : 0 ≤ 32 * (K + 2) + 2 * CB := by positivity
-    linarith
+  have hKD1 : (K + 2) * B ^ 2 * (1 / (D : ℝ)) ≤ 1 / 2 := by
+    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
+  have hKD2 : (K + 2) * (1 / (D : ℝ)) ≤ 1 / 2 := by
+    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
+  have hCAD : CA * B * (1 / (D : ℝ)) ≤ 1 / 2 := by
+    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
   have hCBD : CB * (1 / (D : ℝ)) ≤ 1 / 2 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]
-    have : 0 ≤ 32 * (K + 2) + 8 * CA := by positivity
-    linarith
+    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
   have hy1 : |s * (A1 V u + β * u)| + (K * u ^ 2 * s ^ 2 + 2 * (u * s) ^ 2) ≤ 1 := by
     rw [hR1]
-    have k1 : CA * (u * s) ≤ CA * (4 * (1 / D)) :=
-      mul_le_mul_of_nonneg_left (by rw [mul_one_div]; exact hus) hCA
-    have k2 : (K + 2) * (u * s) ^ 2 ≤ (K + 2) * (16 * (1 / D)) :=
+    have k1 : CA * (u * s) ≤ CA * (B * (1 / D)) := mul_le_mul_of_nonneg_left hus hCA
+    have k2 : (K + 2) * (u * s) ^ 2 ≤ (K + 2) * (B ^ 2 * (1 / D)) :=
       mul_le_mul_of_nonneg_left hus2 (by linarith)
+    have e1 : CA * (B * (1 / (D : ℝ))) = CA * B * (1 / D) := by ring
+    have e2 : (K + 2) * (B ^ 2 * (1 / (D : ℝ))) = (K + 2) * B ^ 2 * (1 / D) := by ring
     linarith
   have hy2 : |s * (A2 V u - α / u)| + (K / u ^ 2 * s ^ 2 + 2 * (s / u) ^ 2) ≤ 1 := by
     rw [hR2]
@@ -945,7 +1089,6 @@ theorem T_core_small : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : �
   have he0 : 0 < e := Real.exp_pos _
   have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
   have h1e : 1 - e ≤ u ^ 2 := hV.one_sub_exp_neg_le hu
-  have hu2' : u ^ 2 ≤ 4 := by nlinarith
   have c1s : (s * (A1 V u + β * u)) ^ 2 ≤ CA ^ 2 * u ^ 2 * s ^ 2 := by
     have := pow_le_pow_left₀ (abs_nonneg _) hc1 2
     rw [sq_abs] at this
@@ -957,13 +1100,13 @@ theorem T_core_small : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : �
     calc _ ≤ (CB * (s / u)) ^ 2 := this
       _ = CB ^ 2 * s ^ 2 / u ^ 2 := by ring
   have b1 : e * (2 * (s * (A1 V u + β * u)) ^ 2 + 3 * ((K + 2) * (u * s) ^ 2)) ≤
-      4 * (2 * CA ^ 2 + 3 * (K + 2)) * s ^ 2 := by
+      B * (2 * CA ^ 2 + 3 * (K + 2)) * s ^ 2 := by
     calc e * (2 * (s * (A1 V u + β * u)) ^ 2 + 3 * ((K + 2) * (u * s) ^ 2))
         ≤ 1 * (2 * (CA ^ 2 * u ^ 2 * s ^ 2) + 3 * ((K + 2) * (u * s) ^ 2)) := by
           gcongr
       _ = (2 * CA ^ 2 + 3 * (K + 2)) * u ^ 2 * s ^ 2 := by ring
-      _ ≤ (2 * CA ^ 2 + 3 * (K + 2)) * 4 * s ^ 2 := by gcongr
-      _ = 4 * (2 * CA ^ 2 + 3 * (K + 2)) * s ^ 2 := by ring
+      _ ≤ (2 * CA ^ 2 + 3 * (K + 2)) * B * s ^ 2 := by gcongr
+      _ = B * (2 * CA ^ 2 + 3 * (K + 2)) * s ^ 2 := by ring
   have b2 : (1 - e) * (2 * (s * (A2 V u - α / u)) ^ 2 + 3 * ((K + 2) * (s / u) ^ 2)) ≤
       (2 * CB ^ 2 + 3 * (K + 2)) * s ^ 2 := by
     have hpos : 0 ≤ 2 * (s * (A2 V u - α / u)) ^ 2 + 3 * ((K + 2) * (s / u) ^ 2) := by positivity
@@ -973,47 +1116,56 @@ theorem T_core_small : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : �
       _ = (2 * CB ^ 2 + 3 * (K + 2)) * s ^ 2 := by field_simp
   linarith
 
-/-- `A1 = O(u²)` for `u ≥ 2` (Canfield, Comment 18): `A1 = -uv/4 + u⁴g''/8 + u²a'/2 + u`, with
-`v ≤ 2u`, (3.8) and `u^k e^{-v}` bounded. -/
-lemma abs_A1_add_le_large : ∃ CA : ℝ, 0 ≤ CA ∧ ∀ u β : ℝ, 2 ≤ u → 0 ≤ β → β ≤ 1 →
-    |A1 V u + β * u| ≤ CA * u ^ 2 := by
-  obtain ⟨C2', hC2⟩ := hV.pow_mul_exp_neg_le 2
+/-- `A1 = O(u²)` for `u ≥ ε0` (Canfield, Comment 18): `A1 = -uv/4 + u⁴g''/8 + u²a'/2 + u`, with
+`v ≤ 2u`, (3.8), `u^k e^{-v}` bounded and `1 ≤ u/ε0`. -/
+lemma abs_A1_add_le_large {ε0 : ℝ} (hε : 0 < ε0) : ∃ CA : ℝ, 0 ≤ CA ∧ ∀ u β : ℝ, ε0 ≤ u →
+    0 ≤ β → β ≤ 1 → |A1 V u + β * u| ≤ CA * u ^ 2 := by
+  obtain ⟨Kg2, hKg20, hKg2⟩ := hV.abs_gd2_le_exp hε
+  obtain ⟨Ka1, hKa10, hKa1⟩ := hV.abs_ad1_le_exp_of_le hε
   obtain ⟨C4', hC4⟩ := hV.pow_mul_exp_neg_le 4
-  set C2 := max C2' 0
   set C4 := max C4' 0
-  have hC20 : 0 ≤ C2 := le_max_right _ _
   have hC40 : 0 ≤ C4 := le_max_right _ _
-  refine ⟨2 + 6 * C4 + 5 * C2, by positivity, fun u β hu2 hβ0 hβ1 ↦ ?_⟩
-  have hu : 0 < u := by linarith
-  have hu1 : 1 ≤ u := by linarith
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  refine ⟨1 + (Kg2 + Ka1) * C4 * i ^ 2 + 2 * i, by positivity, fun u β hu hβ0 hβ1 ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
+  have hui2 : 1 ≤ i ^ 2 * u ^ 2 := by
+    have : 1 ≤ (u * i) ^ 2 := one_le_pow₀ hui
+    nlinarith
   set e := Real.exp (-V u) with he
-  have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
-  have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu).trans (le_max_left _ _)
-  have k4 : u ^ 4 * e ≤ C4 := (hC4 u hu).trans (le_max_left _ _)
-  have hu2' : 4 ≤ u ^ 2 := by nlinarith
-  have hg := hV.abs_gd2_le_exp hu1
-  have ha := hV.abs_ad1_le_exp hu1
-  have hv := hV.pos hu
+  have k4 : u ^ 4 * e ≤ C4 := (hC4 u hu0).trans (le_max_left _ _)
+  have hg := hKg2 u hu
+  have ha := hKa1 u hu
+  have hv := hV.pos hu0
   have hv2 : V u ≤ 2 * u := by
-    have := hV.div_le_two hu; rw [div_le_iff₀ hu] at this; linarith
-  have t1 : |u * V u / 4| ≤ u ^ 2 := by
+    have := hV.div_le_two hu0; rw [div_le_iff₀ hu0] at this; linarith
+  have t1 : |u * V u / 4| ≤ u ^ 2 / 2 := by
     rw [abs_of_pos (by positivity)]; nlinarith
-  have t2 : |u ^ 4 * gd2 V u / 8| ≤ C4 * u ^ 2 := by
+  have t2 : |u ^ 4 * gd2 V u / 8| ≤ Kg2 * C4 * i ^ 2 * u ^ 2 := by
     rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 4), abs_of_pos (by norm_num :
       (0 : ℝ) < 8), div_le_iff₀ (by norm_num)]
-    calc u ^ 4 * |gd2 V u| ≤ u ^ 4 * (8 * e) := by gcongr
-      _ = 8 * (u ^ 4 * e) := by ring
-      _ ≤ 8 * C4 := by gcongr
-      _ ≤ C4 * u ^ 2 * 8 := by nlinarith
-  have t3 : |u ^ 2 * ad1 V u / 2| ≤ 5 * (C2 + C4) * u ^ 2 := by
+    calc u ^ 4 * |gd2 V u| ≤ u ^ 4 * (Kg2 * e) := by gcongr
+      _ = Kg2 * (u ^ 4 * e) := by ring
+      _ ≤ Kg2 * C4 := by gcongr
+      _ ≤ Kg2 * C4 * (i ^ 2 * u ^ 2) := le_mul_of_one_le_right (by positivity) hui2
+      _ ≤ Kg2 * C4 * i ^ 2 * u ^ 2 * 8 := by
+          have : 0 ≤ Kg2 * C4 * i ^ 2 * u ^ 2 := by positivity
+          nlinarith
+  have t3 : |u ^ 2 * ad1 V u / 2| ≤ Ka1 * C4 * i ^ 2 * u ^ 2 := by
     rw [abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < u ^ 2), abs_two,
       div_le_iff₀ (by norm_num)]
-    calc u ^ 2 * |ad1 V u| ≤ u ^ 2 * (10 * (1 + u ^ 2) * e) := by gcongr
-      _ = 10 * (u ^ 2 * e + u ^ 4 * e) := by ring
-      _ ≤ 10 * (C2 + C4) := by gcongr
-      _ ≤ 5 * (C2 + C4) * u ^ 2 * 2 := by nlinarith
-  have t4 : |u| + |β * u| ≤ u ^ 2 := by
-    rw [abs_mul, abs_of_nonneg hβ0, abs_of_pos hu]; nlinarith
+    calc u ^ 2 * |ad1 V u| ≤ u ^ 2 * (Ka1 * u ^ 2 * e) := by gcongr
+      _ = Ka1 * (u ^ 4 * e) := by ring
+      _ ≤ Ka1 * C4 := by gcongr
+      _ ≤ Ka1 * C4 * (i ^ 2 * u ^ 2) := le_mul_of_one_le_right (by positivity) hui2
+      _ ≤ Ka1 * C4 * i ^ 2 * u ^ 2 * 2 := by
+          have : 0 ≤ Ka1 * C4 * i ^ 2 * u ^ 2 := by positivity
+          nlinarith
+  have t4 : |u| + |β * u| ≤ 2 * i * u ^ 2 := by
+    rw [abs_mul, abs_of_nonneg hβ0, abs_of_pos hu0]
+    have : u ≤ i * u ^ 2 := by nlinarith
+    nlinarith
   calc |A1 V u + β * u| = |-(u * V u / 4) + u ^ 4 * gd2 V u / 8 + u ^ 2 * ad1 V u / 2 + u +
         β * u| := by simp only [A1]
     _ ≤ |u * V u / 4| + |u ^ 4 * gd2 V u / 8| + |u ^ 2 * ad1 V u / 2| + |u| + |β * u| := by
@@ -1022,93 +1174,105 @@ lemma abs_A1_add_le_large : ∃ CA : ℝ, 0 ≤ CA ∧ ∀ u β : ℝ, 2 ≤ u �
         refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
         refine (abs_add_le _ _).trans (_root_.add_le_add ?_ le_rfl)
         rw [abs_neg]
-    _ ≤ u ^ 2 + C4 * u ^ 2 + 5 * (C2 + C4) * u ^ 2 + u ^ 2 := by linarith
-    _ = (2 + 6 * C4 + 5 * C2) * u ^ 2 := by ring
+    _ ≤ u ^ 2 / 2 + Kg2 * C4 * i ^ 2 * u ^ 2 + Ka1 * C4 * i ^ 2 * u ^ 2 + 2 * i * u ^ 2 := by
+        linarith
+    _ ≤ (1 + (Kg2 + Ka1) * C4 * i ^ 2 + 2 * i) * u ^ 2 := by nlinarith [sq_nonneg u]
 
-/-- `A2 - α/u = O(1)` for `u ≥ 2` (Canfield: `A2 = O(u² e^{-v})`, Comment 18): `A2 = g''/2 - a'`
-with (3.8). -/
-lemma abs_A2_sub_le_large : ∃ CB : ℝ, 0 ≤ CB ∧ ∀ u α : ℝ, 2 ≤ u → 0 ≤ α → α ≤ 1 →
-    |A2 V u - α / u| ≤ CB := by
+/-- `A2 - α/u = O(1)` for `u ≥ ε0`: Canfield's `A2 = O(u² e^{-v})` (Comment 18), from
+`A2 = g''/2 - a'`, (3.8) and `1 ≤ u/ε0`; then `u² e^{-v}` is bounded and `α/u ≤ 1/ε0`. -/
+lemma abs_A2_sub_le_large {ε0 : ℝ} (hε : 0 < ε0) : ∃ CB : ℝ, 0 ≤ CB ∧ ∀ u α : ℝ, ε0 ≤ u →
+    0 ≤ α → α ≤ 1 → |A2 V u - α / u| ≤ CB := by
+  obtain ⟨Kg2, hKg20, hKg2⟩ := hV.abs_gd2_le_exp hε
+  obtain ⟨Ka1, hKa10, hKa1⟩ := hV.abs_ad1_le_exp_of_le hε
   obtain ⟨C2', hC2⟩ := hV.pow_mul_exp_neg_le 2
-  obtain ⟨C4', hC4⟩ := hV.pow_mul_exp_neg_le 4
   set C2 := max C2' 0
-  set C4 := max C4' 0
   have hC20 : 0 ≤ C2 := le_max_right _ _
-  have hC40 : 0 ≤ C4 := le_max_right _ _
-  refine ⟨15 + 10 * C2, by positivity, fun u α hu2 hα0 hα1 ↦ ?_⟩
-  have hu : 0 < u := by linarith
-  have hu1 : 1 ≤ u := by linarith
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  refine ⟨(Kg2 * i ^ 2 + Ka1) * C2 + i, by positivity, fun u α hu hα0 hα1 ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
+  have hui2 : 1 ≤ i ^ 2 * u ^ 2 := by
+    have : 1 ≤ (u * i) ^ 2 := one_le_pow₀ hui
+    nlinarith
   set e := Real.exp (-V u) with he
-  have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
-  have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu).trans (le_max_left _ _)
-  have k4 : u ^ 4 * e ≤ C4 := (hC4 u hu).trans (le_max_left _ _)
-  have hu2' : 4 ≤ u ^ 2 := by nlinarith
-  have hg := hV.abs_gd2_le_exp hu1
-  have ha := hV.abs_ad1_le_exp hu1
-  have t1 : |gd2 V u / 2| ≤ 4 := by
-    rw [abs_div, abs_two]; linarith
-  have t2 : |ad1 V u| ≤ 10 + 10 * C2 := by
-    refine ha.trans ?_
-    have : 10 * (1 + u ^ 2) * e = 10 * e + 10 * (u ^ 2 * e) := by ring
-    linarith
-  have t3 : |α / u| ≤ 1 := by
-    rw [abs_div, abs_of_nonneg hα0, abs_of_pos hu, div_le_one hu]; linarith
-  calc |A2 V u - α / u| ≤ |gd2 V u / 2| + |ad1 V u| + |α / u| := by
-        simp only [A2]
-        exact (abs_sub _ _).trans (_root_.add_le_add (abs_sub _ _) le_rfl)
-    _ ≤ 15 + 10 * C2 := by linarith
+  have he0 : 0 < e := Real.exp_pos _
+  have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu0).trans (le_max_left _ _)
+  have hA2 : |A2 V u| ≤ (Kg2 * i ^ 2 + Ka1) * (u ^ 2 * e) := by
+    have hg := hKg2 u hu
+    have ha := hKa1 u hu
+    have t1 : |gd2 V u / 2| ≤ Kg2 * i ^ 2 * (u ^ 2 * e) := by
+      rw [abs_div, abs_two, div_le_iff₀ two_pos]
+      calc |gd2 V u| ≤ Kg2 * e := hg
+        _ ≤ Kg2 * e * (i ^ 2 * u ^ 2) := le_mul_of_one_le_right (by positivity) hui2
+        _ ≤ Kg2 * i ^ 2 * (u ^ 2 * e) * 2 := by
+            have : 0 ≤ Kg2 * i ^ 2 * (u ^ 2 * e) := by positivity
+            nlinarith
+    calc |A2 V u| ≤ |gd2 V u / 2| + |ad1 V u| := by simp only [A2]; exact abs_sub _ _
+      _ ≤ Kg2 * i ^ 2 * (u ^ 2 * e) + Ka1 * u ^ 2 * e := by linarith
+      _ = (Kg2 * i ^ 2 + Ka1) * (u ^ 2 * e) := by ring
+  have t3 : |α / u| ≤ i := by
+    rw [abs_div, abs_of_nonneg hα0, abs_of_pos hu0, div_le_iff₀ hu0]; nlinarith
+  calc |A2 V u - α / u| ≤ |A2 V u| + |α / u| := abs_sub _ _
+    _ ≤ (Kg2 * i ^ 2 + Ka1) * C2 + i := by
+        have : (Kg2 * i ^ 2 + Ka1) * (u ^ 2 * e) ≤ (Kg2 * i ^ 2 + Ka1) * C2 := by gcongr
+        linarith
 
-/-- **Canfield's Step 18**, for `u ≥ 2`: with Comment 17, `A1 = O(u²)`, `A2 = O(u² e^{-v})` and
-`u^k e^{-v}` bounded, there are `K` and `D ≥ 100` such that, for `0 < s ≤ u/D` with
-`s (1 + u)⁶ ≤ 1/D` and `0 ≤ α, β ≤ 1`,
+/-- **Canfield's Step 18**, for `u ≥ ε0`: with Comment 17, `A1 = O(u²)`, `A2 = O(u² e^{-v})` and
+`u^k e^{-v}` bounded, there are `K` and `D ≥ 100`, depending on `ε0`, such that, for
+`0 < s ≤ u/D` with `s (1 + u)⁶ ≤ 1/D` and `0 ≤ α, β ≤ 1`,
 `T1 (1 - us)^{-β} + T2 (1 - s/u)^α = 1 + β e^{-v} us - α e^{-g'} s/u + O(K s²)`. -/
-theorem T_core_large : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : ℝ, 2 ≤ u → 0 < s →
-    s ≤ u / D → s * (1 + u) ^ 6 ≤ 1 / D → 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
+theorem T_core_large {ε0 : ℝ} (hε : 0 < ε0) : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : ℝ,
+    ε0 ≤ u → 0 < s → s ≤ u / D → s * (1 + u) ^ 6 ≤ 1 / D → 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
     |Real.exp (L1 V u s - β * Real.log (1 - u * s)) +
       Real.exp (L2 V u s + α * Real.log (1 - s / u)) - 1 - β * Real.exp (-V u) * (u * s) +
       α * (1 - Real.exp (-V u)) * (s / u)| ≤ K * s ^ 2 := by
-  obtain ⟨K, hK0, hK⟩ := hV.comment17
+  obtain ⟨K, hK0, hK⟩ := hV.comment17 hε
   obtain ⟨C2', hC2⟩ := hV.pow_mul_exp_neg_le 2
   obtain ⟨C4', hC4⟩ := hV.pow_mul_exp_neg_le 4
   set C2 := max C2' 0
   set C4 := max C4' 0
   have hC20 : 0 ≤ C2 := le_max_right _ _
   have hC40 : 0 ≤ C4 := le_max_right _ _
-  obtain ⟨CA, hCA, hA1'⟩ := hV.abs_A1_add_le_large
-  obtain ⟨CB, hCB, hA2'⟩ := hV.abs_A2_sub_le_large
-  obtain ⟨D, hD⟩ := exists_nat_ge (100 + 2 * (K + 2) + 2 * (K * C2 + 2) + 4 * CA + 4 * CB)
-  have hrest : 0 ≤ 2 * (K + 2) + 2 * (K * C2 + 2) + 4 * CA + 4 * CB := by positivity
+  obtain ⟨CA, hCA, hA1'⟩ := hV.abs_A1_add_le_large hε
+  obtain ⟨CB, hCB, hA2'⟩ := hV.abs_A2_sub_le_large hε
+  set i := 1 / ε0 with hi
+  have hi0 : 0 < i := by positivity
+  obtain ⟨D, hD⟩ := exists_nat_ge (100 + CA + (K + 2) + CB + (K * C2 + 2 * i ^ 2))
+  have hrest : 0 ≤ CA + (K + 2) + CB + (K * C2 + 2 * i ^ 2) := by positivity
   have hD100 : (100 : ℝ) ≤ D := by linarith
-  have hKC2 : 0 ≤ K * C2 + 2 := by positivity
-  refine ⟨(2 * CA ^ 2 + 3 * (K + 2)) * C4 + (2 * CB ^ 2 + 3 * (K * C2 + 2)), D,
-    by exact_mod_cast hD100, fun u s α β hu2 hs hsD hs6 hα0 hα1 hβ0 hβ1 ↦ ?_⟩
-  have hu : 0 < u := by linarith
-  have hu1 : 1 ≤ u := by linarith
+  have hKC : 0 ≤ K * C2 + 2 * i ^ 2 := by positivity
+  refine ⟨(2 * CA ^ 2 + 3 * K) * C4 + 6 * C2 + (2 * CB ^ 2 + 3 * (K * C2 + 2 * i ^ 2)), D,
+    by exact_mod_cast hD100, fun u s α β hu hs hsD hs6 hα0 hα1 hβ0 hβ1 ↦ ?_⟩
+  have hu0 : 0 < u := hε.trans_le hu
+  have hui : 1 ≤ u * i := by rw [hi, mul_one_div, le_div_iff₀ hε]; linarith
   have hD0 : (0 : ℝ) < D := by linarith
   have hD1 : 1 / (D : ℝ) ≤ 1 / 100 := one_div_le_one_div_of_le (by norm_num) hD100
-  have hsu100 : s ≤ u / 100 := hsD.trans (div_le_div_of_nonneg_left hu.le (by norm_num) hD100)
-  obtain ⟨h1, h2⟩ := hK u s hu2 hs hsu100 (hs6.trans hD1)
+  have hsu100 : s ≤ u / 100 := hsD.trans (div_le_div_of_nonneg_left hu0.le (by norm_num) hD100)
+  obtain ⟨h1, h2⟩ := hK u s hu hs hsu100 (hs6.trans hD1)
   have h6 : 1 ≤ (1 + u) ^ 6 := one_le_pow₀ (by linarith)
+  have hup : u ≤ (1 + u) ^ 6 := (le_add_of_nonneg_left zero_le_one).trans
+    ((pow_one (1 + u)).symm.le.trans (pow_le_pow_right₀ (by linarith) (by norm_num)))
   have hu6 : u ^ 2 ≤ (1 + u) ^ 6 :=
-    (pow_le_pow_left₀ hu.le (by linarith : u ≤ 1 + u) 2).trans
+    (pow_le_pow_left₀ hu0.le (by linarith : u ≤ 1 + u) 2).trans
       (pow_le_pow_right₀ (by linarith) (by norm_num))
   have hsD1 : s ≤ 1 / D := by nlinarith
   have hus2 : u ^ 2 * s ≤ 1 / D := by nlinarith
-  have hx : u * s ≤ 1 / 2 := by
-    have : u * s ≤ u ^ 2 * s := mul_le_mul_of_nonneg_right (by nlinarith) hs.le
-    linarith
-  have hsu : s / u ≤ 1 / 2 := by
-    rw [div_le_iff₀ hu]; linarith
+  have hus1 : u * s ≤ 1 / D := by nlinarith
+  have hx : u * s ≤ 1 / 2 := by linarith
+  have hsu' : s / u ≤ 1 / D := by rw [div_le_iff₀ hu0]; rwa [div_mul_eq_mul_div, one_mul]
+  have hsu : s / u ≤ 1 / 2 := by linarith
+  have hsi : s / u ≤ i * s := by
+    rw [div_le_iff₀ hu0]; nlinarith
   have hD2 : (1 / (D : ℝ)) ^ 2 ≤ 1 / D := by
     rw [sq]; exact mul_le_of_le_one_left (by positivity) (by linarith)
   set e := Real.exp (-V u) with he
   have he0 : 0 < e := Real.exp_pos _
-  have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu).le)
-  have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu).trans (le_max_left _ _)
-  have k4 : u ^ 4 * e ≤ C4 := (hC4 u hu).trans (le_max_left _ _)
-  have hu24 : u ^ 2 ≤ u ^ 4 := pow_le_pow_right₀ hu1 (by norm_num)
-  have hA1 := hA1' u β hu2 hβ0 hβ1
-  have hA2 := hA2' u α hu2 hα0 hα1
+  have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (hV.pos hu0).le)
+  have k2 : u ^ 2 * e ≤ C2 := (hC2 u hu0).trans (le_max_left _ _)
+  have k4 : u ^ 4 * e ≤ C4 := (hC4 u hu0).trans (le_max_left _ _)
+  have hA1 := hA1' u β hu hβ0 hβ1
+  have hA2 := hA2' u α hu hα0 hα1
   -- the remainders
   have hc1 : |s * (A1 V u + β * u)| ≤ CA * (u ^ 2 * s) := by
     rw [abs_mul, abs_of_pos hs]
@@ -1116,89 +1280,82 @@ theorem T_core_large : ∃ K : ℝ, ∃ D : ℕ, 100 ≤ D ∧ ∀ u s α β : �
       _ = CA * (u ^ 2 * s) := by ring
   have hc2 : |s * (A2 V u - α / u)| ≤ CB * s := by
     rw [abs_mul, abs_of_pos hs, mul_comm]; gcongr
-  have hE1 : K * u ^ 4 * s ^ 2 + 2 * (u * s) ^ 2 ≤ (K + 2) * (u ^ 2 * s) ^ 2 := by
-    have h1 : (u * s) ^ 2 ≤ (u ^ 2 * s) ^ 2 := by
-      have : u * s ≤ u ^ 2 * s := mul_le_mul_of_nonneg_right (by nlinarith) hs.le
-      exact pow_le_pow_left₀ (by positivity) this 2
-    have h2 : K * u ^ 4 * s ^ 2 = K * (u ^ 2 * s) ^ 2 := by ring
-    have h3 : (K + 2) * (u ^ 2 * s) ^ 2 = K * (u ^ 2 * s) ^ 2 + 2 * (u ^ 2 * s) ^ 2 := by ring
-    linarith
-  have hE2 : K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2 ≤ (K * C2 + 2) * s ^ 2 := by
-    have h1 : (s / u) ^ 2 ≤ s ^ 2 := by
-      have : s / u ≤ s := _root_.div_le_self hs.le hu1
-      exact pow_le_pow_left₀ (by positivity) this 2
-    have h2 : K * u ^ 2 * e * s ^ 2 ≤ K * C2 * s ^ 2 := by
+  have hsq1 : (u ^ 2 * s) ^ 2 ≤ 1 / D := (pow_le_pow_left₀ (by positivity) hus2 2).trans hD2
+  have hsq2 : (u * s) ^ 2 ≤ 1 / D := (pow_le_pow_left₀ (by positivity) hus1 2).trans hD2
+  have hsq3 : s ^ 2 ≤ 1 / D := (pow_le_pow_left₀ hs.le hsD1 2).trans hD2
+  have hsq4 : (s / u) ^ 2 ≤ i ^ 2 * s ^ 2 := by
+    have := pow_le_pow_left₀ (by positivity) hsi 2
+    calc (s / u) ^ 2 ≤ (i * s) ^ 2 := this
+      _ = i ^ 2 * s ^ 2 := by ring
+  have hE2 : K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2 ≤ (K * C2 + 2 * i ^ 2) * s ^ 2 := by
+    have h1 : K * u ^ 2 * e * s ^ 2 ≤ K * C2 * s ^ 2 := by
       have := mul_le_mul_of_nonneg_left k2 hK0
       have h4 := mul_le_mul_of_nonneg_right this (sq_nonneg s)
       calc K * u ^ 2 * e * s ^ 2 = K * (u ^ 2 * e) * s ^ 2 := by ring
         _ ≤ K * C2 * s ^ 2 := h4
-    have h3 : (K * C2 + 2) * s ^ 2 = K * C2 * s ^ 2 + 2 * s ^ 2 := by ring
+    have h3 : (K * C2 + 2 * i ^ 2) * s ^ 2 = K * C2 * s ^ 2 + 2 * (i ^ 2 * s ^ 2) := by ring
     linarith
-  have hsq1 : (u ^ 2 * s) ^ 2 ≤ 1 / D := (pow_le_pow_left₀ (by positivity) hus2 2).trans hD2
-  have hsq2 : s ^ 2 ≤ 1 / D := (pow_le_pow_left₀ hs.le hsD1 2).trans hD2
-  have hKD1 : (K + 2) * (1 / (D : ℝ)) ≤ 1 / 2 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
-  have hKD2 : (K * C2 + 2) * (1 / (D : ℝ)) ≤ 1 / 2 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
-  have hCAD : CA * (1 / (D : ℝ)) ≤ 1 / 4 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
-  have hCBD : CB * (1 / (D : ℝ)) ≤ 1 / 4 := by
-    rw [mul_one_div, div_le_div_iff₀ hD0 (by norm_num)]; linarith
+  have hKD1 : (K + 2) * (1 / (D : ℝ)) + CA * (1 / (D : ℝ)) ≤ 1 := by
+    rw [mul_one_div, mul_one_div, ← add_div, div_le_one hD0]; linarith
+  have hKD2 : (K * C2 + 2 * i ^ 2) * (1 / (D : ℝ)) + CB * (1 / (D : ℝ)) ≤ 1 := by
+    rw [mul_one_div, mul_one_div, ← add_div, div_le_one hD0]; linarith
   have hy1 : |s * (A1 V u + β * u)| + (K * u ^ 4 * s ^ 2 + 2 * (u * s) ^ 2) ≤ 1 := by
     have k1 : CA * (u ^ 2 * s) ≤ CA * (1 / D) := mul_le_mul_of_nonneg_left hus2 hCA
-    have k3 : (K + 2) * (u ^ 2 * s) ^ 2 ≤ (K + 2) * (1 / D) :=
-      mul_le_mul_of_nonneg_left hsq1 (by linarith)
+    have k3 : K * (u ^ 2 * s) ^ 2 ≤ K * (1 / D) := mul_le_mul_of_nonneg_left hsq1 hK0
+    have e1 : K * u ^ 4 * s ^ 2 = K * (u ^ 2 * s) ^ 2 := by ring
+    have e2 : (K + 2) * (1 / (D : ℝ)) = K * (1 / D) + 2 * (1 / D) := by ring
     linarith
-  have hy2 : |s * (A2 V u - α / u)| +
-      (K * u ^ 2 * Real.exp (-V u) * s ^ 2 + 2 * (s / u) ^ 2) ≤ 1 := by
+  have hy2 : |s * (A2 V u - α / u)| + (K * u ^ 2 * Real.exp (-V u) * s ^ 2 + 2 * (s / u) ^ 2) ≤
+      1 := by
     have k1 : CB * s ≤ CB * (1 / D) := mul_le_mul_of_nonneg_left hsD1 hCB
-    have k3 : (K * C2 + 2) * s ^ 2 ≤ (K * C2 + 2) * (1 / D) :=
-      mul_le_mul_of_nonneg_left hsq2 (by positivity)
+    have k3 : (K * C2 + 2 * i ^ 2) * s ^ 2 ≤ (K * C2 + 2 * i ^ 2) * (1 / D) :=
+      mul_le_mul_of_nonneg_left hsq3 (by positivity)
     rw [← he]
     linarith
-  refine (hV.abs_T_sub_le hu hs hx hsu hα0 hα1 hβ0 hβ1 h1 h2 hy1 hy2).trans ?_
+  refine (hV.abs_T_sub_le hu0 hs hx hsu hα0 hα1 hβ0 hβ1 h1 h2 hy1 hy2).trans ?_
   rw [← he]
-  have c1s : (s * (A1 V u + β * u)) ^ 2 ≤ CA ^ 2 * (u ^ 2 * s) ^ 2 := by
+  have c1s : (s * (A1 V u + β * u)) ^ 2 ≤ CA ^ 2 * (u ^ 4 * s ^ 2) := by
     have := pow_le_pow_left₀ (abs_nonneg _) hc1 2
     rw [sq_abs] at this
     calc _ ≤ (CA * (u ^ 2 * s)) ^ 2 := this
-      _ = CA ^ 2 * (u ^ 2 * s) ^ 2 := by ring
+      _ = CA ^ 2 * (u ^ 4 * s ^ 2) := by ring
   have c2s : (s * (A2 V u - α / u)) ^ 2 ≤ CB ^ 2 * s ^ 2 := by
     have := pow_le_pow_left₀ (abs_nonneg _) hc2 2
     rw [sq_abs] at this
     calc _ ≤ (CB * s) ^ 2 := this
       _ = CB ^ 2 * s ^ 2 := by ring
   have b1 : e * (2 * (s * (A1 V u + β * u)) ^ 2 + 3 * (K * u ^ 4 * s ^ 2 + 2 * (u * s) ^ 2)) ≤
-      (2 * CA ^ 2 + 3 * (K + 2)) * C4 * s ^ 2 := by
+      ((2 * CA ^ 2 + 3 * K) * C4 + 6 * C2) * s ^ 2 := by
     calc e * (2 * (s * (A1 V u + β * u)) ^ 2 + 3 * (K * u ^ 4 * s ^ 2 + 2 * (u * s) ^ 2))
-        ≤ e * (2 * (CA ^ 2 * (u ^ 2 * s) ^ 2) + 3 * ((K + 2) * (u ^ 2 * s) ^ 2)) := by
+        ≤ e * (2 * (CA ^ 2 * (u ^ 4 * s ^ 2)) + 3 * (K * u ^ 4 * s ^ 2 + 2 * (u * s) ^ 2)) := by
           gcongr
-      _ = (2 * CA ^ 2 + 3 * (K + 2)) * (u ^ 4 * e) * s ^ 2 := by ring
-      _ ≤ (2 * CA ^ 2 + 3 * (K + 2)) * C4 * s ^ 2 := by gcongr
+      _ = ((2 * CA ^ 2 + 3 * K) * (u ^ 4 * e) + 6 * (u ^ 2 * e)) * s ^ 2 := by ring
+      _ ≤ ((2 * CA ^ 2 + 3 * K) * C4 + 6 * C2) * s ^ 2 := by gcongr
   have b2 : (1 - e) * (2 * (s * (A2 V u - α / u)) ^ 2 +
-      3 * (K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2)) ≤ (2 * CB ^ 2 + 3 * (K * C2 + 2)) * s ^ 2 := by
+      3 * (K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2)) ≤
+      (2 * CB ^ 2 + 3 * (K * C2 + 2 * i ^ 2)) * s ^ 2 := by
     have hpos : 0 ≤ 2 * (s * (A2 V u - α / u)) ^ 2 +
         3 * (K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2) := by positivity
     calc (1 - e) * (2 * (s * (A2 V u - α / u)) ^ 2 +
           3 * (K * u ^ 2 * e * s ^ 2 + 2 * (s / u) ^ 2))
-        ≤ 1 * (2 * (CB ^ 2 * s ^ 2) + 3 * ((K * C2 + 2) * s ^ 2)) := by
+        ≤ 1 * (2 * (CB ^ 2 * s ^ 2) + 3 * ((K * C2 + 2 * i ^ 2) * s ^ 2)) := by
           gcongr; linarith
-      _ = (2 * CB ^ 2 + 3 * (K * C2 + 2)) * s ^ 2 := by ring
+      _ = (2 * CB ^ 2 + 3 * (K * C2 + 2 * i ^ 2)) * s ^ 2 := by ring
   linarith
 
-/-- **Canfield's Steps 13, 14, 17 and 18**: there are `K` and `N` such that, uniformly for
-`0 ≤ α, β ≤ 1` and `N ≤ n ≤ 25 √m log m`,
+/-- **Canfield's Steps 13, 14, 17 and 18**: for `ε0 > 0` there are `K` and `N` such that,
+uniformly for `0 ≤ α, β ≤ 1` and `N ≤ n ≤ 25 √m log m`,
 `T1 (m/(m - n))^β + T2 ((n - 1)/n)^α = 1 + β e^{-v} n/m - α e^{-g'}/n + O(1/m)`, with
-`e^{-g'} = 1 - e^{-v}`, `v = v(n/√m)`: Step 14 (`T_core_small`) for `u = n/√m ≤ 2`, Step 18
-(`T_core_large`) for `u ≥ 2`, in the variables `m`, `n` by `T_expansion_of_core`. At
+`e^{-g'} = 1 - e^{-v}`, `v = v(n/√m)`: Step 14 (`T_core_small`) for `u = n/√m ≤ ε0`, Step 18
+(`T_core_large`) for `u ≥ ε0`, in the variables `m`, `n` by `T_expansion_of_core`. At
 `α = β = 0` this is `T1 + T2 = 1 + O(1/m)`. -/
-theorem T_expansion : ∃ K : ℝ, ∃ N : ℕ, ∀ m n : ℕ, N ≤ n →
+theorem T_expansion {ε0 : ℝ} (hε : 0 < ε0) : ∃ K : ℝ, ∃ N : ℕ, ∀ m n : ℕ, N ≤ n →
     (n : ℝ) ≤ 25 * √(m : ℝ) * Real.log m → ∀ α β : ℝ, 0 ≤ α → α ≤ 1 → 0 ≤ β → β ≤ 1 →
     |T1 V m n * ((m : ℝ) / (m - n)) ^ β + T2 V m n * (((n : ℝ) - 1) / n) ^ α - 1 -
       β * Real.exp (-V (n / √(m : ℝ))) * (n / m) +
       α * (1 - Real.exp (-V (n / √(m : ℝ)))) / n| ≤ K / m := by
-  obtain ⟨K1, D1, hD1, h1⟩ := hV.T_core_small
-  obtain ⟨K2, D2, hD2, h2⟩ := hV.T_core_large
+  obtain ⟨K1, D1, hD1, h1⟩ := hV.T_core_small ε0
+  obtain ⟨K2, D2, hD2, h2⟩ := hV.T_core_large hε
   have hD : 100 ≤ max D1 D2 := hD1.trans (le_max_left _ _)
   have hD1' : (D1 : ℝ) ≤ ((max D1 D2 : ℕ) : ℝ) := by exact_mod_cast le_max_left D1 D2
   have hD2' : (D2 : ℝ) ≤ ((max D1 D2 : ℕ) : ℝ) := by exact_mod_cast le_max_right D1 D2
@@ -1210,12 +1367,12 @@ theorem T_expansion : ∃ K : ℝ, ∃ N : ℕ, ∀ m n : ℕ, N ≤ n →
     linarith
   refine ⟨max K1 K2, hV.T_expansion_of_core (max D1 D2) hD
     fun u s α β hu hs hsD hs6 hα0 hα1 hβ0 hβ1 ↦ ?_⟩
-  rcases le_total u 2 with hu2 | hu2
-  · refine (h1 u s α β hu hu2 hs (hsD.trans (div_le_div_of_nonneg_left hu.le hD10 hD1'))
+  rcases le_total u ε0 with hue | hue
+  · refine (h1 u s α β hu hue hs (hsD.trans (div_le_div_of_nonneg_left hu.le hD10 hD1'))
       hα0 hα1 hβ0 hβ1).trans ?_
     gcongr
     exact le_max_left _ _
-  · refine (h2 u s α β hu2 hs (hsD.trans (div_le_div_of_nonneg_left hu.le hD20 hD2'))
+  · refine (h2 u s α β hue hs (hsD.trans (div_le_div_of_nonneg_left hu.le hD20 hD2'))
       (hs6.trans (one_div_le_one_div_of_le hD20 hD2')) hα0 hα1 hβ0 hβ1).trans ?_
     gcongr
     exact le_max_right _ _
