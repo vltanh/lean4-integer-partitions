@@ -2,6 +2,7 @@ module
 
 public import IntegerPartitions.Szekeres.Taylor
 public import IntegerPartitions.Szekeres.Compositions
+public import IntegerPartitions.Szekeres.Reversion
 import Mathlib.Analysis.SpecialFunctions.Stirling
 
 /-! # Few parts: the base case of the induction (Canfield's Steps 5, 7, 8)
@@ -9,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 For `n⁴ ≤ m`, `q(m, n) = (1/2πm) exp(n log(me²/n²) + O(n³/m + 1/n))` (Step 5, after Erdős and
 Lehner, from Comment 5's count of compositions), and the approximation
 `Φ(m, n) = m⁻¹ exp(√m g(u) + a(u))` has the same form with error `O(n³/m)` (Step 7, from
-`g = 2u - 2u log u + O(u³)` and `a = -log 2π + O(u²)`). Hence
+`g = 2u - 2u log u + O(u³)` and `a = -log 2π + O(u⁴)`). Hence
 `log(q/Φ) = O(n³/m + 1/n)` (Step 8).
 
 ## References
@@ -171,14 +172,15 @@ namespace IsSolution
 variable {V : ℝ → ℝ} (hV : IsSolution V)
 include hV
 
-/-- **Canfield's Step 7**: for `u = n/√m ≤ 1/4`,
+/-- **Canfield's Step 7**: for `u = n/√m ≤ 1/4` with `n⁴ ≤ m` and `|a(u) + log 2π| ≤ K u⁴`,
 `log Φ(m, n) = -log 2π - log m + 2n - 2n log n + n log m + O(n³/m)`, that is,
 `m⁻¹ exp(√m g(u) + a(u)) = (1/2πm) exp(n log(me²/n²) + O(n³/m))`, from
-`g = 2u - 2u log u + O(u³)` and `a = -log 2π + O(u²)` (3.6). -/
-lemma abs_log_approx_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
-    (hu : (n : ℝ) / √(m : ℝ) ≤ 1 / 4) :
+`g = 2u - 2u log u + O(u³)` and `a = -log 2π + O(u⁴)` (3.6). -/
+lemma abs_log_approx_sub_le {m n : ℕ} {K : ℝ} (hn : 1 ≤ n) (hm : 1 ≤ m)
+    (hu : (n : ℝ) / √(m : ℝ) ≤ 1 / 4) (h4 : (n : ℝ) ^ 4 ≤ m) (hK : 0 ≤ K)
+    (hA : |A V (n / √(m : ℝ)) + Real.log (2 * π)| ≤ K * ((n : ℝ) / √(m : ℝ)) ^ 4) :
     |Real.log (approx V m n) - (-Real.log (2 * π) - Real.log m + 2 * n - 2 * n * Real.log n +
-      n * Real.log m)| ≤ 11 * n ^ 3 / m := by
+      n * Real.log m)| ≤ (5 + K) * n ^ 3 / m := by
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -186,7 +188,6 @@ lemma abs_log_approx_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
   set u := (n : ℝ) / √(m : ℝ) with hudef
   have hu0 : 0 < u := by positivity
   have hG := hV.abs_G_sub_le hu0 (by linarith)
-  have hA := hV.abs_A_add_le hu0 hu
   have hF := hV.F_pos hu0
   have hlog : Real.log (approx V m n) = A V u - Real.log m + √(m : ℝ) * G V u := by
     rw [approx, ← hudef, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp,
@@ -208,10 +209,12 @@ lemma abs_log_approx_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
     rw [← hmain, ← mul_sub, abs_mul, abs_of_pos hsm]
     calc √(m : ℝ) * |G V u - (2 * u - 2 * u * Real.log u)| ≤ √(m : ℝ) * (5 * u ^ 3) := by gcongr
       _ = 5 * n ^ 3 / m := by rw [show √(m : ℝ) * (5 * u ^ 3) = 5 * (√(m : ℝ) * u ^ 3) by ring, hu3]; ring
-  have h2 : 6 * u ^ 2 ≤ 6 * n ^ 3 / m := by
-    rw [hu2, mul_div_assoc]
+  have h2 : K * u ^ 4 ≤ K * n ^ 3 / m := by
+    have hnm : (n : ℝ) ≤ m := (le_self_pow₀ hn' (by norm_num : 4 ≠ 0)).trans h4
+    rw [show u ^ 4 = (u ^ 2) ^ 2 by ring, hu2, mul_div_assoc]
     gcongr
-    nlinarith
+    rw [div_pow, div_le_div_iff₀ (by positivity) hm0]
+    nlinarith [mul_le_mul_of_nonneg_left hnm (by positivity : (0 : ℝ) ≤ n ^ 3 * m)]
   rw [hlog]
   have e : A V u - Real.log m + √(m : ℝ) * G V u -
       (-Real.log (2 * π) - Real.log m + 2 * n - 2 * n * Real.log n + n * Real.log m) =
@@ -219,7 +222,7 @@ lemma abs_log_approx_sub_le {m n : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
         (√(m : ℝ) * G V u - (2 * n - 2 * n * Real.log n + n * Real.log m)) := by ring
   rw [e]
   refine (abs_add_le _ _).trans ?_
-  have e2 : 11 * (n : ℝ) ^ 3 / m = 6 * n ^ 3 / m + 5 * n ^ 3 / m := by ring
+  have e2 : (5 + K) * (n : ℝ) ^ 3 / m = K * n ^ 3 / m + 5 * n ^ 3 / m := by ring
   rw [e2]
   exact _root_.add_le_add (hA.trans h2) h1
 
@@ -230,9 +233,12 @@ By Step 5, `log q = log n + (n - 1) log m - 2 log n! + O(n³/m)`, and by Stirlin
 `O(n³/m)`. -/
 theorem base_case : ∃ K : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n → (n : ℝ) ^ 4 ≤ m →
     |Real.log (partitionNumberAtMost m n / approx V m n)| ≤ K * ((n : ℝ) ^ 3 / m + 1 / n) := by
-  refine ⟨13, 256, fun m n hm hn h4 ↦ ?_⟩
+  obtain ⟨η, hη, Ka, hKa⟩ := hV.reversion_estimates
+  obtain ⟨Mη, hMη⟩ := exists_nat_gt (1 / η ^ 4)
+  refine ⟨8 + |Ka|, max 256 Mη, fun m n hm hn h4 ↦ ?_⟩
   have hm1 : 1 ≤ m := by omega
-  have hm' : (256 : ℝ) ≤ m := by exact_mod_cast hm
+  have hm' : (256 : ℝ) ≤ m := by exact_mod_cast (le_max_left _ _).trans hm
+  have hmη : 1 / η ^ 4 < m := hMη.trans_le (by exact_mod_cast (le_max_right _ _).trans hm)
   have hm0 : (0 : ℝ) < m := by linarith
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -248,7 +254,9 @@ theorem base_case : ∃ K : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n
     have : 2 * (n : ℝ) ^ 3 ≤ m := by
       rcases le_or_gt n 1 with h | h
       · have : n = 1 := by omega
-        subst this; norm_num; linarith
+        subst this
+        have : (2 : ℝ) ≤ m := by linarith
+        simpa using this
       · have : (2 : ℝ) ≤ n := by exact_mod_cast h
         nlinarith [pow_pos hn0 3]
     exact_mod_cast this
@@ -256,7 +264,25 @@ theorem base_case : ∃ K : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n
   have hfac : (0 : ℝ) < n ! := by exact_mod_cast Nat.factorial_pos n
   have hS5 := abs_log_factorial_mul_sub_le hn hm1 h3
   have hSt := abs_log_factorial_sub_le hn
-  have hS7 := hV.abs_log_approx_sub_le hn hm1 hu
+  -- `u < η`, where Canfield's (3.6) holds
+  have hsm := Real.sqrt_pos.2 hm0
+  have hu2m : ((n : ℝ) / √(m : ℝ)) ^ 2 ≤ 1 / √(m : ℝ) := by
+    rw [div_pow, Real.sq_sqrt hm0.le, div_le_div_iff₀ hm0 hsm]
+    nlinarith [Real.mul_self_sqrt hm0.le]
+  have hsη : 1 / √(m : ℝ) < η ^ 2 := by
+    rw [div_lt_iff₀ hsm]
+    have : 1 / η ^ 2 < √(m : ℝ) := by
+      rw [Real.lt_sqrt (by positivity)]
+      calc (1 / η ^ 2) ^ 2 = 1 / η ^ 4 := by ring
+        _ < (m : ℝ) := hmη
+    rw [div_lt_iff₀ (by positivity)] at this
+    linarith
+  have huη : (n : ℝ) / √(m : ℝ) < η := by
+    have h := hu2m.trans_lt hsη
+    exact (pow_lt_pow_iff_left₀ (by positivity) hη.le two_ne_zero).1 h
+  have hA := (hKa _ (by positivity) huη).1
+  have hS7 := hV.abs_log_approx_sub_le hn hm1 hu h4 (abs_nonneg Ka)
+    (hA.trans (mul_le_mul_of_nonneg_right (le_abs_self Ka) (by positivity)))
   rw [Real.log_mul hfac.ne' hq.ne'] at hS5
   rw [Real.log_div hq.ne' (hV.approx_pos hm1 hn).ne']
   have e : Real.log (2 * π * n) = Real.log (2 * π) + Real.log n :=
@@ -266,12 +292,13 @@ theorem base_case : ∃ K : ℝ, ∃ M : ℕ, ∀ m n : ℕ, M ≤ m → 1 ≤ n
   have hb2 : 1 / (12 * (n : ℝ)) = 1 / 12 * (1 / n) := by field_simp
   have hb3 : 0 ≤ 1 / (n : ℝ) := by positivity
   have e2 : 2 * (n : ℝ) ^ 3 / m = 2 * ((n : ℝ) ^ 3 / m) := by ring
-  have e3 : 11 * (n : ℝ) ^ 3 / m = 11 * ((n : ℝ) ^ 3 / m) := by ring
+  have e3 : (5 + |Ka|) * (n : ℝ) ^ 3 / m = (5 + |Ka|) * ((n : ℝ) ^ 3 / m) := by ring
   rw [e2] at hS5
   rw [e3] at hS7
   rw [hb2] at hSt
   rw [abs_le] at hS5 hSt hS7 ⊢
-  constructor <;> nlinarith [hS5.1, hS5.2, hSt.1, hSt.2, hS7.1, hS7.2]
+  constructor <;> nlinarith [hS5.1, hS5.2, hSt.1, hSt.2, hS7.1, hS7.2,
+    mul_nonneg (abs_nonneg Ka) hb1, mul_nonneg (abs_nonneg Ka) hb3]
 
 end IsSolution
 

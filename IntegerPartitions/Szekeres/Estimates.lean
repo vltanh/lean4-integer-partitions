@@ -13,7 +13,8 @@ For a solution `V` of Canfield's (1.3), with `v = V u`, `q = e^v - 1`, `E = e^v 
   `|g''| ≤ 2/u`, `|g'''| ≤ 14/u²`, `|a'| ≤ 4/u + 2`, `|a''| ≤ 306 (1 + 1/u²)`, and
   `u^k e^{-v}` bounded;
 * Canfield's (3.6) for small `u` (Comment 7): `u² - u⁴ ≤ v ≤ u²`,
-  `g = -2u log u + 2u + O(u³)`, `a = -log 2π + O(u²)`;
+  `g = -2u log u + 2u + O(u³)` (the estimates of `a`, `a'`, `a''` come from the Reversion Theorem,
+  in `IntegerPartitions.Szekeres.Reversion`);
 * Canfield's (3.7), (3.8) for large `u` (Comment 17): `g` increases to `c3 = 2π/√6`,
   `g' = O(e^{-v})`, `a' = O(u² e^{-v})`, and `f` is bounded above and below on `[1, ∞)`.
 
@@ -389,67 +390,6 @@ lemma abs_G_sub_le (hu : 0 < u) (hu1 : u ≤ 1 / 2) :
   calc |2 * (V u - u ^ 2) / u - u * Real.log r| ≤ |2 * (V u - u ^ 2) / u| + |u * Real.log r| :=
         abs_sub _ _
     _ ≤ 5 * u ^ 3 := by linarith
-
-/-- **Canfield's (3.6) for `a`** (Comment 7), in the weaker form `a = -log 2π + O(u²)`:
-`|a(u) + log 2π| ≤ 6u²` for `0 < u ≤ 1/4`. Here `a + log 2π = log(v/u²) - ½ log(2D/u²)` with
-`D = 1 - (1 + u²/2) e^{-v} ∈ [(u²/2)(1 - 4u²), (u²/2)(1 + u²)]` and `v/u² ∈ [1 - u², 1]`.
-
-Departure from the source: Canfield's (3.6) states `a = -log 2π + O(u⁴)`, `a' = O(u³)` and
-`a'' = O(u²)`, from the Reversion Theorem (Knopp, Ch. 5, §21). The proof uses this weaker bound
-and `|a'| ≤ 4/u + 2`, `|a''| ≤ 306 (1 + 1/u²)` (`abs_ad1_le`, `abs_ad2_le`), read off the explicit
-formulas; they suffice for Steps 8 and 13. -/
-lemma abs_A_add_le (hu : 0 < u) (hu1 : u ≤ 1 / 4) :
-    |A V u + Real.log (2 * π)| ≤ 6 * u ^ 2 := by
-  have hv := hV.pos hu
-  have hlo := hV.sq_sub_le hu
-  have hhi := hV.le_sq hu
-  have hu2 : u ^ 2 ≤ 1 / 16 := by nlinarith
-  have e1 := Real.one_sub_le_exp_neg (V u)
-  have e2 := exp_neg_le_quadratic hv.le
-  have hE := hV.den_pos hu
-  set D := 1 - (1 + u ^ 2 / 2) * Real.exp (-V u) with hD
-  have hDpos : 0 < D := hV.one_sub_mul_exp_neg_pos hu
-  have hden : den V u = Real.exp (V u) * D := by
-    rw [hD, one_sub_mul_exp_neg, ← mul_assoc, ← Real.exp_add]; simp
-  have hDhi : 2 * D / u ^ 2 ≤ 1 + u ^ 2 := by
-    rw [div_le_iff₀ (by positivity), hD]
-    have : (1 + u ^ 2 / 2) * (1 - V u) ≤ (1 + u ^ 2 / 2) * Real.exp (-V u) := by gcongr
-    nlinarith
-  have hDlo : 1 - 4 * u ^ 2 ≤ 2 * D / u ^ 2 := by
-    rw [le_div_iff₀ (by positivity), hD]
-    have : (1 + u ^ 2 / 2) * Real.exp (-V u) ≤ (1 + u ^ 2 / 2) * (1 - V u + V u ^ 2 / 2) := by
-      gcongr
-    have hv2 : V u ^ 2 ≤ u ^ 4 := by nlinarith
-    have hu6 : u ^ 6 ≤ u ^ 4 := by nlinarith [pow_nonneg (sq_nonneg u) 2]
-    nlinarith [mul_le_mul hhi hv2 (sq_nonneg _) (sq_nonneg u)]
-  have hvlo : 1 - u ^ 2 ≤ V u / u ^ 2 := by rw [le_div_iff₀ (by positivity)]; nlinarith
-  have hvhi : V u / u ^ 2 ≤ 1 := by rw [div_le_one (by positivity)]; exact hhi
-  have l1 : |Real.log (V u / u ^ 2)| ≤ 2 * u ^ 2 := by
-    have h1 : Real.log (V u / u ^ 2) ≤ 0 := Real.log_nonpos (by positivity) hvhi
-    have h2 : Real.log (1 - u ^ 2) ≤ Real.log (V u / u ^ 2) :=
-      Real.log_le_log (by nlinarith) hvlo
-    have h3 := abs_log_one_sub_le (t := u ^ 2) (by positivity) (by nlinarith)
-    rw [abs_le] at h3 ⊢
-    constructor <;> linarith
-  have l2 : |Real.log (2 * D / u ^ 2)| ≤ 8 * u ^ 2 := by
-    have h1 : Real.log (2 * D / u ^ 2) ≤ u ^ 2 := by
-      have := Real.log_le_sub_one_of_pos (by positivity : 0 < 2 * D / u ^ 2); linarith
-    have h2 : Real.log (1 - 4 * u ^ 2) ≤ Real.log (2 * D / u ^ 2) :=
-      Real.log_le_log (by nlinarith) hDlo
-    have h3 := abs_log_one_sub_le (t := 4 * u ^ 2) (by positivity) (by nlinarith)
-    rw [abs_le] at h3 ⊢
-    constructor <;> nlinarith
-  have hval : A V u + Real.log (2 * π) = Real.log (V u / u ^ 2) - Real.log (2 * D / u ^ 2) / 2 := by
-    rw [hV.A_eq hu, hden, Real.log_mul (Real.exp_pos _).ne' hDpos.ne', Real.log_exp,
-      Real.log_div hv.ne' (by positivity), Real.log_div (by positivity) (by positivity),
-      Real.log_mul two_ne_zero hDpos.ne', Real.log_pow,
-      Real.log_mul (by positivity) Real.pi_pos.ne', Real.log_mul two_ne_zero Real.pi_pos.ne',
-      Real.log_rpow two_pos]
-    push_cast; ring
-  rw [hval]
-  calc |Real.log (V u / u ^ 2) - Real.log (2 * D / u ^ 2) / 2|
-      ≤ |Real.log (V u / u ^ 2)| + |Real.log (2 * D / u ^ 2) / 2| := abs_sub _ _
-    _ ≤ 6 * u ^ 2 := by rw [abs_div, abs_two]; linarith
 
 lemma gd1_nonneg (hu : 0 < u) : 0 ≤ gd1 V u := by
   rw [gd1, neg_nonneg]
