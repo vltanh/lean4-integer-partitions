@@ -44,7 +44,8 @@ sources:
       of L(t) = log P(e^(-t)), the inversion integral, the poles at s = 1, 0, -1), and the
       saddle-point method of their Section VIII.3 and Example VIII.7 (the expansion of the exponent
       to second order in the angle theta, the Gaussian integral in theta, its tails completed);
-      and the bound off the central arc of their step (ii), from the modular transformation (70), which is taken
+      and the bound off the central arc of their step (ii), from the modular transformation (70),
+      which is taken
       from Mathlib's transformation of Dedekind's eta function, |P(z')| <= P(|z'|) and the upper
       half of (63). The behaviour of the generating function at x = e^(-t) is (67) at the
       leading order. The elementary bound is their saddle-point bound, (63) and (66).
@@ -174,7 +175,8 @@ fidelity:
     near the saddle point and not through it. Their display before Proposition VIII.6,
     P_n ~ [z^n] e^(-pi^2/12) (1 - z)^(1/2) exp(pi^2/(6(1 - z))), lacks the factor (2 pi)^(-1/2)
     of (68); the proof keeps it, since with the display as printed the computation gives
-    (2 pi)^(1/2) times (72). They state that (67) extends to the sectors |arg t| <= pi/2 - delta because the Mellin inversion integral
+    (2 pi)^(1/2) times (72). They state that (67) extends to the sectors |arg t| <= pi/2 - delta
+    because the Mellin inversion integral
     and the residue calculations extend to complex t, with a pointer to Flajolet, Gourdon and
     Dumas (1995), not read: here the inversion integral is taken for complex t through the Mellin
     transform (1/t)^s Gamma(s) zeta(s) zeta(s+1) of x -> L(xt), and the residue calculation for
