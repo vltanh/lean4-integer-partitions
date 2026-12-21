@@ -14,8 +14,9 @@ project:
 
     The asymptotic formula is proved by the saddle point method of Flajolet and Sedgewick
     ("Analytic Combinatorics", Section VIII.6) on their circle |q| = 1 - pi/(6n)^(1/2): on the
-    central arc with their expansion (67) of log P(e^(-t)), proved by their Mellin asymptotics,
-    and off it with Mathlib's transformation of Dedekind's eta function.
+    central arc with their expansion (68) of log P(z) in 1 - z, from their expansion (67) of
+    log P(e^(-t)), proved by their Mellin asymptotics, and a Gaussian integral in the angle, and
+    off it with Mathlib's transformation of Dedekind's eta function.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -38,10 +39,12 @@ sources:
     note: >-
       Section VIII.6, Example VIII.8 and Proposition VIII.6: the saddle point proof of the
       Hardy-Ramanujan formula, with Euler's product (61), the circle of radius 1 - pi/(6n)^(1/2)
-      of (65), the expansion (67) on the central arc, proved as in their step (i) by the Mellin
-      asymptotics of their Appendix B.7 (the Mellin transform Gamma(s) zeta(s) zeta(s+1) of
-      L(t) = log P(e^(-t)), the inversion integral, the poles at s = 1, 0, -1), and the bound off
-      the central arc of their step (ii), from the modular transformation (70), which is taken
+      of (65), on the central arc their step (i): the expansion (68) in 1 - z, from (67), proved by
+      the Mellin asymptotics of their Appendix B.7 (the Mellin transform Gamma(s) zeta(s) zeta(s+1)
+      of L(t) = log P(e^(-t)), the inversion integral, the poles at s = 1, 0, -1), and the
+      saddle-point method of their Section VIII.3 and Example VIII.7 (the expansion of the exponent
+      to second order in the angle theta, the Gaussian integral in theta, its tails completed);
+      and the bound off the central arc of their step (ii), from the modular transformation (70), which is taken
       from Mathlib's transformation of Dedekind's eta function, |P(z')| <= P(|z'|) and the upper
       half of (63). The behaviour of the generating function at x = e^(-t) is (67) at the
       leading order. The elementary bound is their saddle-point bound, (63) and (66).
@@ -164,9 +167,14 @@ fidelity:
     (p(m) x^m <= prod (1 - x^k)^(-1) and the upper half of (63),
     log prod (1 - x^k)^(-1) <= (pi^2/6) x/(1 - x)) at x = e^(-t), t = pi/(6m)^(1/2), where it holds
     with no o(1). The Hardy-Ramanujan formula by the proof of Flajolet and Sedgewick, on their
-    circle |q| = 1 - pi/(6n)^(1/2). On the central arc their expansion (67) is applied in the
-    variable t = -log q of the circle; their (68), its form in 1 - q, is proved as well. They state
-    that (67) extends to the sectors |arg t| <= pi/2 - delta because the Mellin inversion integral
+    circle |q| = 1 - pi/(6n)^(1/2). On the central arc their analysis, which they call
+    "practically isomorphic" to that of Example VIII.7, is written out: the expansion of the
+    exponent to second order in the angle, with a cubic error, is the uniform version of their (25)
+    that their method needs, and it has a linear term in the angle, since their circle (65) passes
+    near the saddle point and not through it. Their display before Proposition VIII.6,
+    P_n ~ [z^n] e^(-pi^2/12) (1 - z)^(1/2) exp(pi^2/(6(1 - z))), lacks the factor (2 pi)^(-1/2)
+    of (68); the proof keeps it, since with the display as printed the computation gives
+    (2 pi)^(1/2) times (72). They state that (67) extends to the sectors |arg t| <= pi/2 - delta because the Mellin inversion integral
     and the residue calculations extend to complex t, with a pointer to Flajolet, Gourdon and
     Dumas (1995), not read: here the inversion integral is taken for complex t through the Mellin
     transform (1/t)^s Gamma(s) zeta(s) zeta(s+1) of x -> L(xt), and the residue calculation for
