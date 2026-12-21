@@ -20,17 +20,20 @@ Section VIII.6, Example VIII.8 and Proposition VIII.6):
 * `HardyRamanujan/LogGenFun.lean`: `L(t) = log P(e^{-t})`, its Mellin transform
   `Γ(s) ζ(s) ζ(s+1)` by the harmonic sum rule, and the inversion theorem;
 * `HardyRamanujan/MellinExpansion.lean`: the expansion (67) of `L(t)` from the poles at
-  `s = 1, 0, -1`, on every sector `|arg t| ≤ π/2 - δ`;
+  `s = 1, 0, -1`, on every sector `|arg t| ≤ π/2 - δ`, and its form (68) in `1 - e^{-t}`;
 * `HardyRamanujan/Circle.lean`: Cauchy's coefficient formula on the circle `|q| = e^{-t}`;
 * `HardyRamanujan/Central.lean`: the circle `|q| = 1 - π/√(6n)` (their (65)) and its central arc
-  `|θ| ≤ n^{-7/10}`, where (67) makes the integral tend to a Gaussian integral;
+  `|θ| ≤ n^{-7/10}`, where (68) and the expansion of the exponent to second order in the angle
+  `θ` reduce the integral to a Gaussian integral in `θ`;
 * `HardyRamanujan/Tails.lean`: the rest of the circle, where Flajolet and Sedgewick's bound from
   the modular transformation (`HardyRamanujan/Modular.lean`, their (70)) makes the integral
   negligible.
 
-`HardyRamanujan/ModularProof.lean` holds other proofs of the two asymptotic statements, with the
-modular transformation in place of (67), and `HardyRamanujan/Concentration.lean` another bound
-off the central arc; the proofs here use neither.
+Other proofs, which the proofs here do not use: `HardyRamanujan/ModularProof.lean`, of the two
+asymptotic statements, with the modular transformation in place of (67);
+`HardyRamanujan/LogVariable.lean`, of the Hardy-Ramanujan formula, with (67) in the variable
+`t = -log q` in place of (68) on the central arc; and `HardyRamanujan/Concentration.lean`, of the
+bound off the central arc.
 
 ## Main statements
 
@@ -63,17 +66,6 @@ theorem hasSum_partitionNumber_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
   have hx : ‖x‖ < 1 := by rwa [Real.norm_of_nonneg hx0]
   rw [(HardyRamanujan.hasProd_genFun hx).tprod_eq]
   exact HardyRamanujan.hasSum_genFun hx
-
-/-- `√(t/2π) = exp(½ (log t - log 2π))` for `t > 0`, in `ℂ`. -/
-private theorem cexp_half_log_sub {t : ℝ} (ht : 0 < t) :
-    Complex.exp ((Complex.log t - Complex.log (2 * π)) / 2) = ((√(t / (2 * π)) : ℝ) : ℂ) := by
-  have h2π : (0 : ℝ) < 2 * π := by positivity
-  rw [show (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_log ht.le,
-    ← Complex.ofReal_log h2π.le, ← Complex.ofReal_sub, ← Complex.ofReal_ofNat,
-    ← Complex.ofReal_div, ← Complex.ofReal_exp, Real.sqrt_eq_rpow,
-    Real.rpow_def_of_pos (by positivity), Real.log_div ht.ne' h2π.ne']
-  congr 2
-  ring
 
 /-- The generating function near `x = 1`: `∑ p(m) e^{-mt} ~ √(t/(2π)) exp(π²/(6t))` as
 `t → 0+`. This is Flajolet and Sedgewick's (67) at the leading order: the ratio of the two sides
@@ -112,7 +104,7 @@ theorem isEquivalent_tsum_partitionNumber_mul_exp :
     rw [show (π : ℂ) ^ 2 / (6 * t) + (Complex.log t - Complex.log (2 * π)) / 2 - t / 24 +
         mellinRemainder t = ((π ^ 2 / (6 * t) : ℝ) : ℂ) +
           (Complex.log t - Complex.log (2 * π)) / 2 + (-(t : ℂ) / 24 + mellinRemainder t) by
-        push_cast; ring, Complex.exp_add, Complex.exp_add, cexp_half_log_sub ht,
+        push_cast; ring, Complex.exp_add, Complex.exp_add, HardyRamanujan.cexp_half_log_sub ht,
       ← Complex.ofReal_exp]
     push_cast
     ring
@@ -132,17 +124,20 @@ The proof is the saddle-point method of Flajolet and Sedgewick, *Analytic Combin
 Section VIII.6, Example VIII.8 and Proposition VIII.6. Cauchy's coefficient formula
 (`Nat.HardyRamanujan.integral_genFun_mul_exp`) writes `2π p(n)` as the integral of
 `P(e^{-(t'+iθ)}) e^{n(t'+iθ)}` over `|θ| ≤ π`, on their circle `|q| = e^{-t'} = 1 - π/√(6n)`
-(their (65)). (i) On the central arc `|θ| ≤ n^{-7/10}` their expansion (67), proved by Mellin
-asymptotics on the sector `|arg z| ≤ π/4` (`Nat.HardyRamanujan.exists_norm_mellinRemainder_le`),
-gives the central approximation: the integral over the arc is `c √(t'/2π) e^{N₁+N₂}` times an
-integral in the scaled variable `u = θ/c` that tends to the Gaussian integral `√π`, by dominated
-convergence (`Nat.HardyRamanujan.integral_central`,
-`Nat.HardyRamanujan.tendsto_integral_centralIntegrand`): the tails of the Gaussian are completed
-back. The prefactor is asymptotic to `2√π e^{π√(2n/3)}/(4√3 n)`
-(`Nat.HardyRamanujan.tendsto_centralPrefactor_div`). (ii) Off the central arc, the modular
-transformation (70) relates `P(e^{-z})` to `P(z')`, `z' = e^{-4π²/z}`, and `|P(z')| ≤ P(|z'|)`
-(`Nat.HardyRamanujan.norm_integral_tail_le`), so that the integrand is exponentially smaller there
-(`Nat.HardyRamanujan.tendsto_tailBound_div`).
+(their (65)); at `-θ` the integrand is `r^{-n} P(re^{iθ}) e^{-inθ}`, `r = 1 - π/√(6n)`, that of
+their (22). (i) On the central arc `|θ| ≤ n^{-7/10}`, their expansion (68) of `log P(z)` in
+`w = 1 - z` (`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`), obtained from their
+(67), proved by Mellin asymptotics on the sector `|arg t| ≤ π/4`, and the expansion of the
+exponent to second order in `θ`, with a cubic error (`Nat.HardyRamanujan.norm_mainPart_sub_le`,
+`Nat.HardyRamanujan.norm_centralError_le`), give the central approximation: the integral over the
+arc is `e^{nt' + N - π²/12} √(t/2π)` times `∫ e^{-βθ²/2} e^{X(θ)} dθ` with `X(θ) → 0` uniformly
+(`Nat.HardyRamanujan.integral_central`), the Gaussian integral in their variable `θ` is completed
+to `√(2π/β)` (`Nat.HardyRamanujan.tendsto_integral_gaussian_div`), and the prefactor is asymptotic
+to the main term (`Nat.HardyRamanujan.tendsto_centralPrefactor_div`): the integral over the arc
+is asymptotic to `2π e^{π√(2n/3)}/(4√3 n)` (`Nat.HardyRamanujan.tendsto_integral_central_div`).
+(ii) Off the central arc, the modular transformation (70) relates `P(e^{-z})` to `P(z')`,
+`z' = e^{-4π²/z}`, and `|P(z')| ≤ P(|z'|)` (`Nat.HardyRamanujan.norm_integral_tail_le`), so that
+the integrand is exponentially smaller there (`Nat.HardyRamanujan.tendsto_tailBound_div`).
 
 Completions of the source. Flajolet and Sedgewick state that (67) extends to the sectors
 `|arg t| ≤ π/2 - δ` because the Mellin inversion integral and the residue calculations extend
@@ -151,12 +146,15 @@ here the inversion integral is taken for complex `t` through the Mellin transfor
 of `x ↦ L(xt)` (`Nat.HardyRamanujan.logGenFun_eq_integral`), and the shift of its line, past the
 poles, uses the growth of `L*` along vertical lines, which Appendix B.7 assumes and which is
 proved here from the functional equation of `ζ`, the decay of `Γ` and the Phragmén-Lindelöf
-principle (`Nat.HardyRamanujan.exists_norm_twiceXiProd_le`). On the central arc, (67) is applied
-in the variable `t = -log q` of the circle; (68), its form in `1 - q`, is proved as well
-(`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`). They write step (ii) out for
-`z → -1`, bounding `P(|z'|)` by (68), and state that the extension to an arbitrary angle
-presents no major difficulty. The extension is made at every angle with the upper half of their
-(63), `log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)`
+principle (`Nat.HardyRamanujan.exists_norm_twiceXiProd_le`). They call the analysis of the
+central region "practically isomorphic" to that of `exp(z/(1 - z))` (Example VIII.7) without
+writing it out; it is written out with the uniform version of their (25) that their method
+requires. Their circle passes near the saddle point, not through it, so that the expansion of the
+exponent has a linear term `-iNθ`, `N = π√(n/6)`, which is `O(n^{-1/5})` on the arc. Their display
+before Proposition VIII.6 lacks the factor `1/√(2π)` of (68), which the computation keeps. They
+write step (ii) out for `z → -1`, bounding `P(|z'|)` by (68), and state that the extension to an
+arbitrary angle presents no major difficulty. The extension is made at every angle with the
+upper half of their (63), `log P(x) ≤ (π²/6) x/(1 - x)`, for `P(|z'|)`
 (`Nat.HardyRamanujan.norm_genFun_exp_le_modular`): (68) is an asymptotic as `|z'| → 1`, while
 near the central arc `|z'|` tends to `0`. -/
 theorem isEquivalent_partitionNumber :
@@ -166,8 +164,7 @@ theorem isEquivalent_partitionNumber :
   set M : ℕ → ℝ := fun m ↦ Real.exp (π * √(2 * m / 3)) / (4 * √3 * m) with hM
   set F : ℕ → ℝ → ℂ := fun n θ ↦
     genFun (cexp (-(circleExp n + θ * I))) * cexp (n * (circleExp n + θ * I)) with hF
-  set J : ℕ → ℂ := fun n ↦ ∫ u in -centralRange n..centralRange n, centralIntegrand n u with hJ
-  set A : ℕ → ℝ := fun n ↦ centralPrefactor n / (2 * √π * M n) with hA
+  set A : ℕ → ℂ := fun n ↦ ∫ θ in -centralAngle n..centralAngle n, F n θ with hA
   set B : ℕ → ℂ := fun n ↦
     (∫ θ in -π..-centralAngle n, F n θ) + ∫ θ in centralAngle n..π, F n θ with hB
   have hM0 {n : ℕ} (hn : 0 < n) : 0 < M n := by
@@ -175,7 +172,8 @@ theorem isEquivalent_partitionNumber :
     simp only [hM]
     positivity
   have hsplit {n : ℕ} (hn : 7 ≤ n) :
-      ((partitionNumber n / M n : ℝ) : ℂ) = (A n : ℂ) * J n / √π + B n / (2 * π * M n) := by
+      ((partitionNumber n / M n : ℝ) : ℂ) =
+        A n / ((2 * π * M n : ℝ) : ℂ) + B n / ((2 * π * M n : ℝ) : ℂ) := by
     have ht := circleExp_pos hn
     have hθπ : centralAngle n ≤ π :=
       (centralAngle_le_circleExp hn).trans ((circleExp_le_one hn).trans
@@ -192,46 +190,30 @@ theorem isEquivalent_partitionNumber :
       (hcont.intervalIntegrable _ _) (hcont.intervalIntegrable _ _),
       ← intervalIntegral.integral_add_adjacent_intervals (a := -centralAngle n)
       (b := centralAngle n) (hcont.intervalIntegrable _ _) (hcont.intervalIntegrable _ _)] at hint
-    have hc : ∫ θ in -centralAngle n..centralAngle n, F n θ = (centralPrefactor n : ℂ) * J n :=
-      integral_central hn
-    rw [hc] at hint
     have hMn := hM0 (show 0 < n by omega)
-    have hsπ : (√π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'
     have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-    have hsq : (√π : ℂ) ^ 2 = π := by exact_mod_cast Real.sq_sqrt Real.pi_pos.le
     have hMc : (M n : ℂ) ≠ 0 := by exact_mod_cast hMn.ne'
-    have hAn : (centralPrefactor n : ℂ) = (A n : ℂ) * (2 * √π * M n) := by
-      simp only [hA]
-      push_cast
-      field_simp
-    rw [hAn] at hint
-    change _ = (A n : ℂ) * J n / √π + ((∫ θ in -π..-centralAngle n, F n θ) +
-      ∫ θ in centralAngle n..π, F n θ) / (2 * π * M n)
+    change _ = (∫ θ in -centralAngle n..centralAngle n, F n θ) / ((2 * π * M n : ℝ) : ℂ) +
+      ((∫ θ in -π..-centralAngle n, F n θ) + ∫ θ in centralAngle n..π, F n θ) /
+        ((2 * π * M n : ℝ) : ℂ)
     generalize (∫ θ in -π..-centralAngle n, F n θ) = L at hint ⊢
+    generalize (∫ θ in -centralAngle n..centralAngle n, F n θ) = C at hint ⊢
     generalize (∫ θ in centralAngle n..π, F n θ) = R at hint ⊢
-    generalize J n = Jn at hint ⊢
-    generalize (A n : ℂ) = An at hint ⊢
     push_cast at hint ⊢
     generalize (M n : ℂ) = Mc at hint hMc ⊢
     field_simp
-    linear_combination (-(√π : ℂ)) * hint + 2 * An * Mc * Jn * hsq
-  have h1 : Tendsto (fun n ↦ (A n : ℂ) * J n / √π) atTop (𝓝 1) := by
-    have hsπ : (√π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 Real.pi_pos).ne'
-    have hA1 : Tendsto (fun n ↦ (A n : ℂ)) atTop (𝓝 1) := by
-      have h := (continuous_ofReal.tendsto 1).comp tendsto_centralPrefactor_div
-      rw [ofReal_one] at h
-      exact h
-    simpa [div_self hsπ] using (hA1.mul tendsto_integral_centralIntegrand).div_const (√π : ℂ)
-  have h2 : Tendsto (fun n ↦ B n / (2 * π * M n)) atTop (𝓝 0) := by
+    linear_combination -hint
+  have h1 : Tendsto (fun n ↦ A n / ((2 * π * M n : ℝ) : ℂ)) atTop (𝓝 1) :=
+    tendsto_integral_central_div
+  have h2 : Tendsto (fun n ↦ B n / ((2 * π * M n : ℝ) : ℂ)) atTop (𝓝 0) := by
     refine squeeze_zero_norm' ?_ tendsto_tailBound_div
     filter_upwards [eventually_ge_atTop 7] with n hn
     obtain ⟨hr, hl⟩ := norm_integral_tail_le hn
     have hr' : ‖∫ θ in centralAngle n..π, F n θ‖ ≤ π * tailBound n := hr
     have hl' : ‖∫ θ in -π..-centralAngle n, F n θ‖ ≤ π * tailBound n := hl
     have hMn := hM0 (show 0 < n by omega)
-    rw [norm_div, show (2 * π * M n : ℂ) = ((2 * π * M n : ℝ) : ℂ) by push_cast; ring,
-      Complex.norm_real, Real.norm_of_nonneg (by positivity), div_le_div_iff₀ (by positivity)
-      hMn]
+    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+      div_le_div_iff₀ (by positivity) hMn]
     calc ‖B n‖ * M n ≤ (π * tailBound n + π * tailBound n) * M n := by
           gcongr
           exact (norm_add_le _ _).trans (_root_.add_le_add hl' hr')

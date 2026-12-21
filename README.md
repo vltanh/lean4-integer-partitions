@@ -58,8 +58,8 @@ to [`IntegerPartitions/`](IntegerPartitions). The full references are in
 | --- | --- | --- | --- |
 | Euler's recurrence: for `m ≥ 1`, `p(m) = Σ_{k ≠ 0} (-1)^(k-1) p(m - k(3k-1)/2)`, the terms with `k(3k-1)/2 > m` being zero | [`Nat.partitionNumber_eq_sum_pentagonal`](IntegerPartitions/EulerRecurrence/Basic.lean#L150); over all `k ≠ 0`: [`Nat.hasSum_pentagonal_partitionNumber`](IntegerPartitions/EulerRecurrence/Basic.lean#L170) | Euler; Mathlib's pentagonal number theorem | [`EulerRecurrence/Basic`](IntegerPartitions/EulerRecurrence/Basic.lean) |
 | `p(m) ≤ exp(π √(2m/3))`, hence `q(m, n) ≤ exp(π √(2m/3))` | [`Nat.partitionNumber_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L158), [`Nat.partitionNumberAtMost_le_exp`](IntegerPartitions/UpperBound/Basic.lean#L207) | Flajolet and Sedgewick (2009), Section VIII.6, (63) and (66) | [`UpperBound/Basic`](IntegerPartitions/UpperBound/Basic.lean) |
-| the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L162) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6 | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
-| `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L82) | Flajolet and Sedgewick (2009), Section VIII.6, (67) at the leading order | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+| the Hardy–Ramanujan formula, `p(m) ~ exp(π √(2m/3)) / (4 √3 m)` | [`Nat.isEquivalent_partitionNumber`](IntegerPartitions/HardyRamanujan/Basic.lean#L160) | Hardy and Ramanujan (1918), (1.41); the proof of Flajolet and Sedgewick (2009), Section VIII.6 | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
+| `Σ p(m) e^(-mt) ~ √(t/(2π)) exp(π²/(6t))` as `t → 0+` | [`Nat.isEquivalent_tsum_partitionNumber_mul_exp`](IntegerPartitions/HardyRamanujan/Basic.lean#L74) | Flajolet and Sedgewick (2009), Section VIII.6, (67) at the leading order | [`HardyRamanujan/Basic`](IntegerPartitions/HardyRamanujan/Basic.lean) |
 | `log P(e^(-t)) = π²/(6t) + ½ log t - log √(2π) - t/24 + O(t²)` on each sector `\|arg t\| ≤ π/2 - δ`, `P(q) = Σ p(m) q^m` | [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L792) | Flajolet and Sedgewick (2009), Section VIII.6, (67) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
 | `log P(q) = π²/(6(1 - q)) + ½ log(1 - q) - π²/12 - log √(2π) + O(1 - q)` for `q = e^(-t)`, `\|Im t\| ≤ Re t`, `\|t\| ≤ 1/2` | [`Nat.HardyRamanujan.exists_norm_logGenFun_sub_le_one_sub_exp`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L878) | Flajolet and Sedgewick (2009), Section VIII.6, (68) | [`HardyRamanujan/MellinExpansion`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean) |
 
@@ -125,12 +125,14 @@ completes that source.
   `p(m) x^m ≤ ∏ (1 - x^k)⁻¹` and `log ∏ (1 - x^k)⁻¹ ≤ (π²/6) x/(1 - x) ≤ π²/(6t)` (their (63));
   then `t = π/√(6m)` (their (66)).
 - **Hardy–Ramanujan.** The saddle point method of Flajolet and Sedgewick, Example VIII.8: Cauchy's
-  formula on their circle `|q| = 1 - π/√(6n)`; on the central arc, their expansion (67) of
-  `log P(e^(-t))`, by Mellin asymptotics (the Mellin transform `Γ(s) ζ(s) ζ(s+1)` by the harmonic
-  sum rule, Mathlib's inversion theorem, the continuation through the completed zeta function, the
-  growth along vertical lines by the Phragmén–Lindelöf principle, the residues at `s = 1, 0, -1` by
-  Cauchy's formula on rectangles), and dominated convergence to a Gaussian integral; off the arc,
-  their bound from the modular transformation of the generating function (Mathlib's
+  formula on their circle `|q| = 1 - π/√(6n)`; on the central arc `|θ| ≤ n^(-7/10)`, their
+  expansion (68) of `log P(z)` in `1 - z`, from their (67), proved by Mellin asymptotics (the
+  Mellin transform `Γ(s) ζ(s) ζ(s+1)` by the harmonic sum rule, Mathlib's inversion theorem, the
+  continuation through the completed zeta function, the growth along vertical lines by the
+  Phragmén–Lindelöf principle, the residues at `s = 1, 0, -1` by Cauchy's formula on rectangles),
+  then the expansion of the exponent to second order in the angle `θ`, with a cubic error, and the
+  Gaussian integral in `θ` with its tails completed, as in their Examples VIII.3 and VIII.7; off
+  the arc, their bound from the modular transformation of the generating function (Mathlib's
   transformation of Dedekind's eta function), `|P(z')| ≤ P(|z'|)` and the upper half of their
   (63).
 - **Erdős and Lehner.** Their proofs. Few parts: their Lemmas 4.2 to 4.5, with Canfield's count of
@@ -152,7 +154,7 @@ says otherwise.
 | --- | --- | --- |
 | Canfield (1997) | the recurrence; Szekeres's formula; the compositions with a repeated part | Comment 5 is applied at `M = m + C(n + 1, 2)`, which its count requires; the base case (Steps 5 and 8), claimed for `n = O(m^(1/3))`, is proved for `n⁴ ≤ m`, since Comment 5's lower bound is vacuous unless `n³/m` is small, and the induction uses it for `n ≤ m^(1/4)`; the error of the product expansion of Step 18 is `O(1/m)`, not the printed `O(u e^(-v)/m)`; part (iii) of the Lemma of Step 21 is used additively, since dividing by `P(n, k₁)` makes the constants circular; Comments 17 to 20 treat `u ≥ ε₀`, where the text prints `u ≤ ε₀` |
 | Erdős and Lehner (1941) | Theorems 1.1 and 4.1 | the limit law splits its sums at `√m log² m` rather than at `m^(3/4)`, where the error of the expansion of `√(m - k - r)` is `O(1)`, not `o(1)`; "`S_ν` similarly" is written out for every `ν`; in the few-parts theorem the case `s = n/2` of (4.43), which the paper omits, is bounded by the injection of (4.44), Lemma 4.2 has the constant `1/4` that its proof gives, since the proof drops the factor `1/2` of (4.41) (the statement has `1/2`), and the uniformity of footnote 6 has its own `δ` for `n³/m` |
-| Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6, with the Mellin asymptotics of Appendix B.7 for (67) and (68); the elementary bound, (63) and (66) | on the central arc, (67) is applied in the variable `t = -log q` of the circle, of which (68) is the form in `1 - q` (both proved); the bound off the central arc, their step (ii), which they write out for `z → -1` with (68) for `P(\|z'\|)`, is extended to every angle with the upper half of (63) in place of (68), an asymptotic as `\|z'\| → 1` while `\|z'\|` tends to `0` near the central arc; the elementary bound is (66) at `x = e^(-π/√(6m))`, where it holds with no `o(1)` |
+| Flajolet and Sedgewick (2009) | the Hardy–Ramanujan formula, Section VIII.6, with the Mellin asymptotics of Appendix B.7 for (67) and (68) and the saddle-point method of Section VIII.3 and Example VIII.7 on the central arc; the elementary bound, (63) and (66) | their display before Proposition VIII.6, `P_n ∼ [z^n] e^(-π²/12) √(1 - z) exp(π²/(6(1 - z)))`, lacks the factor `1/√(2π)` of (68), which the proof keeps, since with the display as printed the computation gives `√(2π)` times (72); the central approximation, which they call "practically isomorphic" to that of Example VIII.7, is written out with the uniform version of their (25) and with the linear term in `θ` that their circle (65) gives, as it passes near the saddle point and not through it; the bound off the central arc, their step (ii), which they write out for `z → -1` with (68) for `P(\|z'\|)`, is extended to every angle with the upper half of (63) in place of (68), an asymptotic as `\|z'\| → 1` while `\|z'\|` tends to `0` near the central arc; the elementary bound is (66) at `x = e^(-π/√(6m))`, where it holds with no `o(1)` |
 | Brassesco and Meyroneinc (2020) | the first step of their proof of (4.8), keeping the first term of the series for `log \|P(w)/P(\|w\|)\|`, in another bound off the central arc ([`HardyRamanujan/Concentration`](IntegerPartitions/HardyRamanujan/Concentration.lean)), which the proof of the Hardy–Ramanujan formula does not use | they bound that term on their region `\|θ\| > a(1 - r)` by the monotonicity of `sin x` and `x/sin x`; the library bounds it on `\|θ\| ≥ n^(-7/10)` by `1 - cos θ ≥ 2θ²/π²`, an estimate of its own |
 | Hardy and Ramanujan (1918) | the statement (1.41) | they obtain (1.41) from their main theorem, proved by the Farey dissection with the transformations of the generating function at the rational points (their Lemmas 4.31 and 4.32); that proof is not followed, and (1.41) is proved by Flajolet and Sedgewick's argument, which uses Cauchy's integral and the functional relation (1.42), the tools that Hardy and Ramanujan name for (1.41) in their Section 1.4 |
 
@@ -221,6 +223,20 @@ the argument used instead.
   ([`Nat.HardyRamanujan.logGenFun_eq_add_integral`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L689), [`Nat.HardyRamanujan.norm_logGenFun_sub_le`](IntegerPartitions/HardyRamanujan/MellinExpansion.lean#L792)).
 - Flajolet and Sedgewick, (68) from (67) ("this corresponds to an improved form of (64)",
   stated); by `1 - e^(-t) = t - t²/2 + O(t³)`.
+- Flajolet and Sedgewick, Example VIII.8 (i): the analysis of the central region, "practically
+  isomorphic to that of `exp(z/(1 - z))`" (Example VIII.7, where "local expansions" justify it),
+  with the "suitably uniform version of (25)" that it needs (p. 555, not given); by
+  `1/(t - x) = 1/t + x/t² + x²/t³ + x³/(t³(t - x))` at `x = (1 - t)(e^(iθ) - 1)`, which gives the
+  main part `π²/(6(1 - z)) - inθ` of the exponent as `N - iNθ - βθ²/2 + O(θ³/t⁴)` uniformly
+  ([`Nat.HardyRamanujan.norm_mainPart_sub_le`](IntegerPartitions/HardyRamanujan/Central.lean#L90)); the linear term `-iNθ` comes from their circle (65),
+  which passes near the saddle point and not through it, and is `O(n^(-1/5))` on the central arc
+  ([`Nat.HardyRamanujan.norm_centralError_le`](IntegerPartitions/HardyRamanujan/Central.lean#L287)).
+- Flajolet and Sedgewick, Proposition VIII.6 from the display before it ("all computations done",
+  not written out); by the Gaussian integral in `θ`, `∫_{-θ₀}^{θ₀} e^(-βθ²/2) dθ ~ √(2π/β)`
+  ([`Nat.HardyRamanujan.tendsto_integral_gaussian_div`](IntegerPartitions/HardyRamanujan/Central.lean#L460)), and the prefactor, where the constant
+  `-π²/12` of (68) cancels the term `nt²/2 = π²/12` of `-n log(1 - t)`
+  ([`Nat.HardyRamanujan.tendsto_centralPrefactor_div`](IntegerPartitions/HardyRamanujan/Central.lean#L561)). The display lacks the factor `1/√(2π)` of
+  (68); the computation keeps it.
 - Flajolet and Sedgewick, (70): the modular transformation of the generating function; by
   Mathlib's transformation of Dedekind's eta function at `τ = iz/(2π)`.
 - Flajolet and Sedgewick, step (ii) of Example VIII.8: the bound off the central arc at an
@@ -363,6 +379,9 @@ Mathlib, what the library uses:
   of `Γ` on vertical lines, the Mellin transform of `e^(-bx)` for complex `b`, the integrability of
   a series whose integrals of norms are summable, and the bounds of Mellin transforms and of `Λ₀`
   on vertical strips;
+- the bounds `Complex.exp_bound` and `Real.norm_exp_I_mul_ofReal_sub_one_le` on `e^(iθ)`, the
+  Gaussian integral `integral_gaussian` with `intervalIntegral_tendsto_integral`, and
+  `Real.abs_log_sub_add_sum_range_le` (the central approximation in the Hardy–Ramanujan formula);
 - Robbins's bound on the Stirling sequence, `Stirling.log_stirlingSeq_sdiff_le`, and the analytic
   inverse function theorem, `AnalyticAt.analyticAt_localInverse` (Szekeres's formula);
 - `Finset.Nat.antidiagonalTuple`, the tuples with a given sum (Canfield's count of compositions);

@@ -7,9 +7,9 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 /-! # The Hardy-Ramanujan formula by the modular transformation
 
 Another proof of the Hardy-Ramanujan formula and of the behaviour of the generating function at
-`x = e^{-t}`, which the proofs of `Nat.isEquivalent_partitionNumber` and
-`Nat.isEquivalent_tsum_partitionNumber_mul_exp` (by Flajolet and Sedgewick's expansion (67)) do not
-use. Here the modular transformation (70) replaces (67):
+`x = e^{-t}`, which the proofs of `Nat.isEquivalent_partitionNumber` (by Flajolet and Sedgewick's
+expansion (68), from (67)) and `Nat.isEquivalent_tsum_partitionNumber_mul_exp` (by their (67)) do
+not use. Here the modular transformation (70) replaces (67) and (68):
 
 * `Nat.HardyRamanujan.Modular.isEquivalent_tsum_partitionNumber_mul_exp`: by (70) on the real
   axis, `∑ p(m) e^{-mt} / (√(t/2π) e^{π²/(6t)}) = e^{-t/24} P(e^{-4π²/t}) → 1`.

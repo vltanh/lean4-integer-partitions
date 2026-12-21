@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-! # The central arc by the modular transformation
 
 The central arc of the saddle-point integral for `p(n)` with the modular transformation (70) in
-place of Flajolet and Sedgewick's expansion (67), on the circle `|q| = e^{-t}`, `t = π/√(6n)`,
+place of Flajolet and Sedgewick's expansion (68), on the circle `|q| = e^{-t}`, `t = π/√(6n)`,
 which is the saddle point of `π²/(6t) + nt`; the proofs of `Nat.HardyRamanujan.Modular` use it, and
 those of `Nat.isEquivalent_partitionNumber` do not. On the central arc `|θ| ≤ θ₀ = n^{-7/10}`,
 (70) gives `P(e^{-z})` exactly. With `N = π²/(6t) = nt`, `θ = c u`, `c = t/√N` and `s = u/√N`,
